@@ -4,7 +4,7 @@ Goal: a differentiable, GPU-native optical simulation engine and lens optimizer,
 
 ## Status
 
-Pre-M0. The repository contains documentation, a specification for one analytic test and one cross-backend parity check, and a CMake build scaffold with no library code and no tests yet. Nothing has been measured, and no claim about correctness or speed is made. The current milestone is [M0](docs/ROADMAP.md#m0): one meridional ray through one spherical surface on the CPU in fp64, checked against closed-form values.
+Pre-M0. The repository contains documentation, a specification for one analytic test and one cross-backend parity check, and a CMake build with the fp64 ray–sphere intersection. The M0 test checks the intersection against closed-form values; refraction is not implemented yet. Nothing has been measured, and no claim about correctness or speed is made. The current milestone is [M0](docs/ROADMAP.md#m0): one meridional ray through one spherical surface on the CPU in fp64, checked against closed-form values.
 
 ## Why
 
@@ -31,7 +31,7 @@ These principles are part of the project's constitution and change only with the
 
 ## Quickstart (planned)
 
-Planned. The build configures, but no test exists yet, so these commands check nothing until the M0 test lands.
+Planned. The M0 test builds and runs, but it checks only the intersection until refraction and the full error report land.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release            # planned
