@@ -1,0 +1,19 @@
+-- The CXX compiler identification is GNU 14.4.0
+-- Checking whether CXX compiler has -isysroot
+-- Checking whether CXX compiler has -isysroot - yes
+-- Checking whether CXX compiler supports OSX deployment target flag
+-- Checking whether CXX compiler supports OSX deployment target flag - yes
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/homebrew/bin/g++-14 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/mdovale/Work/Glass/build
+[1/6] Building CXX object CMakeFiles/glass_core.dir/src/refract.cpp.o
+[2/6] Building CXX object CMakeFiles/glass_core.dir/src/intersect.cpp.o
+[3/6] Linking CXX static library libglass_core.a
+[4/6] Recording compile commands for m0_sphere_snell_analytic
+[5/6] Building CXX object tests/CMakeFiles/m0_sphere_snell_analytic.dir/m0_sphere_snell_analytic.cpp.o
+[6/6] Linking CXX executable tests/m0_sphere_snell_analytic

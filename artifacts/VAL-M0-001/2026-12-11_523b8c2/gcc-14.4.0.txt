@@ -1,0 +1,71 @@
+VAL-M0-001 m0_sphere_snell_analytic
+compiler: GNU 14.4.0
+build type: Release
+compile commands: as recorded in compile_commands.json, without dependency-file options
+compile command (src/intersect.cpp): /opt/homebrew/bin/g++-14 -I/Users/mdovale/Work/Glass/include -O3 -DNDEBUG -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/glass_core.dir/src/intersect.cpp.o -c /Users/mdovale/Work/Glass/src/intersect.cpp
+compile command (src/refract.cpp): /opt/homebrew/bin/g++-14 -I/Users/mdovale/Work/Glass/include -O3 -DNDEBUG -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/glass_core.dir/src/refract.cpp.o -c /Users/mdovale/Work/Glass/src/refract.cpp
+compile command (tests/m0_sphere_snell_analytic.cpp): /opt/homebrew/bin/g++-14 -I/Users/mdovale/Work/Glass/build/tests/generated -I/Users/mdovale/Work/Glass/include -O3 -DNDEBUG -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -o tests/CMakeFiles/m0_sphere_snell_analytic.dir/m0_sphere_snell_analytic.cpp.o -c /Users/mdovale/Work/Glass/tests/m0_sphere_snell_analytic.cpp
+sub-case A (convex): expected refracted, returned refracted
+  |t - t_exp| (mm)                   0.000e+00
+  max|P - P_exp| (mm)                6.661e-16
+  max|n_hat - n_hat_exp|             0.000e+00
+  |F(P)| (mm)                        1.379e-15
+  |P - (P0 + t d)| (mm)              0.000e+00
+  |P_x| (mm)                         0.000e+00
+  max|d' - d'_exp|                   0.000e+00
+  abs(|d'| - 1)                      0.000e+00
+  |n |d x n_hat| - n' |d' x n_hat||  2.776e-17
+  |d'_x|                             0.000e+00
+sub-case B (concave): expected refracted, returned refracted
+  |t - t_exp| (mm)                   0.000e+00
+  max|P - P_exp| (mm)                6.661e-16
+  max|n_hat - n_hat_exp|             0.000e+00
+  |F(P)| (mm)                        1.379e-15
+  |P - (P0 + t d)| (mm)              0.000e+00
+  |P_x| (mm)                         0.000e+00
+  max|d' - d'_exp|                   0.000e+00
+  abs(|d'| - 1)                      0.000e+00
+  |n |d x n_hat| - n' |d' x n_hat||  2.776e-17
+  |d'_x|                             0.000e+00
+sub-case C (centre-aimed): expected refracted, returned refracted
+  |t - t_exp| (mm)                   1.776e-15
+  max|P - P_exp| (mm)                1.776e-15
+  max|n_hat - n_hat_exp|             2.776e-17
+  |F(P)| (mm)                        6.911e-16
+  |P - (P0 + t d)| (mm)              0.000e+00
+  |P_x| (mm)                         0.000e+00
+  max|d' - d'_exp|                   0.000e+00
+  abs(|d'| - 1)                      0.000e+00
+  |n |d x n_hat| - n' |d' x n_hat||  1.188e-17
+  |d'_x|                             0.000e+00
+sub-case D (plane): expected refracted, returned refracted
+  |t - t_exp| (mm)                   0.000e+00
+  max|P - P_exp| (mm)                5.551e-16
+  max|n_hat - n_hat_exp|             0.000e+00
+  |F(P)| (mm)                        1.110e-15
+  |P - (P0 + t d)| (mm)              0.000e+00
+  |P_x| (mm)                         0.000e+00
+  max|d' - d'_exp|                   1.110e-16
+  abs(|d'| - 1)                      0.000e+00
+  |n |d x n_hat| - n' |d' x n_hat||  0.000e+00
+  |d'_x|                             0.000e+00
+sub-case E (TIR): expected TIR, returned TIR
+  |t - t_exp| (mm)                   3.553e-15
+  max|P - P_exp| (mm)                3.553e-15
+  max|n_hat - n_hat_exp|             1.110e-16
+  |F(P)| (mm)                        1.725e-15
+  |P - (P0 + t d)| (mm)              0.000e+00
+  |P_x| (mm)                         0.000e+00
+sub-case F (miss): expected miss, returned miss
+sub-case G (small curvature): expected refracted, returned refracted
+  |t - t_exp| (mm)                   1.776e-15
+  max|P - P_exp| (mm)                1.262e-15
+  max|n_hat - n_hat_exp|             0.000e+00
+  |F(P)| (mm)                        2.525e-15
+  |P - (P0 + t d)| (mm)              0.000e+00
+  |P_x| (mm)                         0.000e+00
+  max|d' - d'_exp|                   0.000e+00
+  abs(|d'| - 1)                      0.000e+00
+  |n |d x n_hat| - n' |d' x n_hat||  0.000e+00
+  |d'_x|                             0.000e+00
+result: pass, 0 failure(s)
