@@ -4,7 +4,7 @@ Goal: a differentiable, GPU-native optical simulation engine and lens optimizer,
 
 ## Status
 
-Pre-M0. The repository contains documentation, a specification for one analytic test and one cross-backend parity check, and no code yet. Nothing has been measured, and no claim about correctness or speed is made. The current milestone is [M0](docs/ROADMAP.md#m0): one meridional ray through one spherical surface on the CPU in fp64, checked against closed-form values.
+Pre-M0. The repository contains documentation, a specification for one analytic test and one cross-backend parity check, and a CMake build scaffold with no library code and no tests yet. Nothing has been measured, and no claim about correctness or speed is made. The current milestone is [M0](docs/ROADMAP.md#m0): one meridional ray through one spherical surface on the CPU in fp64, checked against closed-form values.
 
 ## Why
 
@@ -31,7 +31,7 @@ These principles are part of the project's constitution and change only with the
 
 ## Quickstart (planned)
 
-Planned. These commands do not work yet: there is no build until the M0 scaffold exists.
+Planned. The build configures, but no test exists yet, so these commands check nothing until the M0 test lands.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release            # planned
