@@ -7,7 +7,7 @@ Milestones run in order. Only the current milestone (M0) is specified, and the n
 **Status: current.** One meridional ray, one spherical surface, constant refractive index, CPU fp64, analytic intersection and refraction, one test, and the CMake scaffold. No GPU, no Python, no glass catalog, no gradients.
 
 - Spec: [ARCHITECTURE.md](ARCHITECTURE.md#what-m0-builds) and validation case [VAL-M0-001](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index).
-- Build: C++20, CMake, CPU fp64 core, per [ADR-0001](adr/0001-language-and-build.md) (Proposed).
+- Build: C++20, CMake, CPU fp64 core, per [ADR-0001](adr/0001-language-and-build.md) (Accepted).
 - **Exit criterion:** the test `m0_sphere_snell_analytic` builds with CMake, runs, reports its error against the closed-form expected values of VAL-M0-001, and exits 0. Exit 0 means none of its failure conditions occurred: no missing sub-case, no status mismatch, no non-finite value. The tolerance is `unset` at exit. The first measurement sets it, with a rationale recorded in VAL-M0-001.
 
 ## M1

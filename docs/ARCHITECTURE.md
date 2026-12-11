@@ -30,7 +30,7 @@ When a change contradicts architecture prose or an ADR, the same commit either u
 
 ## What M0 builds
 
-A host-side C++20 library, computing in fp64 on the CPU, that traces one meridional ray through one spherical surface (including the plane, c = 0) separating two media of constant refractive index n (incident side) and n′ (transmitted side). Language and build are recorded in [ADR-0001](adr/0001-language-and-build.md) (Proposed).
+A host-side C++20 library, computing in fp64 on the CPU, that traces one meridional ray through one spherical surface (including the plane, c = 0) separating two media of constant refractive index n (incident side) and n′ (transmitted side). Language and build are recorded in [ADR-0001](adr/0001-language-and-build.md) (Accepted).
 
 The trace is specified by validation case [VAL-M0-001](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index), not by a kernel spec. Given a surface curvature c, indices n and n′, a start point P₀ and a unit direction d, the library returns:
 

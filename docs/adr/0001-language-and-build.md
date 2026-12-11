@@ -1,6 +1,6 @@
 # ADR-0001: Language and build for the CPU fp64 core
 
-- Status: Proposed. The maintainer agreed with this decision on 2026-12-11. It becomes Accepted when `m0_sphere_snell_analytic` builds and runs.
+- Status: Accepted (test: `m0_sphere_snell_analytic`). The maintainer accepted it on 2026-12-11, after the test built and ran with C++20 and CMake under Apple clang 21.0.0 and GCC 14.4.0 (measurement artifact [`artifacts/VAL-M0-001/2026-12-11_523b8c2`](../../artifacts/VAL-M0-001/2026-12-11_523b8c2/README.md)).
 - Date: 2026-12-11
 - Roadmap item: [M0](../ROADMAP.md#m0)
 
@@ -13,7 +13,7 @@ M0 cannot be scaffolded without choosing a language and a build system. The M0 c
 1. The core is written in C++20, with compiler extensions off.
 2. The build system is CMake, with tests registered through CTest.
 3. The core computes in fp64 on the CPU and is the reference for every later GPU result.
-4. Minimum CMake version: 3.20.4. The policy range is capped at the newest CMake release at the time of writing, 4.5: `cmake_minimum_required(VERSION 3.20.4...4.5)`. When the scaffold first builds, the cap is reset to the newest version actually built with.
+4. Minimum CMake version: 3.20.4. The policy range is capped at the newest CMake release at the time of writing, 4.5: `cmake_minimum_required(VERSION 3.20.4...4.5)`. When the scaffold first builds, the cap is reset to the newest version actually built with. The scaffold first built with CMake 4.5.1, so the cap stays 4.5.
 
 Not decided here: any GPU API, any binding language, any third-party library (including a test framework), data layout, or the generator. Each needs the maintainer, and an ADR when the next piece of work cannot proceed without it.
 
