@@ -1,0 +1,147 @@
+# Validation
+
+Each validation case specifies one named test: its inputs, its expected values, the error it reports, and its acceptance rule. A case is written no later than the commit that adds its test. A case is the spec of its test: if the test code and the case disagree, the test code is wrong. Changing a case's inputs or expected values counts as editing reference data and requires the maintainer. Units, coordinates and signs follow [NUMERICS.md](NUMERICS.md). Every tolerance is `unset` until a measurement sets it ([NUMERICS.md](NUMERICS.md#precision-policy)).
+
+## Template
+
+```
+## VAL-<milestone>-<nnn>: <title>
+- Status: Specified | Implemented (commit <hash>)
+- Test name: <CTest name>
+- Milestone: <M0 | M1 | ...>
+- Purpose: <the claim this test supports, in one sentence>
+- Inputs: <exact values, with units, and how each is formed in floating point>
+- Expected: <closed-form expressions, or a reference artifact and its provenance-log id>
+- Reported error: <quantities, metric, units, and when each applies>
+- Acceptance: <what makes the test fail, stated so a reader can apply it without asking>
+- Tolerance: unset | <value> — set by <measurement artifact>, rationale: <text>
+- Provenance: <CLEAN_ROOM.md provenance-log id>
+```
+
+## Measurement artifact
+
+A measurement that sets or checks a tolerance records:
+
+- hardware;
+- OS and version;
+- compiler and version;
+- full compile flags and build type;
+- the full commit hash, measured from a clean working tree;
+- the exact command;
+- the unedited raw output.
+
+Performance measurements also need the extra fields in [BENCHMARKING.md](BENCHMARKING.md#required-artifact).
+
+## VAL-M0-001: Spherical intersection and refraction at constant index
+
+- Status: Specified
+- Test name: `m0_sphere_snell_analytic`
+- Milestone: M0
+- Purpose: the CPU fp64 reference traces one meridional ray through one spherical surface (including the plane, c = 0) between two constant-index media, and its error against closed-form values is reported.
+- Provenance: PROV-0002 in [CLEAN_ROOM.md](CLEAN_ROOM.md#provenance-log). The derivation below starts from the sphere equation and Snell's law and is written out here.
+
+### Definitions
+
+The surface has curvature c (mm⁻¹) and its vertex at the origin. Its points satisfy
+
+  F(P) = c(x² + y² + z²) − 2z = 0,
+
+which for c ≠ 0 is the sphere of radius R = 1/c centred at C = (0, 0, R), and for c = 0 is the plane z = 0. Only the vertex hemisphere is part of the surface, defined by 1 − c·z > 0.
+
+The unit surface normal, oriented toward +z at the vertex, is n̂(P) = (−c·x, −c·y, 1 − c·z) = c·(C − P) for c ≠ 0. On the surface it has unit length, because |n̂|² = 1 + c·F(P) = 1.
+
+The ray is P(t) = P₀ + t·d, with P₀ = (x₀, y₀, z₀) and d a unit vector. Inputs are 3-vectors. Every M0 input has x₀ = 0 and L = 0. The library uses d as given and does not renormalize it.
+
+**Intersection.** Substituting P(t) into F and using |d| = 1 gives
+
+  c·t² − 2B·t + F(P₀) = 0,  B = N − c·(P₀·d).
+
+For c ≠ 0 the roots are t = (B ± √(B² − c·F(P₀)))/c. For c = 0 the single root is t = F(P₀)/(2B) = −z₀/N. When c·F(P₀) is small compared with B², the root B − √(B² − c·F(P₀)) subtracts nearly equal numbers. The algebraically equal form F(P₀)/(B + √(B² − c·F(P₀))) avoids that subtraction.
+
+The status is **hit** if some root has t > 0 and 1 − c·z(t) > 0. The hit uses the smallest such root. Otherwise the status is **miss**.
+
+**Refraction.** Snell's law in vector form keeps the tangential component of n·d continuous across the surface. With μ = n/n′ (n on the incident side, n′ on the transmitted side) and cos I = d·n̂, it gives
+
+  k = 1 − μ²(1 − cos²I),  d′ = μ·d + (sgn(cos I)·√k − μ·cos I)·n̂.
+
+Here d′ is a unit vector, and d′·n̂ has the same sign as d·n̂. The sign function makes the formula valid for a ray meeting the normal from either side, with sgn(0) = +1. Every M0 sub-case has cos I > 0.
+
+A hit with k < 0 has status **total internal reflection** (TIR) and no d′. A hit with k ≥ 0 has status **refracted**. "Hit" below means refracted or TIR.
+
+### Closed forms used as expected values
+
+These special cases follow from the definitions without the general quadratic.
+
+**Axis-parallel ray** (d = (0, 0, 1)). If 1 − c²y₀² ≤ 0, the status is miss. Otherwise let s = √(1 − c²y₀²), and:
+
+- z_s = c·y₀² / (1 + s), P = (0, y₀, z_s), t = z_s − z₀ (if t ≤ 0, the status is miss);
+- n̂ = (0, −c·y₀, s), cos I = s;
+- k = 1 − μ²c²y₀²; TIR if k < 0;
+- d′ = (0, −c·y₀·(√k − μ·s), μ + s·(√k − μ·s)).
+
+**Ray aimed at the centre of curvature** (c ≠ 0, |C − P₀| > |R|, d = (C − P₀)/|C − P₀|, N > 0):
+
+- P = C − R·d, t = |C − P₀| − R;
+- n̂ = d, cos I = 1, d′ = d (normal incidence leaves the direction unchanged).
+
+**Plane** (c = 0, N > 0, z₀ < 0):
+
+- t = −z₀/N, P = (0, y₀ + t·M, 0);
+- n̂ = (0, 0, 1), cos I = N;
+- k = 1 − μ²M²; TIR if k < 0; d′ = (0, μ·M, √k).
+
+### Inputs
+
+All sub-cases use x₀ = 0 and z₀ = −10 mm. Each decimal is the nearest fp64 value. c = 1/50 and c = −1/50 are computed as the fp64 quotients 1.0/50.0 and −1.0/50.0. In sub-case C, R = 50 and C = (0, 0, 50) are exact. There, d is computed in fp64 as v/‖v‖ with v = C − P₀ and ‖v‖ = sqrt(v_y² + v_z²). The closed forms use these same fp64 inputs. Any departure of |d| from 1 caused by rounding is part of the reported error.
+
+| Sub-case | c (mm⁻¹) | y₀ (mm) | d | n | n′ | Expected status | Closed form |
+|---|---|---|---|---|---|---|---|
+| A convex | 1/50 | 10 | (0, 0, 1) | 1 | 1.5 | refracted | axis-parallel |
+| B concave | −1/50 | 10 | (0, 0, 1) | 1 | 1.5 | refracted | axis-parallel |
+| C centre-aimed | 1/50 | 10 | (C − P₀)/‖C − P₀‖ | 1 | 1.5 | refracted | centre-aimed |
+| D plane | 0 | 10 | (0, 0.6, 0.8) | 1 | 1.5 | refracted | plane |
+| E TIR | 1/50 | 40 | (0, 0, 1) | 1.5 | 1 | TIR | axis-parallel |
+| F miss | 1/50 | 60 | (0, 0, 1) | 1 | 1.5 | miss | axis-parallel |
+| G small curvature | 1e-8 | 10 | (0, 0, 1) | 1 | 1.5 | refracted | axis-parallel |
+
+No sub-case is near a status boundary. Wherever they apply, the boundary quantities 1 − c²y₀² and k are at least 0.3 away from zero. Sub-case G exposes the cancellation described under Intersection. Sub-case D exposes division by c.
+
+### Reported error
+
+The test prints a header with the compiler, its version, the build type, and the full compile flags passed in by the build. Then, for each sub-case, it prints:
+
+- the expected and returned status;
+- when both statuses are hit: |t − t_exp| (mm), max over components of |P − P_exp| (mm), max over components of |n̂ − n̂_exp|, |F(P)| (mm), ‖P − (P₀ + t·d)‖ (Euclidean norm, mm), and |P_x| (mm);
+- when both statuses are refracted: max over components of |d′ − d′_exp|, | ‖d′‖ − 1 |, |n·‖d × n̂‖ − n′·‖d′ × n̂‖|, and |d′_x|.
+
+A quantity outside its condition is not printed.
+
+### Acceptance
+
+The test exits non-zero, and fails, if any of the following is true:
+
+1. a sub-case is missing from the output;
+2. a returned status differs from the expected status;
+3. a printed error or residual is not finite (NaN or infinity);
+4. once a tolerance is set: a printed error or residual exceeds its tolerance.
+
+While the tolerance is `unset`, condition 4 does not apply, and the magnitude of the error is reported, not judged. The test passes when it runs, prints every applicable quantity for all seven sub-cases, and exits 0. That is the M0 exit criterion ([ROADMAP.md](ROADMAP.md#m0)).
+
+- Tolerance: unset. The first measurement sets one tolerance per printed quantity, recorded here with its rationale and measurement artifact. Loosening it afterward requires the maintainer.
+
+## VAL-M1-001: Cross-backend parity for VAL-M0-001
+
+- Status: Specified
+- Test names: `m1_sphere_snell_parity_metal` (on the Apple machine) and `m1_sphere_snell_parity_cuda` (on the NVIDIA machine), run from the same commit.
+- Milestone: M1
+- Purpose: the Metal and CUDA implementations of the VAL-M0-001 trace, computing in fp32, are compared with the CPU fp64 reference, and the error is reported per backend.
+- Inputs: the seven VAL-M0-001 sub-cases.
+- Expected: the CPU fp64 reference outputs for the same sub-cases.
+- Reported error: per backend and per sub-case, the VAL-M0-001 quantities measured against the reference.
+- Acceptance: each test fails on a missing sub-case, any status mismatch, or a non-finite value. The sub-cases are far from status boundaries, so a mismatch is a defect.
+- Fixed in the kernel spec written with M1:
+  - how inputs are rounded to fp32;
+  - whether residuals are evaluated on the device or on the host;
+  - whether the trace is one kernel or two (VAL-M1-001 is the parity test for every kernel M1 introduces);
+  - the GPU compilers' floating-point flags.
+- Tolerance: unset, per backend and per quantity. The first measurement sets it. The error is reported, not tuned away.
