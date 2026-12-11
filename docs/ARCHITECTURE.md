@@ -56,7 +56,7 @@ M0 contains the library, the test, and the CMake build. Nothing else is in scope
 
 ## Precision
 
-M0 computes every quantity in fp64 and is the reference. All GPU precision choices are axes in [NUMERICS.md](NUMERICS.md#precision-policy), and every value there is `unset`: which quantities are fp32 on GPU, the accuracy requirement per quantity, where compensated or double-single arithmetic is justified, the error budget, every tolerance, oracle precision, and floating-point compiler semantics. The first measurement of each sets it, with a rationale. The VAL-M0-001 tolerances are set ([VALIDATION.md](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index)).
+M0 computes every quantity in fp64 and is the reference. All GPU precision choices are axes in [NUMERICS.md](NUMERICS.md#precision-policy). Every GPU value there is `unset`: which quantities are fp32 on GPU, the accuracy requirement per quantity, where compensated or double-single arithmetic is justified, the error budget, and floating-point compiler semantics. The first measurement of each sets it, with a rationale. For VAL-M0-001 the tolerances are set ([VALIDATION.md](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index)) and an fp64 oracle is sufficient.
 
 ## Invariants
 
@@ -90,7 +90,7 @@ Named here without design. Each is one sentence in [ROADMAP.md](ROADMAP.md#later
 
 Ranked by expected impact on M0 and M1.
 
-1. **Oracle rounding.** The M0 closed forms are evaluated in fp64, so the reported error mixes implementation error with oracle rounding. The first measurement decides whether that is acceptable or whether a higher-precision oracle is needed (NUMERICS axis "Oracle precision", `unset`).
+1. **Oracle rounding.** The M0 closed forms are evaluated in fp64, so the reported error mixes implementation error with oracle rounding. The first measurement showed that this is acceptable for VAL-M0-001: the largest errors are about one ulp (NUMERICS axis "Oracle precision"). VAL-M1-001 uses the CPU fp64 reference as its oracle, and how much of that reference's rounding its tolerances absorb is decided by the M1 measurement.
 2. **Cancellation in the intersection.** The quadratic root B − √(B² − c·F(P₀)) subtracts nearly equal numbers when c·F(P₀) ≪ B², as derived in [VAL-M0-001](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index). Two sub-cases target it: G (c = 10⁻⁸ mm⁻¹) for cancellation and D (c = 0) for division by c. No sub-case probes near-grazing incidence; the smallest cos I is 0.6. In M1, fp32 makes the same loss larger.
 3. **Compiler floating-point semantics.** Contraction into fused multiply-add and similar optimizations may differ between compilers, and between CPU and GPU compilers. Unless flags are recorded, an M1 parity difference cannot be attributed to precision alone. VAL-M0-001 prints the full compile flags (NUMERICS axis "Floating-point compiler semantics", `unset`).
 4. **Status disagreement near boundaries.** Near a miss or total-internal-reflection boundary, fp32 can return a different status from the reference. The VAL-M0-001 sub-cases stay far from those boundaries, so in VAL-M1-001 any mismatch fails. How later inputs near a boundary are treated is open.
