@@ -56,7 +56,7 @@ M0 contains the library, the test, and the CMake build. Nothing else is in scope
 
 ## Precision
 
-M0 computes every quantity in fp64 and is the reference. All GPU precision choices are axes in [NUMERICS.md](NUMERICS.md#precision-policy), and every value there is `unset`: which quantities are fp32 on GPU, the accuracy requirement per quantity, where compensated or double-single arithmetic is justified, the error budget, every tolerance, oracle precision, and floating-point compiler semantics. The first measurement of each sets it, with a rationale.
+M0 computes every quantity in fp64 and is the reference. All GPU precision choices are axes in [NUMERICS.md](NUMERICS.md#precision-policy), and every value there is `unset`: which quantities are fp32 on GPU, the accuracy requirement per quantity, where compensated or double-single arithmetic is justified, the error budget, every tolerance, oracle precision, and floating-point compiler semantics. The first measurement of each sets it, with a rationale. The VAL-M0-001 tolerances are set ([VALIDATION.md](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index)).
 
 ## Invariants
 

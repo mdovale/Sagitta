@@ -189,11 +189,23 @@ Vec3 cross(Vec3 a, Vec3 b) {
   return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
 
-// Prints one error and reports whether it is finite (VAL-M0-001 condition 3).
-bool report(const char *label, double value) {
-  std::printf("  %-34s %.3e\n", label, value);
+// VAL-M0-001 tolerances, 8 u S with u = 2^-53. Changing one requires the
+// maintainer.
+constexpr double u = std::numeric_limits<double>::epsilon() / 2.0;
+constexpr double tol_length = 8.0 * u * 64.0; // mm
+constexpr double tol_unit = 8.0 * u;
+constexpr double tol_snell = 8.0 * u * 2.0;
+constexpr double tol_exact = 0.0;
+
+// Prints one error and checks VAL-M0-001 conditions 3 and 4.
+bool report(const char *label, double value, double tolerance) {
+  std::printf("  %-34s %.3e  (tolerance %.3e)\n", label, value, tolerance);
   if (!std::isfinite(value)) {
     std::printf("  FAIL: %s is not finite\n", label);
+    return false;
+  }
+  if (value > tolerance) {
+    std::printf("  FAIL: %s exceeds its tolerance\n", label);
     return false;
   }
   return true;
@@ -234,36 +246,40 @@ int main() {
     }
 
     // Residuals use only returned values and inputs, not the closed forms.
-    bool finite = true;
+    bool ok = true;
     if (is_hit(sc.status) && is_hit(got.status)) {
       const glass::Intersection &hit = got.intersection;
       const Vec3 p = hit.point;
       const Vec3 on_line{0.0 + hit.t * sc.d.x, sc.y0 + hit.t * sc.d.y,
                          z0 + hit.t * sc.d.z};
-      finite &= report("|t - t_exp| (mm)", std::abs(hit.t - expected.t));
-      finite &= report("max|P - P_exp| (mm)", max_abs_diff(p, expected.point));
-      finite &= report("max|n_hat - n_hat_exp|",
-                       max_abs_diff(hit.normal, expected.normal));
-      finite &= report(
+      ok &=
+          report("|t - t_exp| (mm)", std::abs(hit.t - expected.t), tol_length);
+      ok &= report("max|P - P_exp| (mm)", max_abs_diff(p, expected.point),
+                   tol_length);
+      ok &= report("max|n_hat - n_hat_exp|",
+                   max_abs_diff(hit.normal, expected.normal), tol_unit);
+      ok &= report(
           "|F(P)| (mm)",
-          std::abs(sc.c * (p.x * p.x + p.y * p.y + p.z * p.z) - 2.0 * p.z));
-      finite &=
-          report("|P - (P0 + t d)| (mm)",
-                 norm({p.x - on_line.x, p.y - on_line.y, p.z - on_line.z}));
-      finite &= report("|P_x| (mm)", std::abs(p.x));
+          std::abs(sc.c * (p.x * p.x + p.y * p.y + p.z * p.z) - 2.0 * p.z),
+          tol_length);
+      ok &= report("|P - (P0 + t d)| (mm)",
+                   norm({p.x - on_line.x, p.y - on_line.y, p.z - on_line.z}),
+                   tol_length);
+      ok &= report("|P_x| (mm)", std::abs(p.x), tol_exact);
     }
     if (sc.status == Status::refracted && got.status == Status::refracted) {
       const Vec3 d_out = got.refracted;
       const Vec3 n_hat = got.intersection.normal;
-      finite &=
-          report("max|d' - d'_exp|", max_abs_diff(d_out, expected.refracted));
-      finite &= report("abs(|d'| - 1)", std::abs(norm(d_out) - 1.0));
-      finite &= report("|n |d x n_hat| - n' |d' x n_hat||",
-                       std::abs(sc.n * norm(cross(sc.d, n_hat)) -
-                                sc.n_prime * norm(cross(d_out, n_hat))));
-      finite &= report("|d'_x|", std::abs(d_out.x));
+      ok &= report("max|d' - d'_exp|", max_abs_diff(d_out, expected.refracted),
+                   tol_unit);
+      ok &= report("abs(|d'| - 1)", std::abs(norm(d_out) - 1.0), tol_unit);
+      ok &= report("|n |d x n_hat| - n' |d' x n_hat||",
+                   std::abs(sc.n * norm(cross(sc.d, n_hat)) -
+                            sc.n_prime * norm(cross(d_out, n_hat))),
+                   tol_snell);
+      ok &= report("|d'_x|", std::abs(d_out.x), tol_exact);
     }
-    if (!finite) {
+    if (!ok) {
       ++failures;
     }
   }

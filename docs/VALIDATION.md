@@ -123,11 +123,30 @@ The test exits non-zero, and fails, if any of the following is true:
 1. a sub-case is missing from the output;
 2. a returned status differs from the expected status;
 3. a printed error or residual is not finite (NaN or infinity);
-4. once a tolerance is set: a printed error or residual exceeds its tolerance.
+4. a printed error or residual exceeds its tolerance (below).
 
-While the tolerance is `unset`, condition 4 does not apply, and the magnitude of the error is reported, not judged. The test passes when it runs, prints every applicable quantity for all seven sub-cases, and exits 0. That is the M0 exit criterion ([ROADMAP.md](ROADMAP.md#m0)).
+The test passes when it runs, prints every applicable quantity for all seven sub-cases, and exits 0. The M0 exit criterion ([ROADMAP.md](ROADMAP.md#m0)) was met at commit `bf59292`, while the tolerance was still `unset` and condition 4 did not apply. The first measurement then set the tolerances below.
 
-- Tolerance: unset. The first measurement sets one tolerance per printed quantity, recorded here with its rationale and measurement artifact. Loosening it afterward requires the maintainer.
+- Tolerance: set by the measurement artifact [`artifacts/VAL-M0-001/2026-12-11_523b8c2`](../artifacts/VAL-M0-001/2026-12-11_523b8c2/README.md) (Apple clang 21.0.0 and GCC 14.4.0 on an Apple M5 Ultra), and accepted by the maintainer on 2026-12-11. Each quantity has one absolute tolerance for every sub-case, 8·u·S, where u = 2⁻⁵³ is the fp64 unit roundoff and S bounds the quantity's magnitude. Loosening a tolerance requires the maintainer.
+
+| Quantity | S | Tolerance | Observed max (sub-case) |
+|---|---|---|---|
+| \|t − t_exp\|, max \|P − P_exp\| | 64 mm | 512·u ≈ 5.684e-14 mm | 3.553e-15 mm (E) |
+| \|F(P)\| | 64 mm | 512·u ≈ 5.684e-14 mm | 2.525e-15 mm (G) |
+| ‖P − (P₀ + t·d)‖ | 64 mm | 512·u ≈ 5.684e-14 mm | 0 |
+| max \|n̂ − n̂_exp\|, max \|d′ − d′_exp\| | 1 | 8·u ≈ 8.882e-16 | 1.110e-16 (E, D) |
+| \| ‖d′‖ − 1 \| | 1 | 8·u ≈ 8.882e-16 | 0 |
+| \|n·‖d × n̂‖ − n′·‖d′ × n̂‖\| | 2 | 16·u ≈ 1.776e-15 | 2.776e-17 (A, B) |
+| \|P_x\|, \|d′_x\| | — | 0 | 0 |
+
+Rationale:
+
+- **Scale S.** Every M0 length is below 64 mm: \|t\| ≤ 30 mm and every \|P\| component ≤ 40 mm. Unit vectors have S = 1. The Snell terms carry an index of at most 1.5, so S = 2.
+- **Margin over the observed error.** The largest observed errors are about one ulp of their quantity; for example, 3.553e-15 mm is one ulp at t ≈ 30 mm. Both the library and the fp64 oracle round, and contraction into fused multiply-add may differ between compilers. A bound of 8 ulp at the top of each range covers that with a margin of 8× to 64× over the observed maxima.
+- **Still catches cancellation.** With the subtracting root (B − √(B² − c·F(P₀)))/c instead of the cancellation-free form, sub-case G has \|t − t_exp\| ≈ 5.4e-9 mm with both compilers, about 10⁵ times the tolerance.
+- **Zeros by rounding.** The line residual and \| ‖d′‖ − 1 \| measured 0, but that is not guaranteed. The test and the library evaluate P₀ + t·d with the same expression, and the norm rounds. Both get the ordinary tolerance for their scale.
+- **Exact zeros.** \|P_x\| and \|d′_x\| have tolerance 0. Every x input is +0, and each x component is formed only from products with a zero factor and sums of zeros (P_x = 0 + t·0, n̂_x = −c·0, d′_x = μ·0 + g·n̂_x). In IEEE 754 arithmetic these are exactly ±0 for finite operands, with or without fused multiply-add, so a nonzero value is a defect, not rounding.
+- These are regression bounds. They are not the accuracy requirements in [NUMERICS.md](NUMERICS.md#precision-policy), which the maintainer sets independently.
 
 ## VAL-M1-001: Cross-backend parity for VAL-M0-001
 

@@ -4,7 +4,7 @@ Goal: a differentiable, GPU-native optical simulation engine and lens optimizer,
 
 ## Status
 
-Pre-M0. The repository contains documentation, a specification for one analytic test and one cross-backend parity check, and a CMake build with the fp64 ray–sphere intersection and vector refraction. The M0 test checks both against closed-form values and prints every error and residual that VAL-M0-001 lists, but no tolerance is set yet. Nothing has been measured, and no claim about correctness or speed is made. The current milestone is [M0](docs/ROADMAP.md#m0): one meridional ray through one spherical surface on the CPU in fp64, checked against closed-form values.
+M0 exit criterion met; M1 not started. The repository contains documentation, a specification for one analytic test and one cross-backend parity check, and a CMake build with the fp64 ray–sphere intersection and vector refraction. The M0 test checks both against closed-form values, prints every error and residual that VAL-M0-001 lists, and fails on any value over its tolerance. Those tolerances were set from the first measurement (see [Results](#results)). No claim about speed is made. The current milestone is [M0](docs/ROADMAP.md#m0): one meridional ray through one spherical surface on the CPU in fp64, checked against closed-form values.
 
 ## Why
 
@@ -45,7 +45,7 @@ The test output starts with the compiler, the build type, and each compile comma
 
 | Check | Error vs reference | Tolerance | Hardware | Commit |
 |---|---|---|---|---|
-| M0 analytic test, `m0_sphere_snell_analytic` ([VAL-M0-001](docs/VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index)) | not yet measured | not yet measured | not yet measured | not yet measured |
+| M0 analytic test, `m0_sphere_snell_analytic` ([VAL-M0-001](docs/VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index)) | All 7 statuses match. Max error 3.553e-15 mm in t and P, 1.110e-16 in n̂ and d′. Both compilers print identical results ([artifact](artifacts/VAL-M0-001/2026-12-11_523b8c2/README.md)) | 8·u·S per quantity (5.684e-14 mm for lengths), 0 for P_x and d′_x | Apple M5 Ultra, macOS 27.2.1, Apple clang 21.0.0 and GCC 14.4.0 | `523b8c2` |
 | M1 parity check, `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda` ([VAL-M1-001](docs/VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001)) | not yet measured | not yet measured | not yet measured | not yet measured |
 
 ## Documentation
