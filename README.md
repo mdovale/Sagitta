@@ -4,7 +4,7 @@ Goal: a differentiable, GPU-native optical simulation engine and lens optimizer,
 
 ## Status
 
-Pre-M0. The repository contains documentation, a specification for one analytic test and one cross-backend parity check, and a CMake build with the fp64 ray–sphere intersection and vector refraction. The M0 test checks both against closed-form values; its residuals and build header are not reported yet. Nothing has been measured, and no claim about correctness or speed is made. The current milestone is [M0](docs/ROADMAP.md#m0): one meridional ray through one spherical surface on the CPU in fp64, checked against closed-form values.
+Pre-M0. The repository contains documentation, a specification for one analytic test and one cross-backend parity check, and a CMake build with the fp64 ray–sphere intersection and vector refraction. The M0 test checks both against closed-form values and prints every error and residual that VAL-M0-001 lists, but no tolerance is set yet. Nothing has been measured, and no claim about correctness or speed is made. The current milestone is [M0](docs/ROADMAP.md#m0): one meridional ray through one spherical surface on the CPU in fp64, checked against closed-form values.
 
 ## Why
 
@@ -29,15 +29,17 @@ These principles are part of the project's constitution and change only with the
 - Stray-light or coating analysis.
 - GUI-heavy workflows.
 
-## Quickstart (planned)
+## Quickstart
 
-Planned. The M0 test builds and runs, but it does not print its full error report yet.
+Requires CMake 3.20.4 or newer and a C++20 compiler. Checked on macOS with Apple clang 21 and GCC 14; Windows and Linux are not checked yet.
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release            # planned
-cmake --build build --config Release                       # planned
-ctest --test-dir build -C Release --output-on-failure      # planned
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
 ```
+
+The test output starts with the compiler, the build type, and each compile command as recorded in `compile_commands.json`. Generators that do not write that file, such as Visual Studio and Xcode, print the commands as unavailable.
 
 ## Results
 

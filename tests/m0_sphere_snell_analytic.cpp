@@ -3,6 +3,7 @@
 
 #include "glass/intersect.hpp"
 #include "glass/refract.hpp"
+#include "glass_build_info.hpp"
 
 #include <algorithm>
 #include <array>
@@ -205,6 +206,14 @@ int main() {
   std::string reported;
 
   std::printf("VAL-M0-001 m0_sphere_snell_analytic\n");
+  std::printf("compiler: %s %s\n", glass_build_info::compiler_id,
+              glass_build_info::compiler_version);
+  std::printf("build type: %s\n", glass_build_info::build_type);
+  std::printf("compile commands: as recorded in compile_commands.json, "
+              "without dependency-file options\n");
+  for (const auto &entry : glass_build_info::compile_commands) {
+    std::printf("compile command (%s): %s\n", entry.source, entry.command);
+  }
 
   for (const SubCase &sc : make_sub_cases()) {
     reported += sc.id;

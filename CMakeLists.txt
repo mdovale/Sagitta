@@ -7,6 +7,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # language mode on compilers that have a scanner. No target imports modules; a
 # target that does can set CXX_SCAN_FOR_MODULES on itself.
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+# The M0 test prints the exact compile commands from compile_commands.json.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 if(MSVC)
   add_compile_options(/W4)
