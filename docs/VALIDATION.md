@@ -34,7 +34,7 @@ Performance measurements also need the extra fields in [BENCHMARKING.md](BENCHMA
 
 ## VAL-M0-001: Spherical intersection and refraction at constant index
 
-- Status: Specified
+- Status: Implemented (commit bf59292947ea8be62dcc4eeffec477d8ffe568c8060c081ef9f0484b9252c529)
 - Test name: `m0_sphere_snell_analytic`
 - Milestone: M0
 - Purpose: the CPU fp64 reference traces one meridional ray through one spherical surface (including the plane, c = 0) between two constant-index media, and its error against closed-form values is reported.
