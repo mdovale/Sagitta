@@ -2,6 +2,7 @@
 // come from the closed forms there, computed here without library code.
 
 #include "glass/intersect.hpp"
+#include "glass/refract.hpp"
 
 #include <algorithm>
 #include <array>
@@ -14,10 +15,14 @@
 
 namespace {
 
-using glass::IntersectionStatus;
 using glass::Vec3;
 
+constexpr double nan = std::numeric_limits<double>::quiet_NaN();
+constexpr Vec3 nan3{nan, nan, nan};
+
 constexpr double z0 = -10.0;
+constexpr double r_c = 50.0;
+constexpr Vec3 centre_c{0.0, 0.0, 50.0};
 
 enum class Status { refracted, tir, miss };
 
@@ -33,47 +38,9 @@ const char *to_string(Status status) {
   return "unknown";
 }
 
-const char *to_string(IntersectionStatus status) {
-  return status == IntersectionStatus::hit ? "hit" : "miss";
-}
+bool is_hit(Status status) { return status != Status::miss; }
 
-struct Expected {
-  IntersectionStatus status;
-  double t;
-  Vec3 point;
-  Vec3 normal;
-};
-
-constexpr double nan = std::numeric_limits<double>::quiet_NaN();
-constexpr Expected expected_miss{
-    IntersectionStatus::miss, nan, {nan, nan, nan}, {nan, nan, nan}};
-
-Expected axis_parallel(double c, double y0) {
-  const double a = 1.0 - c * c * y0 * y0;
-  if (a <= 0.0) {
-    return expected_miss;
-  }
-  const double s = std::sqrt(a);
-  const double z_s = c * y0 * y0 / (1.0 + s);
-  const double t = z_s - z0;
-  if (t <= 0.0) {
-    return expected_miss;
-  }
-  return {IntersectionStatus::hit, t, {0.0, y0, z_s}, {0.0, -c * y0, s}};
-}
-
-Expected centre_aimed(double r, Vec3 centre, Vec3 d, double distance) {
-  return {IntersectionStatus::hit,
-          distance - r,
-          {centre.x - r * d.x, centre.y - r * d.y, centre.z - r * d.z},
-          d};
-}
-
-Expected plane(double y0, Vec3 d) {
-  const double t = -z0 / d.z;
-  return {
-      IntersectionStatus::hit, t, {0.0, y0 + t * d.y, 0.0}, {0.0, 0.0, 1.0}};
-}
+enum class Form { axis_parallel, centre_aimed, plane };
 
 struct SubCase {
   char id;
@@ -84,38 +51,130 @@ struct SubCase {
   double n;
   double n_prime;
   Status status;
-  Expected expected;
+  Form form;
 };
+
+double centre_distance(double y0) {
+  const double v_y = centre_c.y - y0;
+  const double v_z = centre_c.z - z0;
+  return std::sqrt(v_y * v_y + v_z * v_z);
+}
+
+Vec3 centre_aimed_direction(double y0) {
+  const double norm = centre_distance(y0);
+  return {(centre_c.x - 0.0) / norm, (centre_c.y - y0) / norm,
+          (centre_c.z - z0) / norm};
+}
 
 std::array<SubCase, 7> make_sub_cases() {
   constexpr Vec3 axis{0.0, 0.0, 1.0};
-
-  const double c_c = 1.0 / 50.0;
-  const double y0_c = 10.0;
-  const double r = 50.0;
-  const Vec3 centre{0.0, 0.0, 50.0};
-  const Vec3 v{centre.x - 0.0, centre.y - y0_c, centre.z - z0};
-  const double norm_v = std::sqrt(v.y * v.y + v.z * v.z);
-  const Vec3 d_c{v.x / norm_v, v.y / norm_v, v.z / norm_v};
-
-  const Vec3 d_d{0.0, 0.6, 0.8};
-
   return {{
       {'A', "convex", 1.0 / 50.0, 10.0, axis, 1.0, 1.5, Status::refracted,
-       axis_parallel(1.0 / 50.0, 10.0)},
+       Form::axis_parallel},
       {'B', "concave", -1.0 / 50.0, 10.0, axis, 1.0, 1.5, Status::refracted,
-       axis_parallel(-1.0 / 50.0, 10.0)},
-      {'C', "centre-aimed", c_c, y0_c, d_c, 1.0, 1.5, Status::refracted,
-       centre_aimed(r, centre, d_c, norm_v)},
-      {'D', "plane", 0.0, 10.0, d_d, 1.0, 1.5, Status::refracted,
-       plane(10.0, d_d)},
+       Form::axis_parallel},
+      {'C', "centre-aimed", 1.0 / 50.0, 10.0, centre_aimed_direction(10.0), 1.0,
+       1.5, Status::refracted, Form::centre_aimed},
+      {'D',
+       "plane",
+       0.0,
+       10.0,
+       {0.0, 0.6, 0.8},
+       1.0,
+       1.5,
+       Status::refracted,
+       Form::plane},
       {'E', "TIR", 1.0 / 50.0, 40.0, axis, 1.5, 1.0, Status::tir,
-       axis_parallel(1.0 / 50.0, 40.0)},
+       Form::axis_parallel},
       {'F', "miss", 1.0 / 50.0, 60.0, axis, 1.0, 1.5, Status::miss,
-       axis_parallel(1.0 / 50.0, 60.0)},
+       Form::axis_parallel},
       {'G', "small curvature", 1e-8, 10.0, axis, 1.0, 1.5, Status::refracted,
-       axis_parallel(1e-8, 10.0)},
+       Form::axis_parallel},
   }};
+}
+
+struct Expected {
+  Status status;
+  double t;
+  Vec3 point;
+  Vec3 normal;
+  Vec3 refracted;
+};
+
+constexpr Expected expected_miss{Status::miss, nan, nan3, nan3, nan3};
+
+Expected axis_parallel(double c, double y0, double mu) {
+  const double a = 1.0 - c * c * y0 * y0;
+  if (a <= 0.0) {
+    return expected_miss;
+  }
+  const double s = std::sqrt(a);
+  const double z_s = c * y0 * y0 / (1.0 + s);
+  const double t = z_s - z0;
+  if (t <= 0.0) {
+    return expected_miss;
+  }
+  const Vec3 point{0.0, y0, z_s};
+  const Vec3 normal{0.0, -c * y0, s};
+  const double k = 1.0 - mu * mu * c * c * y0 * y0;
+  if (k < 0.0) {
+    return {Status::tir, t, point, normal, nan3};
+  }
+  const double g = std::sqrt(k) - mu * s;
+  return {Status::refracted, t, point, normal, {0.0, -c * y0 * g, mu + s * g}};
+}
+
+Expected centre_aimed(double y0, Vec3 d) {
+  return {
+      Status::refracted,
+      centre_distance(y0) - r_c,
+      {centre_c.x - r_c * d.x, centre_c.y - r_c * d.y, centre_c.z - r_c * d.z},
+      d,
+      d};
+}
+
+Expected plane(double y0, Vec3 d, double mu) {
+  const double t = -z0 / d.z;
+  const Vec3 point{0.0, y0 + t * d.y, 0.0};
+  const Vec3 normal{0.0, 0.0, 1.0};
+  const double k = 1.0 - mu * mu * d.y * d.y;
+  if (k < 0.0) {
+    return {Status::tir, t, point, normal, nan3};
+  }
+  return {Status::refracted, t, point, normal, {0.0, mu * d.y, std::sqrt(k)}};
+}
+
+Expected closed_form(const SubCase &sc) {
+  const double mu = sc.n / sc.n_prime;
+  switch (sc.form) {
+  case Form::axis_parallel:
+    return axis_parallel(sc.c, sc.y0, mu);
+  case Form::centre_aimed:
+    return centre_aimed(sc.y0, sc.d);
+  case Form::plane:
+    return plane(sc.y0, sc.d, mu);
+  }
+  return expected_miss;
+}
+
+struct Returned {
+  Status status;
+  glass::Intersection intersection;
+  Vec3 refracted;
+};
+
+Returned trace(const SubCase &sc) {
+  const glass::Intersection hit =
+      glass::intersect_sphere(sc.c, {0.0, sc.y0, z0}, sc.d);
+  if (hit.status == glass::IntersectionStatus::miss) {
+    return {Status::miss, hit, nan3};
+  }
+  const glass::Refraction out =
+      glass::refract(sc.d, hit.normal, sc.n, sc.n_prime);
+  if (out.status == glass::RefractionStatus::total_internal_reflection) {
+    return {Status::tir, hit, nan3};
+  }
+  return {Status::refracted, hit, out.direction};
 }
 
 double max_abs_diff(Vec3 a, Vec3 b) {
@@ -140,43 +199,40 @@ int main() {
   std::string reported;
 
   std::printf("VAL-M0-001 m0_sphere_snell_analytic\n");
-  std::printf("refraction: not implemented; d' errors and the refracted or "
-              "TIR status are not reported\n");
 
   for (const SubCase &sc : make_sub_cases()) {
     reported += sc.id;
-    const IntersectionStatus want = sc.status == Status::miss
-                                        ? IntersectionStatus::miss
-                                        : IntersectionStatus::hit;
-    const glass::Intersection got =
-        glass::intersect_sphere(sc.c, {0.0, sc.y0, z0}, sc.d);
+    const Expected expected = closed_form(sc);
+    const Returned got = trace(sc);
 
-    std::printf("sub-case %c (%s): expected %s (intersection %s), returned "
-                "intersection %s\n",
-                sc.id, sc.name, to_string(sc.status), to_string(want),
-                to_string(got.status));
+    std::printf("sub-case %c (%s): expected %s, returned %s\n", sc.id, sc.name,
+                to_string(sc.status), to_string(got.status));
 
-    if (sc.expected.status != want) {
-      std::printf("  FAIL: closed form gives intersection %s\n",
-                  to_string(sc.expected.status));
+    if (expected.status != sc.status) {
+      std::printf("  FAIL: closed form gives %s\n", to_string(expected.status));
       ++failures;
       continue;
     }
-    if (got.status != want) {
+    if (got.status != sc.status) {
       std::printf("  FAIL: status mismatch\n");
       ++failures;
-      continue;
     }
-    if (want == IntersectionStatus::hit) {
-      bool finite = report("|t - t_exp| (mm)", std::abs(got.t - sc.expected.t));
+
+    bool finite = true;
+    if (is_hit(sc.status) && is_hit(got.status)) {
+      const glass::Intersection &hit = got.intersection;
+      finite &= report("|t - t_exp| (mm)", std::abs(hit.t - expected.t));
       finite &= report("max|P - P_exp| (mm)",
-                       max_abs_diff(got.point, sc.expected.point));
-      finite &= report("max|n - n_exp|",
-                       max_abs_diff(got.normal, sc.expected.normal));
-      if (!finite) {
-        ++failures;
-      }
-      std::printf("  refraction: not implemented\n");
+                       max_abs_diff(hit.point, expected.point));
+      finite &=
+          report("max|n - n_exp|", max_abs_diff(hit.normal, expected.normal));
+    }
+    if (sc.status == Status::refracted && got.status == Status::refracted) {
+      finite &= report("max|d' - d'_exp|",
+                       max_abs_diff(got.refracted, expected.refracted));
+    }
+    if (!finite) {
+      ++failures;
     }
   }
 

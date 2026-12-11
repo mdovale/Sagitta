@@ -14,7 +14,7 @@ else()
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-add_library(glass_core STATIC src/intersect.cpp)
+add_library(glass_core STATIC src/intersect.cpp src/refract.cpp)
 add_library(glass::core ALIAS glass_core)
 target_include_directories(glass_core PUBLIC include)
 target_compile_features(glass_core PUBLIC cxx_std_20)
