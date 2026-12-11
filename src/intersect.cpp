@@ -1,12 +1,14 @@
 #include "glass/intersect.hpp"
 
+#include "vec3_ops.hpp"
+
 #include <cmath>
 #include <limits>
 
 namespace glass {
 namespace {
 
-double dot(Vec3 a, Vec3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+using detail::dot;
 
 Vec3 point_at(Vec3 origin, Vec3 direction, double t) {
   return {origin.x + t * direction.x, origin.y + t * direction.y,
