@@ -128,11 +128,22 @@ Vec3 cross(Vec3 a, Vec3 b) {
   return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
 
-// VAL-L1-001 has no numeric tolerance yet. A non-finite value fails.
-bool report(const char *label, double value) {
-  std::printf("  %-42s %.9e  (tolerance unset)\n", label, value);
+// VAL-L1-001 tolerances, accepted 2026-12-12. Changing one requires the
+// maintainer. Lengths are in mm. u = 2^-53.
+constexpr double u = std::numeric_limits<double>::epsilon() / 2.0;
+constexpr double tol_length = 8.0 * u * 64.0;
+constexpr double tol_unit = 8.0 * u;
+constexpr double tol_snell = 8.0 * u * 2.0;
+constexpr double tol_exact = 0.0;
+
+bool report(const char *label, double value, double tolerance) {
+  std::printf("  %-42s %.9e  (tolerance %.3e)\n", label, value, tolerance);
   if (!std::isfinite(value)) {
     std::printf("  FAIL: %s is not finite\n", label);
+    return false;
+  }
+  if (value > tolerance) {
+    std::printf("  FAIL: %s exceeds its tolerance\n", label);
     return false;
   }
   return true;
@@ -218,14 +229,16 @@ int main() {
     }
 
     bool ok = true;
-    ok &= report("|P0_x| (mm)", std::abs(got.ray.origin.x));
+    ok &= report("|P0_x| (mm)", std::abs(got.ray.origin.x), tol_exact);
     ok &= report("|P0_y - Py rho| (mm)",
-                 std::abs(got.ray.origin.y - origin_exp.y));
+                 std::abs(got.ray.origin.y - origin_exp.y), tol_exact);
+    ok &= report("|P0_z - z_p| (mm)", std::abs(got.ray.origin.z - origin_exp.z),
+                 tol_exact);
     ok &=
-        report("|P0_z - z_p| (mm)", std::abs(got.ray.origin.z - origin_exp.z));
-    ok &= report("max|d - d_exp|",
-                 max_abs_diff(got.ray.direction, sample.direction_exp));
-    ok &= report("abs(|d| - 1)", std::abs(norm(got.ray.direction) - 1.0));
+        report("max|d - d_exp|",
+               max_abs_diff(got.ray.direction, sample.direction_exp), tol_unit);
+    ok &= report("abs(|d| - 1)", std::abs(norm(got.ray.direction) - 1.0),
+                 tol_unit);
 
     const ExpectedTrace expected =
         sample.oracle == Oracle::axis_parallel
@@ -244,28 +257,34 @@ int main() {
           got.ray.origin.x + got.intersection.t * got.ray.direction.x,
           got.ray.origin.y + got.intersection.t * got.ray.direction.y,
           got.ray.origin.z + got.intersection.t * got.ray.direction.z};
-      ok &=
-          report("|t - t_exp| (mm)", std::abs(got.intersection.t - expected.t));
-      ok &= report("max|P - P_exp| (mm)", max_abs_diff(p, expected.point));
+      ok &= report("|t - t_exp| (mm)",
+                   std::abs(got.intersection.t - expected.t), tol_length);
+      ok &= report("max|P - P_exp| (mm)", max_abs_diff(p, expected.point),
+                   tol_length);
       ok &= report("max|n_hat - n_hat_exp|",
-                   max_abs_diff(got.intersection.normal, expected.normal));
+                   max_abs_diff(got.intersection.normal, expected.normal),
+                   tol_unit);
       ok &= report(
           "|F(P)| (mm)",
           std::abs(sample.curvature * (p.x * p.x + p.y * p.y + p.z * p.z) -
-                   2.0 * p.z));
+                   2.0 * p.z),
+          tol_length);
       ok &= report("|P - (P0 + t d)| (mm)",
-                   norm({p.x - on_line.x, p.y - on_line.y, p.z - on_line.z}));
-      ok &= report("|P_x| (mm)", std::abs(p.x));
+                   norm({p.x - on_line.x, p.y - on_line.y, p.z - on_line.z}),
+                   tol_length);
+      ok &= report("|P_x| (mm)", std::abs(p.x), tol_exact);
     }
     if (sample.status == Status::refracted && got_status == Status::refracted) {
       const Vec3 d_out = got.refraction.direction;
       const Vec3 n_hat = got.intersection.normal;
-      ok &= report("max|d' - d'_exp|", max_abs_diff(d_out, expected.direction));
-      ok &= report("abs(|d'| - 1)", std::abs(norm(d_out) - 1.0));
+      ok &= report("max|d' - d'_exp|", max_abs_diff(d_out, expected.direction),
+                   tol_unit);
+      ok &= report("abs(|d'| - 1)", std::abs(norm(d_out) - 1.0), tol_unit);
       ok &= report("|n |d x n_hat| - n' |d' x n_hat||",
                    std::abs(sample.n * norm(cross(got.ray.direction, n_hat)) -
-                            sample.n_prime * norm(cross(d_out, n_hat))));
-      ok &= report("|d'_x|", std::abs(d_out.x));
+                            sample.n_prime * norm(cross(d_out, n_hat))),
+                   tol_snell);
+      ok &= report("|d'_x|", std::abs(d_out.x), tol_exact);
     }
     if (!ok) {
       ++failures;

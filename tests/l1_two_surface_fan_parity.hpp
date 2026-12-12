@@ -117,10 +117,22 @@ inline Vec3 cross(Vec3 a, Vec3 b) {
   return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
 
-inline bool report(const char *label, double value) {
-  std::printf("  %-42s %.9e  (tolerance unset)\n", label, value);
+// VAL-L1-002 tolerances, accepted 2026-12-12. Changing one requires the
+// maintainer. Lengths are in mm.
+constexpr double tol_position = 4e-6;
+constexpr double tol_line = 1e-6;
+constexpr double tol_direction = 4e-7;
+constexpr double tol_snell = 8e-8;
+constexpr double tol_exact = 0.0;
+
+inline bool report(const char *label, double value, double tolerance) {
+  std::printf("  %-42s %.9e  (tolerance %.3e)\n", label, value, tolerance);
   if (!std::isfinite(value)) {
     std::printf("  FAIL: %s is not finite\n", label);
+    return false;
+  }
+  if (value > tolerance) {
+    std::printf("  FAIL: %s exceeds its tolerance\n", label);
     return false;
   }
   return true;
@@ -139,33 +151,37 @@ inline bool report_surface(const char *prefix, const Promoted &in,
                        in.origin.z + got.t * in.direction.z};
     char label[64];
     std::snprintf(label, sizeof(label), "%s |t - t_ref| (mm)", prefix);
-    ok &= report(label, std::abs(got.t - t_ref));
+    ok &= report(label, std::abs(got.t - t_ref), tol_position);
     std::snprintf(label, sizeof(label), "%s max|P - P_ref| (mm)", prefix);
-    ok &= report(label, max_abs_diff(p, point_ref));
+    ok &= report(label, max_abs_diff(p, point_ref), tol_position);
     std::snprintf(label, sizeof(label), "%s max|n_hat - n_hat_ref|", prefix);
-    ok &= report(label, max_abs_diff(got.normal, normal_ref));
+    ok &= report(label, max_abs_diff(got.normal, normal_ref), tol_direction);
     std::snprintf(label, sizeof(label), "%s |F(P)| (mm)", prefix);
     ok &= report(label,
                  std::abs(in.curvature * (p.x * p.x + p.y * p.y + p.z * p.z) -
-                          2.0 * p.z));
+                          2.0 * p.z),
+                 tol_position);
     std::snprintf(label, sizeof(label), "%s |P - (P0 + t d)| (mm)", prefix);
-    ok &= report(label,
-                 norm({p.x - on_line.x, p.y - on_line.y, p.z - on_line.z}));
+    ok &=
+        report(label, norm({p.x - on_line.x, p.y - on_line.y, p.z - on_line.z}),
+               tol_line);
     std::snprintf(label, sizeof(label), "%s |P_x| (mm)", prefix);
-    ok &= report(label, std::abs(p.x));
+    ok &= report(label, std::abs(p.x), tol_exact);
   }
   if (expected_status == Status::refracted && got_status == Status::refracted) {
     const Vec3 d_out = got.direction;
     char label[64];
     std::snprintf(label, sizeof(label), "%s max|d' - d'_ref|", prefix);
-    ok &= report(label, max_abs_diff(d_out, direction_ref));
+    ok &= report(label, max_abs_diff(d_out, direction_ref), tol_direction);
     std::snprintf(label, sizeof(label), "%s abs(|d'| - 1)", prefix);
-    ok &= report(label, std::abs(norm(d_out) - 1.0));
+    ok &= report(label, std::abs(norm(d_out) - 1.0), tol_direction);
     std::snprintf(label, sizeof(label), "%s Snell residual", prefix);
-    ok &= report(label, std::abs(in.n * norm(cross(in.direction, got.normal)) -
-                                 in.n_prime * norm(cross(d_out, got.normal))));
+    ok &= report(label,
+                 std::abs(in.n * norm(cross(in.direction, got.normal)) -
+                          in.n_prime * norm(cross(d_out, got.normal))),
+                 tol_snell);
     std::snprintf(label, sizeof(label), "%s |d'_x|", prefix);
-    ok &= report(label, std::abs(d_out.x));
+    ok &= report(label, std::abs(d_out.x), tol_exact);
   }
   return ok;
 }

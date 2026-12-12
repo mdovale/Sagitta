@@ -112,11 +112,22 @@ inline Vec3 cross(Vec3 a, Vec3 b) {
   return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
 
-// VAL-L1-002 has no numeric tolerance. A non-finite value fails.
-inline bool report(const char *label, double value) {
-  std::printf("  %-42s %.9e  (tolerance unset)\n", label, value);
+// VAL-L1-002 tolerances, accepted 2026-12-12. VAL-L1-005 uses the same
+// bounds. Changing one requires the maintainer. Lengths are in mm.
+constexpr double tol_position = 4e-6;
+constexpr double tol_line = 1e-6;
+constexpr double tol_direction = 4e-7;
+constexpr double tol_snell = 8e-8;
+constexpr double tol_exact = 0.0;
+
+inline bool report(const char *label, double value, double tolerance) {
+  std::printf("  %-42s %.9e  (tolerance %.3e)\n", label, value, tolerance);
   if (!std::isfinite(value)) {
     std::printf("  FAIL: %s is not finite\n", label);
+    return false;
+  }
+  if (value > tolerance) {
+    std::printf("  FAIL: %s exceeds its tolerance\n", label);
     return false;
   }
   return true;
@@ -157,29 +168,34 @@ template <typename Launch> int run(Launch launch) {
       const Vec3 on_line{in.origin.x + got.t * in.direction.x,
                          in.origin.y + got.t * in.direction.y,
                          in.origin.z + got.t * in.direction.z};
-      ok &=
-          report("|t - t_ref| (mm)", std::abs(got.t - expected.intersection.t));
+      ok &= report("|t - t_ref| (mm)",
+                   std::abs(got.t - expected.intersection.t), tol_position);
       ok &= report("max|P - P_ref| (mm)",
-                   max_abs_diff(p, expected.intersection.point));
+                   max_abs_diff(p, expected.intersection.point), tol_position);
       ok &= report("max|n_hat - n_hat_ref|",
-                   max_abs_diff(got.normal, expected.intersection.normal));
+                   max_abs_diff(got.normal, expected.intersection.normal),
+                   tol_direction);
       ok &= report("|F(P)| (mm)",
                    std::abs(in.curvature * (p.x * p.x + p.y * p.y + p.z * p.z) -
-                            2.0 * p.z));
+                            2.0 * p.z),
+                   tol_position);
       ok &= report("|P - (P0 + t d)| (mm)",
-                   norm({p.x - on_line.x, p.y - on_line.y, p.z - on_line.z}));
-      ok &= report("|P_x| (mm)", std::abs(p.x));
+                   norm({p.x - on_line.x, p.y - on_line.y, p.z - on_line.z}),
+                   tol_line);
+      ok &= report("|P_x| (mm)", std::abs(p.x), tol_exact);
     }
     if (expected_status == Status::refracted &&
         got_status == Status::refracted) {
       const Vec3 d_out = got.direction;
       ok &= report("max|d' - d'_ref|",
-                   max_abs_diff(d_out, expected.refraction.direction));
-      ok &= report("abs(|d'| - 1)", std::abs(norm(d_out) - 1.0));
+                   max_abs_diff(d_out, expected.refraction.direction),
+                   tol_direction);
+      ok &= report("abs(|d'| - 1)", std::abs(norm(d_out) - 1.0), tol_direction);
       ok &= report("|n |d x n_hat| - n' |d' x n_hat||",
                    std::abs(in.n * norm(cross(in.direction, got.normal)) -
-                            in.n_prime * norm(cross(d_out, got.normal))));
-      ok &= report("|d'_x|", std::abs(d_out.x));
+                            in.n_prime * norm(cross(d_out, got.normal))),
+                   tol_snell);
+      ok &= report("|d'_x|", std::abs(d_out.x), tol_exact);
     }
     if (!ok) {
       ++failures;

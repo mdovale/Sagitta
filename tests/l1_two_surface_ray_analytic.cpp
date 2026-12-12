@@ -127,11 +127,22 @@ Vec3 cross(Vec3 a, Vec3 b) {
   return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
 
-// VAL-L1-003 has no numeric tolerance yet. A non-finite value fails.
-bool report(const char *label, double value) {
-  std::printf("  %-42s %.9e  (tolerance unset)\n", label, value);
+// VAL-L1-001 tolerances, accepted 2026-12-12, including the VAL-L1-003
+// transfer rows. Changing one requires the maintainer. Lengths are in mm.
+constexpr double u = std::numeric_limits<double>::epsilon() / 2.0;
+constexpr double tol_length = 8.0 * u * 64.0;
+constexpr double tol_unit = 8.0 * u;
+constexpr double tol_snell = 8.0 * u * 2.0;
+constexpr double tol_exact = 0.0;
+
+bool report(const char *label, double value, double tolerance) {
+  std::printf("  %-42s %.9e  (tolerance %.3e)\n", label, value, tolerance);
   if (!std::isfinite(value)) {
     std::printf("  FAIL: %s is not finite\n", label);
+    return false;
+  }
+  if (value > tolerance) {
+    std::printf("  FAIL: %s exceeds its tolerance\n", label);
     return false;
   }
   return true;
@@ -174,21 +185,24 @@ bool report_hit(const char *prefix, double curvature, Vec3 origin,
   char label[64];
   bool ok = true;
   std::snprintf(label, sizeof(label), "%s |t - t_exp| (mm)", prefix);
-  ok &= report(label, std::abs(t - expected.t));
+  ok &= report(label, std::abs(t - expected.t), tol_length);
   std::snprintf(label, sizeof(label), "%s max|P - P_exp| (mm)", prefix);
-  ok &= report(label, max_abs_diff(point, expected.point));
+  ok &= report(label, max_abs_diff(point, expected.point), tol_length);
   std::snprintf(label, sizeof(label), "%s max|n_hat - n_hat_exp|", prefix);
-  ok &= report(label, max_abs_diff(normal, expected.normal));
+  ok &= report(label, max_abs_diff(normal, expected.normal), tol_unit);
   std::snprintf(label, sizeof(label), "%s |F(P)| (mm)", prefix);
   ok &= report(label,
                std::abs(curvature * (point.x * point.x + point.y * point.y +
                                      point.z * point.z) -
-                        2.0 * point.z));
+                        2.0 * point.z),
+               tol_length);
   std::snprintf(label, sizeof(label), "%s |P - (P0 + t d)| (mm)", prefix);
-  ok &= report(label, norm({point.x - on_line.x, point.y - on_line.y,
-                            point.z - on_line.z}));
+  ok &= report(
+      label,
+      norm({point.x - on_line.x, point.y - on_line.y, point.z - on_line.z}),
+      tol_length);
   std::snprintf(label, sizeof(label), "%s |P_x| (mm)", prefix);
-  ok &= report(label, std::abs(point.x));
+  ok &= report(label, std::abs(point.x), tol_exact);
   return ok;
 }
 
@@ -197,14 +211,16 @@ bool report_refracted(const char *prefix, Vec3 direction, Vec3 normal, Vec3 out,
   char label[80];
   bool ok = true;
   std::snprintf(label, sizeof(label), "%s max|d' - d'_exp|", prefix);
-  ok &= report(label, max_abs_diff(out, expected.direction));
+  ok &= report(label, max_abs_diff(out, expected.direction), tol_unit);
   std::snprintf(label, sizeof(label), "%s abs(|d'| - 1)", prefix);
-  ok &= report(label, std::abs(norm(out) - 1.0));
+  ok &= report(label, std::abs(norm(out) - 1.0), tol_unit);
   std::snprintf(label, sizeof(label), "%s Snell residual", prefix);
-  ok &= report(label, std::abs(n * norm(cross(direction, normal)) -
-                               n_prime * norm(cross(out, normal))));
+  ok &= report(label,
+               std::abs(n * norm(cross(direction, normal)) -
+                        n_prime * norm(cross(out, normal))),
+               tol_snell);
   std::snprintf(label, sizeof(label), "%s |d'_x|", prefix);
-  ok &= report(label, std::abs(out.x));
+  ok &= report(label, std::abs(out.x), tol_exact);
   return ok;
 }
 
@@ -253,13 +269,15 @@ int main() {
 
     bool ok = true;
     const Vec3 origin_exp{0.0, y0, pupil_z_mm};
-    ok &= report("|P0_x| (mm)", std::abs(got.first.ray.origin.x));
+    ok &= report("|P0_x| (mm)", std::abs(got.first.ray.origin.x), tol_exact);
     ok &= report("|P0_y - Py rho| (mm)",
-                 std::abs(got.first.ray.origin.y - origin_exp.y));
+                 std::abs(got.first.ray.origin.y - origin_exp.y), tol_exact);
     ok &= report("|P0_z - z_p| (mm)",
-                 std::abs(got.first.ray.origin.z - origin_exp.z));
-    ok &= report("max|d - d_exp|", max_abs_diff(got.first.ray.direction, axis));
-    ok &= report("abs(|d| - 1)", std::abs(norm(got.first.ray.direction) - 1.0));
+                 std::abs(got.first.ray.origin.z - origin_exp.z), tol_exact);
+    ok &= report("max|d - d_exp|", max_abs_diff(got.first.ray.direction, axis),
+                 tol_unit);
+    ok &= report("abs(|d| - 1)", std::abs(norm(got.first.ray.direction) - 1.0),
+                 tol_unit);
 
     if (is_hit(sample.first) && is_hit(first)) {
       ok &= report_hit("s1", curvature, got.first.ray.origin,
@@ -296,14 +314,17 @@ int main() {
         ++failures;
       }
       ok &= report("|transferred x - P_x| (mm)",
-                   std::abs(got.at_second.origin.x - transferred_point.x));
+                   std::abs(got.at_second.origin.x - transferred_point.x),
+                   tol_exact);
       ok &= report("|transferred y - P_y| (mm)",
-                   std::abs(got.at_second.origin.y - transferred_point.y));
+                   std::abs(got.at_second.origin.y - transferred_point.y),
+                   tol_length);
       ok &= report("|transferred z - (P_z - tau)| (mm)",
-                   std::abs(got.at_second.origin.z - transferred_point.z));
-      ok &=
-          report("max|transferred d - d'|",
-                 max_abs_diff(got.at_second.direction, transferred_direction));
+                   std::abs(got.at_second.origin.z - transferred_point.z),
+                   tol_length);
+      ok &= report("max|transferred d - d'|",
+                   max_abs_diff(got.at_second.direction, transferred_direction),
+                   tol_unit);
       if (is_hit(sample.second) && is_hit(second)) {
         ok &= report_hit("s2", curvature_2, got.at_second.origin,
                          got.at_second.direction, got.second_intersection.t,
