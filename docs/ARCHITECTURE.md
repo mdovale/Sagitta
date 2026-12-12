@@ -1,12 +1,12 @@
 # Architecture
 
-Scope: milestone M0 only, plus the backend invariant that applies once GPU kernels exist. This document is rewritten when the milestone changes. Work beyond M1 is listed by name in [Later items](#later-items) and designed nowhere in this repository.
+Scope: milestone M1, the CPU fp64 reference and the first GPU kernels. This document is rewritten when the milestone changes. Work beyond M1 is listed by name in [Later items](#later-items) and designed nowhere in this repository.
 
 ## Glossary
 
 - **Reference**: the host-side CPU fp64 implementation. Every GPU result is compared against it.
-- **Kernel**: a GPU function that implements one step of the trace (for example, intersection or refraction) for many rays. No kernel exists in M0.
-- **Backend**: one GPU implementation target. Two are planned, Metal and CUDA, and both are hand-written. No backend exists in M0.
+- **Kernel**: a GPU function that implements the VAL-M0-001 trace. M1 has one, `trace_sphere`, covering intersection and refraction together.
+- **Backend**: one GPU implementation target. Metal and CUDA are both hand-written. Each is built only when its toolchain is present ([ADR-0002](adr/0002-gpu-backends.md)).
 - **Kernel spec**: a page in [`docs/kernels/`](kernels/TEMPLATE.md) that defines one kernel's math, inputs, outputs, precision and tests. It is written in the same commit as the first code that implements it.
 - **Parity test**: a named test that runs a backend's implementation and reports its error against the reference, per output quantity. One parity test may cover several kernels.
 - **Validation case**: a named, specified test in [VALIDATION.md](VALIDATION.md), identified as `VAL-<milestone>-<nnn>`. A case is the spec of its test.
@@ -28,35 +28,45 @@ Scope: milestone M0 only, plus the backend invariant that applies once GPU kerne
 
 When a change contradicts architecture prose or an ADR, the same commit either updates the contradicted text or stamps the contradicted section as stale. Use `stale-as-of <YYYY-MM-DD> by <test name or ADR id>` when a test or ADR caused the contradiction. Otherwise use `stale-as-of <parent-commit-hash>`, where the hash is the parent of the commit being written, never that commit's own hash. If history is rewritten, update the hash.
 
-## What M0 builds
+## What M1 builds
 
-A host-side C++20 library, computing in fp64 on the CPU, that traces one meridional ray through one spherical surface (including the plane, c = 0) separating two media of constant refractive index n (incident side) and n′ (transmitted side). Language and build are recorded in [ADR-0001](adr/0001-language-and-build.md) (Accepted).
+M1 keeps the CPU fp64 reference and adds the same trace on Metal and on CUDA, computed in fp32. The reference language and build are [ADR-0001](adr/0001-language-and-build.md) (Accepted). The GPU build is [ADR-0002](adr/0002-gpu-backends.md) (Proposed).
 
-The trace is specified by validation case [VAL-M0-001](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index), not by a kernel spec. Given a surface curvature c, indices n and n′, a start point P₀ and a unit direction d, the library returns:
+The reference is a host-side C++20 library. Given a surface curvature c, indices n and n′, a start point P₀ and a unit direction d, it returns:
 
-- a status: refracted, total internal reflection, or miss (no intersection with the vertex hemisphere at t > 0), with conditions defined in VAL-M0-001;
+- a status: refracted, total internal reflection, or miss (no intersection with the vertex hemisphere at t > 0), with conditions defined in [VAL-M0-001](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index);
 - unless the status is miss, the intersection distance t, the intersection point P, and the surface unit normal at P;
 - when the status is refracted, the refracted unit direction d′.
 
-Inputs are 3-vectors. M0 inputs have zero x components. The test `m0_sphere_snell_analytic` checks these outputs against closed-form expressions and reports the error. M0 is done when that test runs, reports its error, and exits 0 with the tolerance still `unset` ([ROADMAP.md](ROADMAP.md#m0)).
+Inputs are 3-vectors. The traced inputs have zero x components. The test `m0_sphere_snell_analytic` checks the reference against closed forms and reports the error. That test has met the M0 exit criterion ([ROADMAP.md](ROADMAP.md#m0)).
 
-M0 contains the library, the test, and the CMake build. Nothing else is in scope.
+The GPU kernel is one function, `trace_sphere`, specified on its kernel page in the same commit as its first implementation. It rounds each input scalar to fp32 and returns the same quantities. `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda` compare those results with the reference and report the error. Tolerances stay `unset` until the first measurement ([ROADMAP.md](ROADMAP.md#m1)).
 
-## What M0 code must not depend on
+The reference functions stay as they are. M1 adds the result struct and one launch function per backend named in ADR-0002. There is no virtual interface and no batch of rays.
+
+## What M1 code must not depend on
+
+The reference library must not depend on:
 
 - Any GPU API, shading language, or GPU toolchain.
-- Any backend abstraction. The abstraction is introduced by M1, when two backends exist, and not before.
 - Python, or any language other than C++20 and CMake.
-- Any third-party library. The C++ standard library is the only dependency. Adding a test framework or any other dependency requires the maintainer.
+- Any third-party library. The C++ standard library is the only dependency of the reference. Adding a test framework or any other dependency requires the maintainer.
 - Glass catalogs, dispersion formulas, or any data file. Indices are plain numbers passed in.
-- Wavelength. No M0 quantity depends on it.
-- File I/O, network, environment variables, or global mutable state in the library.
-- Compiler fast-math flags or platform-specific intrinsics.
+- Wavelength. No quantity through M1 depends on it.
+- File I/O, network, environment variables, or global mutable state.
+- Compiler fast-math flags or platform-specific intrinsics in the reference.
 - Automatic-differentiation tools, and any machine-learning framework.
+
+A GPU backend may link its platform SDK, Metal.framework or the CUDA toolkit, and must not depend on:
+
+- A third-party wrapper around that SDK.
+- Any machine-learning or automatic-differentiation framework.
+- A change to the reference made so that a backend matches it.
+- Global mutable state.
 
 ## Precision
 
-M0 computes every quantity in fp64 and is the reference. All GPU precision choices are axes in [NUMERICS.md](NUMERICS.md#precision-policy). Every GPU value there is `unset`: which quantities are fp32 on GPU, the accuracy requirement per quantity, where compensated or double-single arithmetic is justified, the error budget, and floating-point compiler semantics. The first measurement of each sets it, with a rationale. For VAL-M0-001 the tolerances are set ([VALIDATION.md](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index)) and an fp64 oracle is sufficient.
+The reference computes every quantity in fp64. The M1 kernels compute the trace in fp32. Every GPU value in [NUMERICS.md](NUMERICS.md#precision-policy) is still `unset`: which quantities are stored in fp32, the accuracy requirement per quantity, where compensated or double-single arithmetic is justified, and the error budget. The kernel spec sets the GPU floating-point flags. The first measurement of each axis sets it, with a rationale. For VAL-M0-001 the tolerances are set ([VALIDATION.md](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index)) and an fp64 oracle is sufficient. VAL-M1-001 tolerances are `unset`.
 
 ## Invariants
 
@@ -92,7 +102,7 @@ Ranked by expected impact on M0 and M1.
 
 1. **Oracle rounding.** The M0 closed forms are evaluated in fp64, so the reported error mixes implementation error with oracle rounding. The first measurement showed that this is acceptable for VAL-M0-001: the largest errors are about one ulp (NUMERICS axis "Oracle precision"). VAL-M1-001 uses the CPU fp64 reference as its oracle, and how much of that reference's rounding its tolerances absorb is decided by the M1 measurement.
 2. **Cancellation in the intersection.** The quadratic root B − √(B² − c·F(P₀)) subtracts nearly equal numbers when c·F(P₀) ≪ B², as derived in [VAL-M0-001](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index). Two sub-cases target it: G (c = 10⁻⁸ mm⁻¹) for cancellation and D (c = 0) for division by c. No sub-case probes near-grazing incidence; the smallest cos I is 0.6. In M1, fp32 makes the same loss larger.
-3. **Compiler floating-point semantics.** Contraction into fused multiply-add and similar optimizations may differ between compilers, and between CPU and GPU compilers. Unless flags are recorded, an M1 parity difference cannot be attributed to precision alone. VAL-M0-001 prints the full compile flags (NUMERICS axis "Floating-point compiler semantics", `unset`).
+3. **Compiler floating-point semantics.** Contraction into fused multiply-add and similar optimizations may differ between compilers, and between CPU and GPU compilers. Unless flags are recorded, an M1 parity difference cannot be attributed to precision alone. VAL-M0-001 prints the full compile flags. The M1 kernel spec sets the GPU flags, and each parity test prints them (NUMERICS axis "Floating-point compiler semantics", `unset`).
 4. **Status disagreement near boundaries.** Near a miss or total-internal-reflection boundary, fp32 can return a different status from the reference. The VAL-M0-001 sub-cases stay far from those boundaries, so in VAL-M1-001 any mismatch fails. How later inputs near a boundary are treated is open.
 5. **Two machines for one check.** Metal runs on the Apple machine and CUDA on a separate NVIDIA machine. M1 therefore has two parity tests, one per machine, and needs one measured artifact from each, both from the same commit. Continuous integration is planned and not yet designed.
 6. **Differentiation is open.** No method is chosen. It stays undecided until a forward kernel exists.

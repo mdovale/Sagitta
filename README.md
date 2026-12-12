@@ -4,7 +4,7 @@ Goal: a differentiable, GPU-native optical simulation engine and lens optimizer,
 
 ## Status
 
-M0 exit criterion met; M1 not started. The repository contains documentation, a specification for one analytic test and one cross-backend parity check, and a CMake build with the fp64 ray–sphere intersection and vector refraction. The M0 test checks both against closed-form values, prints every error and residual that VAL-M0-001 lists, and fails on any value over its tolerance. Those tolerances were set from the first measurement (see [Results](#results)). No claim about speed is made. The current milestone is [M0](docs/ROADMAP.md#m0): one meridional ray through one spherical surface on the CPU in fp64, checked against closed-form values.
+M0 exit criterion met. M1 is current: the same trace on Metal and on CUDA in fp32, compared with the CPU fp64 reference, and not yet measured. The repository contains documentation, the fp64 ray–sphere intersection and vector refraction, and the specifications for the analytic test and the parity check. The M0 test checks the reference against closed-form values, prints every error and residual that VAL-M0-001 lists, and fails on any value over its tolerance. Those tolerances were set from the first measurement (see [Results](#results)). No claim about speed is made. The current milestone is [M1](docs/ROADMAP.md#m1).
 
 ## Why
 
@@ -51,7 +51,7 @@ The test output starts with the compiler, the build type, and each compile comma
 ## Documentation
 
 - [docs/ROADMAP.md](docs/ROADMAP.md): milestones and exit criteria.
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): what M0 builds, its invariants, and its risks.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): what M1 builds, its invariants, and its risks.
 - [docs/NUMERICS.md](docs/NUMERICS.md): units, coordinates, sign conventions, and precision policy.
 - [docs/VALIDATION.md](docs/VALIDATION.md): test specifications.
 - [docs/BENCHMARKING.md](docs/BENCHMARKING.md): the rule for performance claims.
