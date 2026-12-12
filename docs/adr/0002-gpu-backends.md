@@ -1,6 +1,6 @@
 # ADR-0002: GPU backends in the build
 
-- Status: Proposed
+- Status: Accepted (tests: `m1_sphere_snell_parity_metal`, `m1_sphere_snell_parity_cuda`).
 - Date: 2026-12-12
 - Roadmap item: [M1](../ROADMAP.md#m1)
 
@@ -34,7 +34,7 @@ Not decided here: tolerances, which quantities remain fp32 after the measurement
 - The Metal test loads a metallib from an absolute build-tree path. It runs from the build that compiled it.
 - CUDA code generation follows the GPUs present at configure time, unless `CMAKE_CUDA_ARCHITECTURES` is set.
 - Revisit this ADR if a backend cannot be built without a third-party wrapper, or if the host surface needs a dispatcher that hides the backend name.
-- **Acceptance:** this ADR becomes Accepted when `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda` both pass. Each test exercises the build and the launch function for its backend.
+- **Acceptance:** met by `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda`. Each test exercises the build and the launch function for its backend.
 
 ## Evidence
 

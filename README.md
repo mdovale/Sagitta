@@ -41,7 +41,7 @@ ctest --test-dir build -C Release --output-on-failure
 
 The test output starts with the compiler, the build type, and each compile command as recorded in `compile_commands.json`. Generators that do not write that file, such as Visual Studio and Xcode, print the commands as unavailable.
 
-On Apple, the configure also builds `m1_sphere_snell_parity_metal` when `xcrun metal` is found. `GLASS_ENABLE_METAL=OFF` skips it.
+On Apple, the configure also builds `m1_sphere_snell_parity_metal` when `xcrun metal` is found. `GLASS_ENABLE_METAL=OFF` skips it. On a machine with `nvcc`, the configure also builds `m1_sphere_snell_parity_cuda`. `GLASS_ENABLE_CUDA=OFF` skips it.
 
 ## Results
 

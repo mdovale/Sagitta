@@ -30,7 +30,7 @@ When a change contradicts architecture prose or an ADR, the same commit either u
 
 ## What M1 builds
 
-M1 keeps the CPU fp64 reference and adds the same trace on Metal and on CUDA, computed in fp32. The reference language and build are [ADR-0001](adr/0001-language-and-build.md) (Accepted). The GPU build is [ADR-0002](adr/0002-gpu-backends.md) (Proposed).
+M1 keeps the CPU fp64 reference and adds the same trace on Metal and on CUDA, computed in fp32. The reference language and build are [ADR-0001](adr/0001-language-and-build.md) (Accepted). The GPU build is [ADR-0002](adr/0002-gpu-backends.md) (Accepted).
 
 The reference is a host-side C++20 library. Given a surface curvature c, indices n and n′, a start point P₀ and a unit direction d, it returns:
 

@@ -60,3 +60,23 @@ if(TARGET glass_metal)
   add_dependencies(m1_sphere_snell_parity_metal glass_trace_sphere_metallib)
   add_test(NAME m1_sphere_snell_parity_metal COMMAND m1_sphere_snell_parity_metal)
 endif()
+
+if(TARGET glass_cuda)
+  set(cuda_info "${build_info_dir}/glass_cuda_build_info.hpp")
+  add_custom_command(
+    OUTPUT "${cuda_info}"
+    COMMAND
+      "${CMAKE_COMMAND}" "-DOUTPUT=${cuda_info}" "-DGUARD=GLASS_CUDA_BUILD_INFO_HPP"
+      "-DNAMESPACE=glass_cuda_build_info" "-DCOMPILER=${GLASS_CUDA_COMPILER_LABEL}"
+      "-DSDK=${GLASS_CUDA_COMPILER_PATH}" "-DFP_FLAGS=${GLASS_CUDA_FP_FLAGS}"
+      "-DCOMPILE_COMMAND=${GLASS_CUDA_FP_FLAGS}" "-DLINK_COMMAND=(none)"
+      "-DBUILD_TYPE=$<CONFIG>" -P "${PROJECT_SOURCE_DIR}/cmake/write_gpu_build_info.cmake"
+    DEPENDS "${PROJECT_SOURCE_DIR}/cmake/write_gpu_build_info.cmake"
+    COMMENT "Recording CUDA compiler and flags"
+    VERBATIM)
+  add_executable(m1_sphere_snell_parity_cuda m1_sphere_snell_parity_cuda.cpp "${cuda_info}")
+  target_include_directories(m1_sphere_snell_parity_cuda PRIVATE "${build_info_dir}"
+                                                                 "${CMAKE_CURRENT_SOURCE_DIR}")
+  target_link_libraries(m1_sphere_snell_parity_cuda PRIVATE glass::cuda)
+  add_test(NAME m1_sphere_snell_parity_cuda COMMAND m1_sphere_snell_parity_cuda)
+endif()

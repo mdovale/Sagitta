@@ -1,6 +1,6 @@
 # trace_sphere
 
-Status: Accepted (test: `m1_sphere_snell_parity_metal`)
+Status: Accepted (tests: `m1_sphere_snell_parity_metal`, `m1_sphere_snell_parity_cuda`)
 Roadmap item: [M1](../ROADMAP.md#m1)
 
 One kernel performs the whole VAL-M0-001 trace: intersection, then refraction on a hit. A second kernel would hand the normal back to the host between the two steps and add a rounding boundary the reference does not have. [VAL-M1-001](../VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001) is the parity test for this kernel on each backend. The build is [ADR-0002](../adr/0002-gpu-backends.md).

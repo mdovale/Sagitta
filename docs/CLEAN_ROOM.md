@@ -45,6 +45,7 @@ One row per external source or original derivation that shapes repository conten
 | PROV-0008 | 2026-12-12 | [ADR-0002](adr/0002-gpu-backends.md) | CMake documentation for `enable_language`, `CheckLanguage`, `CUDA_ARCHITECTURES`, and CMP0104, https://cmake.org/cmake/help/latest/command/enable_language.html (accessed 2026-12-12) | Public vendor documentation | Optional CUDA and Objective-C++ languages, and `native` architectures since 3.24. |
 | PROV-0009 | 2026-12-12 | [ADR-0002](adr/0002-gpu-backends.md) | Metal Programming Guide, "Using Command Line Utilities to Build a Library", https://developer.apple.com/library/archive/documentation/Miscellaneous/Conceptual/MetalProgrammingGuide/Dev-Technique/Dev-Technique.html (accessed 2026-12-12) | Public vendor documentation | Offline `metal` compile and `metallib` link. |
 | PROV-0010 | 2026-12-12 | [trace_sphere](kernels/trace_sphere.md) and `src/metal/trace_sphere.metal` | The algebra is PROV-0002. The Metal language and floating-point flags are PROV-0004. The compiler commands are PROV-0009. | Original work, using those public documents | fp32 trace of the VAL-M0-001 algebra on Metal. |
+| PROV-0011 | 2026-12-12 | `src/cuda/trace_sphere.cu` | The algebra is PROV-0002. The CUDA language and floating-point flags are PROV-0007. | Original work, using those public documents | fp32 trace of the VAL-M0-001 algebra on CUDA. |
 
 Template row:
 
