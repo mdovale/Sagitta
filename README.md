@@ -4,7 +4,7 @@ Goal: a differentiable, GPU-native optical simulation engine and lens optimizer,
 
 ## Status
 
-M0 and M1 exit criteria are met. L1 is current: a meridional fan through one spherical surface, and one ray through two. The CPU fan, its fp32 parity tests, and the two-surface ray print their error and do not yet apply a numeric tolerance (see [Results](#results)). The fan through both surfaces is the rest of the L1 exit and is not built. No claim about speed is made.
+M0 and M1 exit criteria are met. L1 is current: a meridional fan through one spherical surface, one ray through two, and that fan through both. Those tests print their error and do not yet apply a numeric tolerance (see [Results](#results)). Parity for the two-surface fan is the rest of the L1 exit and is not built. No claim about speed is made.
 
 ## Why
 
@@ -52,6 +52,7 @@ On Apple, the configure also builds `m1_sphere_snell_parity_metal` when `xcrun m
 | L1 fan, `l1_meridional_fan_analytic` ([VAL-L1-001](docs/VALIDATION.md#val-l1-001-meridional-fan-through-one-surface)) | not yet measured | unset | not yet measured | not yet measured |
 | L1 fan parity, `l1_meridional_fan_parity_metal` and `l1_meridional_fan_parity_cuda` ([VAL-L1-002](docs/VALIDATION.md#val-l1-002-fan-parity-for-val-l1-001)) | not yet measured | unset | not yet measured | not yet measured |
 | L1 two-surface ray, `l1_two_surface_ray_analytic` ([VAL-L1-003](docs/VALIDATION.md#val-l1-003-one-ray-through-two-surfaces)) | not yet measured | unset | not yet measured | not yet measured |
+| L1 two-surface fan, `l1_two_surface_fan_analytic` ([VAL-L1-004](docs/VALIDATION.md#val-l1-004-meridional-fan-through-two-surfaces)) | not yet measured | unset | not yet measured | not yet measured |
 
 ## Documentation
 

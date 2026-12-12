@@ -3,6 +3,8 @@
 
 #include "glass/fan.hpp"
 
+#include <span>
+
 namespace glass {
 
 // One meridional ray through two surfaces. The pupil is an input, as in
@@ -28,6 +30,14 @@ struct TwoSurfaceTrace {
     double field_deg, double pupil_y, double pupil_radius_mm, double pupil_z_mm,
     double curvature, double n, double n_prime, double thickness_mm,
     double curvature_2, double n_after) noexcept;
+
+// One traced ray per pupil coordinate, in order, through both surfaces.
+// Returns false, and writes nothing, when the two spans have different sizes.
+[[nodiscard]] bool trace_meridional_fan_two_surfaces(
+    double field_deg, std::span<const double> pupil_y, double pupil_radius_mm,
+    double pupil_z_mm, double curvature, double n, double n_prime,
+    double thickness_mm, double curvature_2, double n_after,
+    std::span<TwoSurfaceTrace> out) noexcept;
 
 } // namespace glass
 

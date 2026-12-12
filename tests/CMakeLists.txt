@@ -91,6 +91,33 @@ target_include_directories(l1_two_surface_ray_analytic
 target_link_libraries(l1_two_surface_ray_analytic PRIVATE glass::core)
 add_test(NAME l1_two_surface_ray_analytic COMMAND l1_two_surface_ray_analytic)
 
+set(fan2_build_info "${build_info_dir}/glass_l1_two_surface_fan_build_info.hpp")
+get_target_property(fan2_sources glass_core SOURCES)
+list(TRANSFORM fan2_sources PREPEND "${PROJECT_SOURCE_DIR}/")
+list(APPEND fan2_sources
+     "${CMAKE_CURRENT_SOURCE_DIR}/l1_two_surface_fan_analytic.cpp")
+list(JOIN fan2_sources "|" fan2_sources_arg)
+
+add_custom_command(
+  OUTPUT "${fan2_build_info}"
+  COMMAND
+    "${CMAKE_COMMAND}" "-DCOMMANDS_FILE=${compile_commands}"
+    "-DOUTPUT=${fan2_build_info}" "-DSOURCES=${fan2_sources_arg}"
+    "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+    "-DCOMPILER_ID=${CMAKE_CXX_COMPILER_ID}"
+    "-DCOMPILER_VERSION=${CMAKE_CXX_COMPILER_VERSION}"
+    "-DBUILD_TYPE=$<CONFIG>" -P "${build_info_script}"
+  DEPENDS ${build_info_depends}
+  COMMENT "Recording compile commands for l1_two_surface_fan_analytic"
+  VERBATIM)
+
+add_executable(l1_two_surface_fan_analytic l1_two_surface_fan_analytic.cpp
+                                           "${fan2_build_info}")
+target_include_directories(l1_two_surface_fan_analytic
+                           PRIVATE "${build_info_dir}")
+target_link_libraries(l1_two_surface_fan_analytic PRIVATE glass::core)
+add_test(NAME l1_two_surface_fan_analytic COMMAND l1_two_surface_fan_analytic)
+
 if(TARGET glass_metal)
   set(metal_info "${build_info_dir}/glass_metal_build_info.hpp")
   add_custom_command(

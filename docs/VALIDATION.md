@@ -307,3 +307,42 @@ The test exits non-zero, and fails, if any of the following is true:
 The test passes when it runs, prints every applicable quantity for all three samples, and exits 0. It does not apply a numeric tolerance.
 
 - Tolerance: unset, per quantity. The first measurement sets it. The error is reported, not tuned away.
+
+## VAL-L1-004: Meridional fan through two surfaces
+
+- Status: Implemented
+- Test name: `l1_two_surface_fan_analytic`
+- Milestone: L1
+- Purpose: the VAL-L1-001 meridional fan is traced by the CPU fp64 reference through the two surfaces of VAL-L1-003, and the error against closed forms is reported.
+- Provenance: PROV-0014. The ray is PROV-0012. The transfer is PROV-0013. Each surface is PROV-0002.
+
+### Inputs
+
+The four samples are the VAL-L1-001 samples. Every sample uses the VAL-L1-003 surfaces: c = 1/50, n = 1, n′ = 1.5, thickness τ = 10 mm, c₂ = 0 and n″ = 1. Decimals and the curvature quotient are formed as in VAL-L1-001. Samples A and B are one fan. C and D are separate fans because the field or the radius differs. The pupil stays an input. The transfer is the VAL-L1-003 transfer.
+
+| Sample | Surface 1 | Surface 2 | Trace oracle |
+|---|---|---|---|
+| A chief | refracted | refracted | VAL-M0-001 axis-parallel, y₀ = 0, then the plane on that closed-form ray |
+| B height | refracted | refracted | VAL-M0-001 axis-parallel, y₀ = 10, then the plane. This is VAL-L1-003 sample A |
+| C field | refracted | refracted | `intersect_sphere` and `refract` on the VAL-L1-001 closed-form ray, then the plane on that oracle's transferred ray, not on the library fan's ray |
+| D miss | miss | not traced | VAL-M0-001 axis-parallel, y₀ = 60 |
+
+### Reported error
+
+The test prints the compiler, the build type, and the compile commands recorded for the reference sources and for this test. Then, for each sample, it prints the VAL-L1-003 quantities. d_exp is (0, 0, 1) for A, B and D, and (0, 1/2, √3/2) for C, with √3/2 computed as `sqrt(3)/2`.
+
+The test also traces A and B as one fan and compares that fan with the single-ray calls. It fails if those calls disagree on the incident origin's y or on the transferred origin's y.
+
+### Acceptance
+
+The test exits non-zero, and fails, if any of the following is true:
+
+1. a sample is missing from the output;
+2. a returned status differs from the expected status, or the oracle's status differs from the expected status;
+3. a printed value that the case requires to be finite is not finite;
+4. a component that the case requires to be NaN is not NaN;
+5. the one fan of samples A and B disagrees with the single-ray calls on either y above.
+
+The test passes when it runs, prints every applicable quantity for all four samples, and exits 0. It does not apply a numeric tolerance.
+
+- Tolerance: unset, per quantity. The first measurement sets it. The error is reported, not tuned away.

@@ -1,5 +1,6 @@
 #include "glass/transfer.hpp"
 
+#include <cstddef>
 #include <limits>
 
 namespace glass {
@@ -38,6 +39,22 @@ TwoSurfaceTrace trace_meridional_two_surfaces(
   }
   return {first, at_second, hit,
           refract(at_second.direction, hit.normal, n_prime, n_after)};
+}
+
+bool trace_meridional_fan_two_surfaces(
+    double field_deg, std::span<const double> pupil_y, double pupil_radius_mm,
+    double pupil_z_mm, double curvature, double n, double n_prime,
+    double thickness_mm, double curvature_2, double n_after,
+    std::span<TwoSurfaceTrace> out) noexcept {
+  if (pupil_y.size() != out.size()) {
+    return false;
+  }
+  for (std::size_t i = 0; i < pupil_y.size(); ++i) {
+    out[i] = trace_meridional_two_surfaces(
+        field_deg, pupil_y[i], pupil_radius_mm, pupil_z_mm, curvature, n,
+        n_prime, thickness_mm, curvature_2, n_after);
+  }
+  return true;
 }
 
 } // namespace glass

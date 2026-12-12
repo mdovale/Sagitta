@@ -48,6 +48,7 @@ One row per external source or original derivation that shapes repository conten
 | PROV-0011 | 2026-12-12 | `src/cuda/trace_sphere.cu` | The algebra is PROV-0002. The CUDA language and floating-point flags are PROV-0007. | Original work, using those public documents | fp32 trace of the VAL-M0-001 algebra on CUDA. |
 | PROV-0012 | 2026-12-12 | [VAL-L1-001](VALIDATION.md#val-l1-001-meridional-fan-through-one-surface) and `src/fan.cpp` | The field, pupil and angle-sign conventions in [NUMERICS.md](NUMERICS.md). The direction of an object at infinity is (0, sin θ, cos θ). The trace is PROV-0002. | Original work | The meridional fan's ray. The pupil disk is an input. |
 | PROV-0013 | 2026-12-12 | [VAL-L1-003](VALIDATION.md#val-l1-003-one-ray-through-two-surfaces) and `src/transfer.cpp` | The thickness sign and the per-surface local frame in [NUMERICS.md](NUMERICS.md). The ray is PROV-0012. The trace is PROV-0002. | Original work | The transfer of one meridional ray to the next vertex. The pupil stays an input. No tilt. |
+| PROV-0014 | 2026-12-12 | [VAL-L1-004](VALIDATION.md#val-l1-004-meridional-fan-through-two-surfaces) and `trace_meridional_fan_two_surfaces` | The fan is PROV-0012. The transfer is PROV-0013. | Original work | The VAL-L1-001 samples traced through the VAL-L1-003 surfaces. |
 
 Template row:
 
