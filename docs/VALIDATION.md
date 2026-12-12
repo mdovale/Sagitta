@@ -150,8 +150,9 @@ Rationale:
 
 ## VAL-M1-001: Cross-backend parity for VAL-M0-001
 
-- Status: Specified
+- Status: Implemented
 - Test names: `m1_sphere_snell_parity_metal` (on the Apple machine) and `m1_sphere_snell_parity_cuda` (on the NVIDIA machine), run from the same commit.
+- Kernel spec: [trace_sphere](kernels/trace_sphere.md)
 - Milestone: M1
 - Purpose: the Metal and CUDA implementations of the VAL-M0-001 trace, computing in fp32, are compared with the CPU fp64 reference, and the error is reported per backend.
 - Inputs: the seven VAL-M0-001 sub-cases.

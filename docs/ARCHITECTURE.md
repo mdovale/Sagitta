@@ -40,7 +40,7 @@ The reference is a host-side C++20 library. Given a surface curvature c, indices
 
 Inputs are 3-vectors. The traced inputs have zero x components. The test `m0_sphere_snell_analytic` checks the reference against closed forms and reports the error. That test has met the M0 exit criterion ([ROADMAP.md](ROADMAP.md#m0)).
 
-The GPU kernel is one function, `trace_sphere`, specified on its kernel page in the same commit as its first implementation. It rounds each input scalar to fp32 and returns the same quantities. `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda` compare those results with the reference and report the error. Tolerances stay `unset` until the first measurement ([ROADMAP.md](ROADMAP.md#m1)).
+The GPU kernel is one function, `trace_sphere`, specified in [trace_sphere.md](kernels/trace_sphere.md). It rounds each input scalar to fp32 and returns the same quantities. `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda` compare those results with the reference and report the error. Tolerances stay `unset` until the first measurement ([ROADMAP.md](ROADMAP.md#m1)).
 
 The reference functions stay as they are. M1 adds the result struct and one launch function per backend named in ADR-0002. There is no virtual interface and no batch of rays.
 

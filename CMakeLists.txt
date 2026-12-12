@@ -10,16 +10,20 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 # The M0 test prints the exact compile commands from compile_commands.json.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# CXX and OBJCXX only. nvcc and metal receive their own flags.
 if(MSVC)
-  add_compile_options(/W4)
+  add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/W4>")
 else()
-  add_compile_options(-Wall -Wextra -Wpedantic)
+  add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Wpedantic>"
+                      "$<$<COMPILE_LANGUAGE:OBJCXX>:-Wall;-Wextra;-Wpedantic>")
 endif()
 
 add_library(glass_core STATIC src/intersect.cpp src/refract.cpp)
 add_library(glass::core ALIAS glass_core)
 target_include_directories(glass_core PUBLIC include)
 target_compile_features(glass_core PUBLIC cxx_std_20)
+
+include(cmake/glass_gpu.cmake)
 
 enable_testing()
 add_subdirectory(tests)

@@ -36,3 +36,27 @@ add_executable(m0_sphere_snell_analytic m0_sphere_snell_analytic.cpp
 target_include_directories(m0_sphere_snell_analytic PRIVATE "${build_info_dir}")
 target_link_libraries(m0_sphere_snell_analytic PRIVATE glass::core)
 add_test(NAME m0_sphere_snell_analytic COMMAND m0_sphere_snell_analytic)
+
+if(TARGET glass_metal)
+  set(metal_info "${build_info_dir}/glass_metal_build_info.hpp")
+  add_custom_command(
+    OUTPUT "${metal_info}"
+    COMMAND
+      "${CMAKE_COMMAND}" "-DOUTPUT=${metal_info}"
+      "-DGUARD=GLASS_METAL_BUILD_INFO_HPP" "-DNAMESPACE=glass_metal_build_info"
+      "-DCOMPILER=${GLASS_METAL_VERSION}" "-DSDK=${GLASS_METAL_SDK}"
+      "-DFP_FLAGS=${GLASS_METAL_FP_FLAGS}"
+      "-DCOMPILE_COMMAND=${GLASS_METAL_COMPILE_COMMAND}"
+      "-DLINK_COMMAND=${GLASS_METAL_LINK_COMMAND}" "-DBUILD_TYPE=$<CONFIG>" -P
+      "${PROJECT_SOURCE_DIR}/cmake/write_gpu_build_info.cmake"
+    DEPENDS "${PROJECT_SOURCE_DIR}/cmake/write_gpu_build_info.cmake"
+    COMMENT "Recording Metal compiler and flags"
+    VERBATIM)
+  add_executable(m1_sphere_snell_parity_metal m1_sphere_snell_parity_metal.cpp
+                                              "${metal_info}")
+  target_include_directories(m1_sphere_snell_parity_metal PRIVATE "${build_info_dir}"
+                                                                  "${CMAKE_CURRENT_SOURCE_DIR}")
+  target_link_libraries(m1_sphere_snell_parity_metal PRIVATE glass::metal)
+  add_dependencies(m1_sphere_snell_parity_metal glass_trace_sphere_metallib)
+  add_test(NAME m1_sphere_snell_parity_metal COMMAND m1_sphere_snell_parity_metal)
+endif()
