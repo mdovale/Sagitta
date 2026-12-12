@@ -1,0 +1,31 @@
+-- The CXX compiler identification is MSVC 19.52.37029.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: E:/Microsoft Visual Studio/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Glass Metal backend: OFF
+-- Looking for a CUDA compiler
+-- Looking for a CUDA compiler - C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.5/bin/nvcc.exe
+-- The CUDA compiler identification is NVIDIA 13.5.37 with host compiler MSVC 19.52.37029.0
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.5/bin/nvcc.exe - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- Glass CUDA backend: ON (NVIDIA nvcc 13.5.37)
+-- Configuring done (14.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: C:/Users/Ai/Work/Glass/build
+[1/11] Building CXX object CMakeFiles\glass_core.dir\src\refract.cpp.obj
+[2/11] Building CXX object CMakeFiles\glass_core.dir\src\intersect.cpp.obj
+[3/11] Linking CXX static library glass_core.lib
+[4/11] Recording compile commands for m0_sphere_snell_analytic
+[5/11] Building CXX object tests\CMakeFiles\m0_sphere_snell_analytic.dir\m0_sphere_snell_analytic.cpp.obj
+[6/11] Linking CXX executable tests\m0_sphere_snell_analytic.exe
+[7/11] Building CUDA object CMakeFiles\glass_cuda.dir\src\cuda\trace_sphere.cu.obj
+trace_sphere.cu
+[8/11] Linking CXX static library glass_cuda.lib
+[9/11] Recording CUDA compiler and flags
+[10/11] Building CXX object tests\CMakeFiles\m1_sphere_snell_parity_cuda.dir\m1_sphere_snell_parity_cuda.cpp.obj
+[11/11] Linking CXX executable tests\m1_sphere_snell_parity_cuda.exe

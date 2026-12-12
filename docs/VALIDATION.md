@@ -150,7 +150,7 @@ Rationale:
 
 ## VAL-M1-001: Cross-backend parity for VAL-M0-001
 
-- Status: Implemented
+- Status: Implemented (commit 47a4f99fa9123dc8ed7359c538e2d7c8f1e0ed1f5ff3f235c606bcbb08c49d34)
 - Test names: `m1_sphere_snell_parity_metal` (on the Apple machine) and `m1_sphere_snell_parity_cuda` (on the NVIDIA machine), run from the same commit.
 - Kernel spec: [trace_sphere](kernels/trace_sphere.md)
 - Milestone: M1
@@ -164,4 +164,4 @@ Rationale:
   - whether residuals are evaluated on the device or on the host;
   - whether the trace is one kernel or two (VAL-M1-001 is the parity test for every kernel M1 introduces);
   - the GPU compilers' floating-point flags.
-- Tolerance: unset, per backend and per quantity. The first measurement sets it. The error is reported, not tuned away.
+- Tolerance: unset, per backend and per quantity. The first measurement is recorded in [artifacts/VAL-M1-001/2026-12-12_47a4f99](../artifacts/VAL-M1-001/2026-12-12_47a4f99/README.md) and does not set a tolerance. The error is reported, not tuned away.

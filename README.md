@@ -4,7 +4,7 @@ Goal: a differentiable, GPU-native optical simulation engine and lens optimizer,
 
 ## Status
 
-M0 exit criterion met. M1 is current: the same trace on Metal and on CUDA in fp32, compared with the CPU fp64 reference, and not yet measured. The repository contains documentation, the fp64 ray–sphere intersection and vector refraction, and the specifications for the analytic test and the parity check. The M0 test checks the reference against closed-form values, prints every error and residual that VAL-M0-001 lists, and fails on any value over its tolerance. Those tolerances were set from the first measurement (see [Results](#results)). No claim about speed is made. The current milestone is [M1](docs/ROADMAP.md#m1).
+M0 exit criterion met. M1 is current: the same trace on Metal and on CUDA in fp32, compared with the CPU fp64 reference. The first measurement is recorded and the tolerances remain unset (see [Results](#results)). The repository contains the CPU fp64 reference, the Metal and CUDA traces, and their tests. The M0 test checks the reference against closed-form values and fails on any value over its tolerance. No claim about speed is made. The current milestone is [M1](docs/ROADMAP.md#m1).
 
 ## Why
 
@@ -31,7 +31,7 @@ These principles are part of the project's constitution and change only with the
 
 ## Quickstart
 
-Requires CMake 3.20.4 or newer and a C++20 compiler. Checked on macOS with Apple clang 21 and GCC 14; Windows and Linux are not checked yet.
+Requires CMake 3.20.4 or newer and a C++20 compiler. Checked on macOS with Apple clang 21 and GCC 14, and on Windows 11 with MSVC 19.52 and nvcc 13.5. Linux is not checked yet.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -48,7 +48,7 @@ On Apple, the configure also builds `m1_sphere_snell_parity_metal` when `xcrun m
 | Check | Error vs reference | Tolerance | Hardware | Commit |
 |---|---|---|---|---|
 | M0 analytic test, `m0_sphere_snell_analytic` ([VAL-M0-001](docs/VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index)) | All 7 statuses match. Max error 3.553e-15 mm in t and P, 1.110e-16 in n̂ and d′. Both compilers print identical results ([artifact](artifacts/VAL-M0-001/2026-12-11_523b8c2/README.md)) | 8·u·S per quantity (5.684e-14 mm for lengths), 0 for P_x and d′_x | Apple M5 Ultra, macOS 27.2.1, Apple clang 21.0.0 and GCC 14.4.0 | `523b8c2` |
-| M1 parity check, `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda` ([VAL-M1-001](docs/VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001)) | not yet measured | not yet measured | not yet measured | not yet measured |
+| M1 parity check, `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda` ([VAL-M1-001](docs/VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001)) | All 7 statuses match. Largest \|t − t_ref\| and max\|P − P_ref\| are 3.815e-6 mm (sub-case E). \|P_x\| and \|d′_x\| are 0 ([artifact](artifacts/VAL-M1-001/2026-12-12_47a4f99/README.md)) | unset | Apple M5 Ultra, macOS 27.2.1, metal 32023.922; RTX 4090, Windows 11 Pro, nvcc 13.5.37 | `47a4f99` |
 
 ## Documentation
 

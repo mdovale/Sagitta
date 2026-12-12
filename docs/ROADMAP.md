@@ -14,7 +14,7 @@ Milestones run in order. Only the current milestone (M1) is specified in full. M
 
 **Status: current.** The same case on Metal and on CUDA in fp32, compared with the CPU fp64 reference. The error is reported, not tuned away. The kernel spec page is written with the first kernel. The backend build is [ADR-0002](adr/0002-gpu-backends.md).
 
-- **Exit criterion:** the parity check [VAL-M1-001](VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001) passes on both backends. Its tests are `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda`, run from the same commit. Each reports the error against the CPU fp64 reference per quantity, and none of the VAL-M1-001 failure conditions occurs. Tolerances are `unset`; the first measurement sets them.
+- **Exit criterion:** both parity tests of [VAL-M1-001](VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001) pass from one commit, each reports the error against the CPU fp64 reference, and none of its failure conditions occurs. The first measurement is recorded. Tolerances remain `unset` until the maintainer sets them.
 
 ## Later
 

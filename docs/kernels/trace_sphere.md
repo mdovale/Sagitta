@@ -57,9 +57,9 @@ Floating-point flags, passed explicitly:
 
 | Backend | Parity test | Error vs reference (per output) | Tolerance | Artifact |
 |---|---|---|---|---|
-| Metal | `m1_sphere_snell_parity_metal` | not yet measured | unset | — |
-| CUDA | `m1_sphere_snell_parity_cuda` | not yet measured | unset | — |
+| Metal | `m1_sphere_snell_parity_metal` | measured, tolerance unset | unset | [2026-12-12_47a4f99](../../artifacts/VAL-M1-001/2026-12-12_47a4f99/README.md) |
+| CUDA | `m1_sphere_snell_parity_cuda` | measured, tolerance unset | unset | [2026-12-12_47a4f99](../../artifacts/VAL-M1-001/2026-12-12_47a4f99/README.md) |
 
 ## Provenance
 
-PROV-0002 for the algebra. PROV-0004 for the Metal language, the absence of `double`, and the fast-math flags. PROV-0007 for the CUDA flags. PROV-0009 for the `metal` and `metallib` commands. PROV-0010 records this page and the kernels.
+PROV-0002 for the algebra. PROV-0004 for the Metal language, the absence of `double`, and the fast-math flags. PROV-0007 for the CUDA flags. PROV-0009 for the `metal` and `metallib` commands. PROV-0010 records this page and the Metal kernel. PROV-0011 records the CUDA kernel.
