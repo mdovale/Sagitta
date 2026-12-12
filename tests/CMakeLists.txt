@@ -64,6 +64,33 @@ target_include_directories(l1_meridional_fan_analytic
 target_link_libraries(l1_meridional_fan_analytic PRIVATE glass::core)
 add_test(NAME l1_meridional_fan_analytic COMMAND l1_meridional_fan_analytic)
 
+set(transfer_build_info "${build_info_dir}/glass_l1_two_surface_build_info.hpp")
+get_target_property(transfer_sources glass_core SOURCES)
+list(TRANSFORM transfer_sources PREPEND "${PROJECT_SOURCE_DIR}/")
+list(APPEND transfer_sources
+     "${CMAKE_CURRENT_SOURCE_DIR}/l1_two_surface_ray_analytic.cpp")
+list(JOIN transfer_sources "|" transfer_sources_arg)
+
+add_custom_command(
+  OUTPUT "${transfer_build_info}"
+  COMMAND
+    "${CMAKE_COMMAND}" "-DCOMMANDS_FILE=${compile_commands}"
+    "-DOUTPUT=${transfer_build_info}" "-DSOURCES=${transfer_sources_arg}"
+    "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+    "-DCOMPILER_ID=${CMAKE_CXX_COMPILER_ID}"
+    "-DCOMPILER_VERSION=${CMAKE_CXX_COMPILER_VERSION}"
+    "-DBUILD_TYPE=$<CONFIG>" -P "${build_info_script}"
+  DEPENDS ${build_info_depends}
+  COMMENT "Recording compile commands for l1_two_surface_ray_analytic"
+  VERBATIM)
+
+add_executable(l1_two_surface_ray_analytic l1_two_surface_ray_analytic.cpp
+                                           "${transfer_build_info}")
+target_include_directories(l1_two_surface_ray_analytic
+                           PRIVATE "${build_info_dir}")
+target_link_libraries(l1_two_surface_ray_analytic PRIVATE glass::core)
+add_test(NAME l1_two_surface_ray_analytic COMMAND l1_two_surface_ray_analytic)
+
 if(TARGET glass_metal)
   set(metal_info "${build_info_dir}/glass_metal_build_info.hpp")
   add_custom_command(

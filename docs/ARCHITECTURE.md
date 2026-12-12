@@ -32,13 +32,15 @@ M0 is the CPU fp64 reference for one meridional ray and one spherical surface ([
 
 ## What L1 builds
 
-L1 traces a meridional fan, then carries a ray to a second surface. The first test does only the fan, on the CPU reference, through the one surface M0 already traces.
+L1 traces a meridional fan, then carries a ray to a second surface.
 
 The fan is an object at infinity. The field angle is in degrees, from the angle-sign convention. The entrance pupil is an input disk: a radius and a plane z = constant, centred on the axis. It is not a pupil solved from a stop. A sample has pupil coordinate Py and Px = 0. Its ray passes through (0, Py·radius, z) with direction (0, sin θ, cos θ). `trace_meridional_fan` traces each sample with `intersect_sphere` and `refract`. Finite objects are not in this test.
 
 `l1_meridional_fan_analytic` checks that fan ([VAL-L1-001](VALIDATION.md#val-l1-001-meridional-fan-through-one-surface)). The axis-parallel samples use the VAL-M0-001 closed forms. The off-axis sample uses the reference on the closed-form ray. Tolerances are `unset`.
 
-The same four samples are traced in fp32 by `trace_sphere`, one launch per sample, and compared with the CPU fan ([VAL-L1-002](VALIDATION.md#val-l1-002-fan-parity-for-val-l1-001)). The launch rounds each scalar of the fan's ray and does not renormalize the direction. There is no batch of rays. A second surface is not designed here ([ROADMAP.md](ROADMAP.md#l1)).
+The same four samples are traced in fp32 by `trace_sphere`, one launch per sample, and compared with the CPU fan ([VAL-L1-002](VALIDATION.md#val-l1-002-fan-parity-for-val-l1-001)). The launch rounds each scalar of the fan's ray and does not renormalize the direction. There is no batch of rays.
+
+`trace_meridional_two_surfaces` carries one such ray to a second surface ([VAL-L1-003](VALIDATION.md#val-l1-003-one-ray-through-two-surfaces)). The pupil stays an input. Surface 1 has its vertex at the origin. The thickness places surface 2's vertex at +z, in surface 2's own local frame, with no tilt and no decenter. The outgoing point is shifted by that vertex and the outgoing direction is copied, not renormalized. Surface 2 is `intersect_sphere` and `refract`. The test's first surface is the axis-parallel closed form. Its second surface is a plane, checked with the plane closed form on the transferred ray. Tolerances are `unset`. The fan through both surfaces is not built ([ROADMAP.md](ROADMAP.md#l1)).
 
 ## What L1 code must not depend on
 
@@ -46,7 +48,7 @@ The reference library must not depend on a GPU API, Python, a third-party librar
 
 ## Precision
 
-The fan is computed in fp64 by the reference. The GPU fan reuses the M1 kernel and its flags. The accuracy requirement and the other unset axes in [NUMERICS.md](NUMERICS.md#precision-policy) stay unset. VAL-L1-001 and VAL-L1-002 tolerances are `unset` until a measurement sets them.
+The fan and the two-surface ray are computed in fp64 by the reference. The GPU fan reuses the M1 kernel and its flags. The accuracy requirement and the other unset axes in [NUMERICS.md](NUMERICS.md#precision-policy) stay unset. VAL-L1-001, VAL-L1-002 and VAL-L1-003 tolerances are `unset` until a measurement sets them.
 
 ## Invariants
 
@@ -80,4 +82,4 @@ Named here without design. Each is one sentence in [ROADMAP.md](ROADMAP.md#later
 1. **The pupil is an input.** Nothing in L1 solves an entrance pupil from a stop. A later slice that computes one must not change the meaning of this input.
 2. **The off-axis oracle is the reference.** Sample C of VAL-L1-001 compares the trace with `intersect_sphere` and `refract` on the closed-form ray. That check does not catch a bug shared with the reference. The axis-parallel samples use the VAL-M0-001 closed forms, which do.
 3. **Field is in degrees.** The conversion to radians is part of the reported direction error. The tolerance for that error is `unset`.
-4. **A second surface is undesigned.** The L1 exit still requires a fan through two surfaces. That transfer has no design.
+4. **The two-surface fan is not built.** One ray transfers to a second surface. The L1 exit still requires that fan, and its parity tests, and neither is built.

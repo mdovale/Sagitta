@@ -4,7 +4,7 @@ Goal: a differentiable, GPU-native optical simulation engine and lens optimizer,
 
 ## Status
 
-M0 and M1 exit criteria are met. L1 is current: a meridional fan through one spherical surface. The CPU fan and its fp32 parity tests print their error and do not yet apply a numeric tolerance (see [Results](#results)). A second surface is the rest of the L1 exit and is not built. No claim about speed is made.
+M0 and M1 exit criteria are met. L1 is current: a meridional fan through one spherical surface, and one ray through two. The CPU fan, its fp32 parity tests, and the two-surface ray print their error and do not yet apply a numeric tolerance (see [Results](#results)). The fan through both surfaces is the rest of the L1 exit and is not built. No claim about speed is made.
 
 ## Why
 
@@ -51,6 +51,7 @@ On Apple, the configure also builds `m1_sphere_snell_parity_metal` when `xcrun m
 | M1 parity check, `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda` ([VAL-M1-001](docs/VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001)) | All 7 statuses match. Largest \|t − t_ref\| and max\|P − P_ref\| are 3.815e-6 mm (sub-case E). \|P_x\| and \|d′_x\| are 0 ([artifact](artifacts/VAL-M1-001/2026-12-12_47a4f99/README.md)) | 8e-6 mm for t, P and F(P); 8e-7 mm for the line residual; 2e-7 for n̂, d′ and \|d′\|−1; 8e-8 for the Snell residual; 0 for P_x and d′_x | Apple M5 Ultra, macOS 27.2.1, metal 32023.922; RTX 4090, Windows 11 Pro, nvcc 13.5.37 | `47a4f99` |
 | L1 fan, `l1_meridional_fan_analytic` ([VAL-L1-001](docs/VALIDATION.md#val-l1-001-meridional-fan-through-one-surface)) | not yet measured | unset | not yet measured | not yet measured |
 | L1 fan parity, `l1_meridional_fan_parity_metal` and `l1_meridional_fan_parity_cuda` ([VAL-L1-002](docs/VALIDATION.md#val-l1-002-fan-parity-for-val-l1-001)) | not yet measured | unset | not yet measured | not yet measured |
+| L1 two-surface ray, `l1_two_surface_ray_analytic` ([VAL-L1-003](docs/VALIDATION.md#val-l1-003-one-ray-through-two-surfaces)) | not yet measured | unset | not yet measured | not yet measured |
 
 ## Documentation
 

@@ -247,3 +247,63 @@ The test passes when it runs, prints every applicable quantity for all four samp
 - Reported error: the VAL-M1-001 quantities, per sample, against the CPU fan. Residuals are evaluated on the host in fp64 from the fp32 inputs promoted back and the GPU outputs.
 - Acceptance: each test fails on a missing sample, a status mismatch, or a non-finite printed value.
 - Tolerance: unset, per quantity. The error is reported, not tuned away. No batch of rays is launched.
+
+## VAL-L1-003: One ray through two surfaces
+
+- Status: Implemented
+- Test name: `l1_two_surface_ray_analytic`
+- Milestone: L1
+- Purpose: one meridional ray from an object at infinity is traced by the CPU fp64 reference through two surfaces, and the transfer between them is checked against closed forms.
+- Provenance: PROV-0013. The ray is PROV-0012. Each surface is PROV-0002. The axis-parallel and plane closed forms are VAL-M0-001.
+
+### Transfer
+
+The pupil is an input. Surface 1 has its vertex at the origin of the ray's frame, and the ray is traced by `intersect_sphere` and `refract`.
+
+The thickness τ is positive when surface 2's vertex lies at +z from surface 1's vertex ([NUMERICS.md](NUMERICS.md)). There is no tilt and no decenter. Surface 2 has its own local frame, origin at its vertex. After a refraction at surface 1, the ray in that frame is
+
+  P₀₂ = P − (0, 0, τ),  d₂ = d′,
+
+where P and d′ are the surface-1 hit and the refracted direction. d₂ is not renormalized. Surface 2 is then `intersect_sphere` and, on a hit, `refract` from n′ to n″.
+
+If surface 1 misses or is total internal reflection, surface 2 is not traced. The transferred origin and direction, and the surface-2 distance, point, normal and direction, are NaN. Those surface-2 statuses are unused. On a miss at surface 2, refraction there is not computed: its direction is NaN and its status is unused.
+
+### Inputs
+
+Each decimal is the nearest fp64 value. c = 1/50 is the fp64 quotient 1.0/50.0. Every sample has θ = 0, z_p = −10 mm and Py = 1, so the incident ray is axis-parallel with y₀ = ρ. Surface 2 is the plane c₂ = 0. n = 1, n′ = 1.5 and n″ = 1.
+
+| Sample | ρ (mm) | τ (mm) | Surface 1 | Surface 2 | Trace oracle |
+|---|---|---|---|---|---|
+| A height | 10 | 10 | refracted | refracted | axis-parallel, then the plane on the transferred closed-form ray |
+| B short | 10 | 0.5 | refracted | miss | the same, with τ = 0.5 |
+| C miss | 60 | 10 | miss | not traced | VAL-M0-001 axis-parallel, y₀ = 60, the sub-case F ray |
+
+Sample A is the VAL-L1-001 height ray, which is the VAL-M0-001 sub-case A ray. Its sag is z_s = c·y₀² / (1 + √(1 − c²y₀²)) = 2 / (1 + √0.96), which is less than 2 mm, so τ = 10 mm places the plane after the hit. Sample B uses the same ray with τ = 0.5 mm. That sag is greater than 1 mm, so the transferred origin has z > 0 and the forward plane hit does not exist. Sample C misses surface 1, so surface 2 is not traced.
+
+### Reported error
+
+The test prints the compiler, the build type, and the compile commands recorded for the reference sources and for this test. Then, for each sample:
+
+- the expected and returned status of surface 1;
+- |P₀_x|, |P₀_y − Py·ρ|, |P₀_z − z_p|, max over components of |d − d_exp|, and ||d| − 1|, with d_exp = (0, 0, 1);
+- when both surface-1 statuses are hit: the VAL-M0-001 trace quantities, against the axis-parallel closed form;
+- when both are refracted: the VAL-M0-001 refraction quantities, against that closed form;
+- when surface 2 is not traced: that each component of the transferred origin and direction, and of the surface-2 distance, point, normal and direction, is NaN;
+- otherwise: the expected and returned status of surface 2; |transferred x − P_x|, |transferred y − P_y| and |transferred z − (P_z − τ)| against the closed-form hit; max over components of |transferred d − d′| against the closed-form refracted direction;
+- when both surface-2 statuses are hit: the VAL-M0-001 trace and refraction quantities, against the plane closed form on that transferred closed-form ray;
+- when both surface-2 statuses are miss: that the surface-2 distance, point, normal and direction are NaN.
+
+A quantity outside its condition is not printed. The Snell residual is |n·‖d × n̂‖ − n′·‖d′ × n̂‖| at that surface.
+
+### Acceptance
+
+The test exits non-zero, and fails, if any of the following is true:
+
+1. a sample is missing from the output;
+2. a returned status differs from the expected status, or the oracle's status differs from the expected status;
+3. a printed value that the case requires to be finite is not finite;
+4. a component that the case requires to be NaN is not NaN.
+
+The test passes when it runs, prints every applicable quantity for all three samples, and exits 0. It does not apply a numeric tolerance.
+
+- Tolerance: unset, per quantity. The first measurement sets it. The error is reported, not tuned away.
