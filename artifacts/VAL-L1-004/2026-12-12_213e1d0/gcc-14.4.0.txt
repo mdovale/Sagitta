@@ -1,0 +1,129 @@
+VAL-L1-004 l1_two_surface_fan_analytic
+compiler: GNU 14.4.0
+build type: Release
+compile commands: as recorded in compile_commands.json, without dependency-file options
+compile command (src/intersect.cpp): /opt/homebrew/bin/g++-14 -I/Users/mdovale/Work/Glass/include -O3 -DNDEBUG -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/glass_core.dir/src/intersect.cpp.o -c /Users/mdovale/Work/Glass/src/intersect.cpp
+compile command (src/refract.cpp): /opt/homebrew/bin/g++-14 -I/Users/mdovale/Work/Glass/include -O3 -DNDEBUG -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/glass_core.dir/src/refract.cpp.o -c /Users/mdovale/Work/Glass/src/refract.cpp
+compile command (src/fan.cpp): /opt/homebrew/bin/g++-14 -I/Users/mdovale/Work/Glass/include -O3 -DNDEBUG -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/glass_core.dir/src/fan.cpp.o -c /Users/mdovale/Work/Glass/src/fan.cpp
+compile command (src/transfer.cpp): /opt/homebrew/bin/g++-14 -I/Users/mdovale/Work/Glass/include -O3 -DNDEBUG -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/glass_core.dir/src/transfer.cpp.o -c /Users/mdovale/Work/Glass/src/transfer.cpp
+compile command (tests/l1_two_surface_fan_analytic.cpp): /opt/homebrew/bin/g++-14 -I/Users/mdovale/Work/Glass/build/tests/generated -I/Users/mdovale/Work/Glass/include -O3 -DNDEBUG -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -o tests/CMakeFiles/l1_two_surface_fan_analytic.dir/l1_two_surface_fan_analytic.cpp.o -c /Users/mdovale/Work/Glass/tests/l1_two_surface_fan_analytic.cpp
+sub-case A (chief): surface 1 expected refracted, returned refracted
+  |P0_x| (mm)                                0.000000000e+00  (tolerance unset)
+  |P0_y - Py rho| (mm)                       0.000000000e+00  (tolerance unset)
+  |P0_z - z_p| (mm)                          0.000000000e+00  (tolerance unset)
+  max|d - d_exp|                             0.000000000e+00  (tolerance unset)
+  abs(|d| - 1)                               0.000000000e+00  (tolerance unset)
+  s1 |t - t_exp| (mm)                        1.776356839e-15  (tolerance unset)
+  s1 max|P - P_exp| (mm)                     1.776356839e-15  (tolerance unset)
+  s1 max|n_hat - n_hat_exp|                  0.000000000e+00  (tolerance unset)
+  s1 |F(P)| (mm)                             3.552713679e-15  (tolerance unset)
+  s1 |P - (P0 + t d)| (mm)                   0.000000000e+00  (tolerance unset)
+  s1 |P_x| (mm)                              0.000000000e+00  (tolerance unset)
+  s1 max|d' - d'_exp|                        0.000000000e+00  (tolerance unset)
+  s1 abs(|d'| - 1)                           0.000000000e+00  (tolerance unset)
+  s1 Snell residual                          0.000000000e+00  (tolerance unset)
+  s1 |d'_x|                                  0.000000000e+00  (tolerance unset)
+  surface 2 expected refracted
+  surface 2 returned refracted
+  |transferred x - P_x| (mm)                 0.000000000e+00  (tolerance unset)
+  |transferred y - P_y| (mm)                 0.000000000e+00  (tolerance unset)
+  |transferred z - (P_z - tau)| (mm)         1.776356839e-15  (tolerance unset)
+  max|transferred d - d'|                    0.000000000e+00  (tolerance unset)
+  s2 |t - t_exp| (mm)                        1.776356839e-15  (tolerance unset)
+  s2 max|P - P_exp| (mm)                     0.000000000e+00  (tolerance unset)
+  s2 max|n_hat - n_hat_exp|                  0.000000000e+00  (tolerance unset)
+  s2 |F(P)| (mm)                             0.000000000e+00  (tolerance unset)
+  s2 |P - (P0 + t d)| (mm)                   0.000000000e+00  (tolerance unset)
+  s2 |P_x| (mm)                              0.000000000e+00  (tolerance unset)
+  s2 max|d' - d'_exp|                        0.000000000e+00  (tolerance unset)
+  s2 abs(|d'| - 1)                           0.000000000e+00  (tolerance unset)
+  s2 Snell residual                          0.000000000e+00  (tolerance unset)
+  s2 |d'_x|                                  0.000000000e+00  (tolerance unset)
+sub-case B (height): surface 1 expected refracted, returned refracted
+  |P0_x| (mm)                                0.000000000e+00  (tolerance unset)
+  |P0_y - Py rho| (mm)                       0.000000000e+00  (tolerance unset)
+  |P0_z - z_p| (mm)                          0.000000000e+00  (tolerance unset)
+  max|d - d_exp|                             0.000000000e+00  (tolerance unset)
+  abs(|d| - 1)                               0.000000000e+00  (tolerance unset)
+  s1 |t - t_exp| (mm)                        0.000000000e+00  (tolerance unset)
+  s1 max|P - P_exp| (mm)                     6.661338148e-16  (tolerance unset)
+  s1 max|n_hat - n_hat_exp|                  0.000000000e+00  (tolerance unset)
+  s1 |F(P)| (mm)                             1.379027234e-15  (tolerance unset)
+  s1 |P - (P0 + t d)| (mm)                   0.000000000e+00  (tolerance unset)
+  s1 |P_x| (mm)                              0.000000000e+00  (tolerance unset)
+  s1 max|d' - d'_exp|                        0.000000000e+00  (tolerance unset)
+  s1 abs(|d'| - 1)                           0.000000000e+00  (tolerance unset)
+  s1 Snell residual                          2.775557562e-17  (tolerance unset)
+  s1 |d'_x|                                  0.000000000e+00  (tolerance unset)
+  surface 2 expected refracted
+  surface 2 returned refracted
+  |transferred x - P_x| (mm)                 0.000000000e+00  (tolerance unset)
+  |transferred y - P_y| (mm)                 0.000000000e+00  (tolerance unset)
+  |transferred z - (P_z - tau)| (mm)         0.000000000e+00  (tolerance unset)
+  max|transferred d - d'|                    0.000000000e+00  (tolerance unset)
+  s2 |t - t_exp| (mm)                        0.000000000e+00  (tolerance unset)
+  s2 max|P - P_exp| (mm)                     8.474237307e-16  (tolerance unset)
+  s2 max|n_hat - n_hat_exp|                  0.000000000e+00  (tolerance unset)
+  s2 |F(P)| (mm)                             1.694847461e-15  (tolerance unset)
+  s2 |P - (P0 + t d)| (mm)                   0.000000000e+00  (tolerance unset)
+  s2 |P_x| (mm)                              0.000000000e+00  (tolerance unset)
+  s2 max|d' - d'_exp|                        1.110223025e-16  (tolerance unset)
+  s2 abs(|d'| - 1)                           0.000000000e+00  (tolerance unset)
+  s2 Snell residual                          0.000000000e+00  (tolerance unset)
+  s2 |d'_x|                                  0.000000000e+00  (tolerance unset)
+sub-case C (field): surface 1 expected refracted, returned refracted
+  |P0_x| (mm)                                0.000000000e+00  (tolerance unset)
+  |P0_y - Py rho| (mm)                       0.000000000e+00  (tolerance unset)
+  |P0_z - z_p| (mm)                          0.000000000e+00  (tolerance unset)
+  max|d - d_exp|                             1.110223025e-16  (tolerance unset)
+  abs(|d| - 1)                               0.000000000e+00  (tolerance unset)
+  s1 |t - t_exp| (mm)                        3.552713679e-15  (tolerance unset)
+  s1 max|P - P_exp| (mm)                     1.332267630e-15  (tolerance unset)
+  s1 max|n_hat - n_hat_exp|                  0.000000000e+00  (tolerance unset)
+  s1 |F(P)| (mm)                             1.057353244e-15  (tolerance unset)
+  s1 |P - (P0 + t d)| (mm)                   0.000000000e+00  (tolerance unset)
+  s1 |P_x| (mm)                              0.000000000e+00  (tolerance unset)
+  s1 max|d' - d'_exp|                        2.775557562e-17  (tolerance unset)
+  s1 abs(|d'| - 1)                           1.110223025e-16  (tolerance unset)
+  s1 Snell residual                          1.110223025e-16  (tolerance unset)
+  s1 |d'_x|                                  0.000000000e+00  (tolerance unset)
+  surface 2 expected refracted
+  surface 2 returned refracted
+  |transferred x - P_x| (mm)                 0.000000000e+00  (tolerance unset)
+  |transferred y - P_y| (mm)                 0.000000000e+00  (tolerance unset)
+  |transferred z - (P_z - tau)| (mm)         8.881784197e-16  (tolerance unset)
+  max|transferred d - d'|                    2.775557562e-17  (tolerance unset)
+  s2 |t - t_exp| (mm)                        8.881784197e-16  (tolerance unset)
+  s2 max|P - P_exp| (mm)                     4.641107811e-17  (tolerance unset)
+  s2 max|n_hat - n_hat_exp|                  0.000000000e+00  (tolerance unset)
+  s2 |F(P)| (mm)                             9.282215623e-17  (tolerance unset)
+  s2 |P - (P0 + t d)| (mm)                   0.000000000e+00  (tolerance unset)
+  s2 |P_x| (mm)                              0.000000000e+00  (tolerance unset)
+  s2 max|d' - d'_exp|                        1.110223025e-16  (tolerance unset)
+  s2 abs(|d'| - 1)                           0.000000000e+00  (tolerance unset)
+  s2 Snell residual                          2.775557562e-17  (tolerance unset)
+  s2 |d'_x|                                  0.000000000e+00  (tolerance unset)
+sub-case D (miss): surface 1 expected miss, returned miss
+  |P0_x| (mm)                                0.000000000e+00  (tolerance unset)
+  |P0_y - Py rho| (mm)                       0.000000000e+00  (tolerance unset)
+  |P0_z - z_p| (mm)                          0.000000000e+00  (tolerance unset)
+  max|d - d_exp|                             0.000000000e+00  (tolerance unset)
+  abs(|d| - 1)                               0.000000000e+00  (tolerance unset)
+  surface 2 expected not traced
+  transferred origin x                       nan
+  transferred origin y                       nan
+  transferred origin z                       nan
+  transferred direction x                    nan
+  transferred direction y                    nan
+  transferred direction z                    nan
+  s2 t                                       nan
+  s2 P x                                     nan
+  s2 P y                                     nan
+  s2 P z                                     nan
+  s2 n_hat x                                 nan
+  s2 n_hat y                                 nan
+  s2 n_hat z                                 nan
+  s2 d' x                                    nan
+  s2 d' y                                    nan
+  s2 d' z                                    nan
+result: pass, 0 failure(s)

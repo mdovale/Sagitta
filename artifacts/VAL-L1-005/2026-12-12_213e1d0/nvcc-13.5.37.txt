@@ -1,0 +1,82 @@
+VAL-L1-005 l1_two_surface_fan_parity_cuda
+reference: CPU fp64 trace_meridional_two_surfaces, original fp64 fan inputs
+gpu trace: trace_sphere, one surface at a time
+transfer: host subtracts the thickness from the GPU point and copies the GPU direction; the direction is not renormalized
+fp32 rounding: static_cast<float> of each scalar of the launched ray (roundTiesToEven)
+residuals: host fp64, from the fp32 inputs promoted back and the GPU outputs
+gpu compiler: NVIDIA nvcc 13.5.37
+gpu compiler path: C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.5/bin/nvcc.exe
+floating-point flags: --ftz=false --prec-div=true --prec-sqrt=true --fmad=true
+build type: Release
+gpu driver: 13.5 (raw 13050)
+gpu runtime: 13.5 (raw 13050)
+gpu device: NVIDIA GeForce RTX 4090, compute capability 8.9
+sample A (chief): surface 1 reference refracted, returned refracted
+  s1 |t - t_ref| (mm)                        0.000000000e+00  (tolerance unset)
+  s1 max|P - P_ref| (mm)                     0.000000000e+00  (tolerance unset)
+  s1 max|n_hat - n_hat_ref|                  0.000000000e+00  (tolerance unset)
+  s1 |F(P)| (mm)                             0.000000000e+00  (tolerance unset)
+  s1 |P - (P0 + t d)| (mm)                   0.000000000e+00  (tolerance unset)
+  s1 |P_x| (mm)                              0.000000000e+00  (tolerance unset)
+  s1 max|d' - d'_ref|                        0.000000000e+00  (tolerance unset)
+  s1 abs(|d'| - 1)                           0.000000000e+00  (tolerance unset)
+  s1 Snell residual                          0.000000000e+00  (tolerance unset)
+  s1 |d'_x|                                  0.000000000e+00  (tolerance unset)
+  surface 2 reference refracted, returned refracted
+  s2 |t - t_ref| (mm)                        0.000000000e+00  (tolerance unset)
+  s2 max|P - P_ref| (mm)                     0.000000000e+00  (tolerance unset)
+  s2 max|n_hat - n_hat_ref|                  0.000000000e+00  (tolerance unset)
+  s2 |F(P)| (mm)                             0.000000000e+00  (tolerance unset)
+  s2 |P - (P0 + t d)| (mm)                   0.000000000e+00  (tolerance unset)
+  s2 |P_x| (mm)                              0.000000000e+00  (tolerance unset)
+  s2 max|d' - d'_ref|                        0.000000000e+00  (tolerance unset)
+  s2 abs(|d'| - 1)                           0.000000000e+00  (tolerance unset)
+  s2 Snell residual                          0.000000000e+00  (tolerance unset)
+  s2 |d'_x|                                  0.000000000e+00  (tolerance unset)
+sample B (height): surface 1 reference refracted, returned refracted
+  s1 |t - t_ref| (mm)                        8.291508919e-07  (tolerance unset)
+  s1 max|P - P_ref| (mm)                     8.291508919e-07  (tolerance unset)
+  s1 max|n_hat - n_hat_ref|                  3.565650419e-08  (tolerance unset)
+  s1 |F(P)| (mm)                             1.579637608e-06  (tolerance unset)
+  s1 |P - (P0 + t d)| (mm)                   0.000000000e+00  (tolerance unset)
+  s1 |P_x| (mm)                              0.000000000e+00  (tolerance unset)
+  s1 max|d' - d'_ref|                        7.009371994e-08  (tolerance unset)
+  s1 abs(|d'| - 1)                           6.956822030e-08  (tolerance unset)
+  s1 Snell residual                          1.943883454e-08  (tolerance unset)
+  s1 |d'_x|                                  0.000000000e+00  (tolerance unset)
+  surface 2 reference refracted, returned refracted
+  s2 |t - t_ref| (mm)                        5.276183419e-07  (tolerance unset)
+  s2 max|P - P_ref| (mm)                     3.288332664e-07  (tolerance unset)
+  s2 max|n_hat - n_hat_ref|                  0.000000000e+00  (tolerance unset)
+  s2 |F(P)| (mm)                             6.576665328e-07  (tolerance unset)
+  s2 |P - (P0 + t d)| (mm)                   3.539742011e-08  (tolerance unset)
+  s2 |P_x| (mm)                              0.000000000e+00  (tolerance unset)
+  s2 max|d' - d'_ref|                        1.521648064e-07  (tolerance unset)
+  s2 abs(|d'| - 1)                           1.501816116e-07  (tolerance unset)
+  s2 Snell residual                          3.725290298e-09  (tolerance unset)
+  s2 |d'_x|                                  0.000000000e+00  (tolerance unset)
+sample C (field): surface 1 reference refracted, returned refracted
+  s1 |t - t_ref| (mm)                        7.531567832e-07  (tolerance unset)
+  s1 max|P - P_ref| (mm)                     8.534155498e-07  (tolerance unset)
+  s1 max|n_hat - n_hat_ref|                  1.590049681e-08  (tolerance unset)
+  s1 |F(P)| (mm)                             2.849324447e-07  (tolerance unset)
+  s1 |P - (P0 + t d)| (mm)                   4.771800551e-07  (tolerance unset)
+  s1 |P_x| (mm)                              0.000000000e+00  (tolerance unset)
+  s1 max|d' - d'_ref|                        1.056234145e-08  (tolerance unset)
+  s1 abs(|d'| - 1)                           1.223461377e-08  (tolerance unset)
+  s1 Snell residual                          2.201364069e-08  (tolerance unset)
+  s1 |d'_x|                                  0.000000000e+00  (tolerance unset)
+  surface 2 reference refracted, returned refracted
+  s2 |t - t_ref| (mm)                        5.331968032e-07  (tolerance unset)
+  s2 max|P - P_ref| (mm)                     4.907672846e-07  (tolerance unset)
+  s2 max|n_hat - n_hat_ref|                  0.000000000e+00  (tolerance unset)
+  s2 |F(P)| (mm)                             1.089605917e-07  (tolerance unset)
+  s2 |P - (P0 + t d)| (mm)                   3.371787756e-07  (tolerance unset)
+  s2 |P_x| (mm)                              0.000000000e+00  (tolerance unset)
+  s2 max|d' - d'_ref|                        1.020343349e-07  (tolerance unset)
+  s2 abs(|d'| - 1)                           1.064142923e-07  (tolerance unset)
+  s2 Snell residual                          1.490116119e-08  (tolerance unset)
+  s2 |d'_x|                                  0.000000000e+00  (tolerance unset)
+sample D (miss): surface 1 reference miss, returned miss
+  surface 2 not launched
+result: pass, 0 failure(s)

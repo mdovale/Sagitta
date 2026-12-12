@@ -1,0 +1,64 @@
+VAL-L1-001 l1_meridional_fan_analytic
+compiler: AppleClang 21.0.0.21000401
+build type: Release
+compile commands: as recorded in compile_commands.json, without dependency-file options
+compile command (src/intersect.cpp): /usr/bin/c++ -I/Users/mdovale/Work/Glass/include -O3 -DNDEBUG -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/glass_core.dir/src/intersect.cpp.o -c /Users/mdovale/Work/Glass/src/intersect.cpp
+compile command (src/refract.cpp): /usr/bin/c++ -I/Users/mdovale/Work/Glass/include -O3 -DNDEBUG -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/glass_core.dir/src/refract.cpp.o -c /Users/mdovale/Work/Glass/src/refract.cpp
+compile command (src/fan.cpp): /usr/bin/c++ -I/Users/mdovale/Work/Glass/include -O3 -DNDEBUG -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/glass_core.dir/src/fan.cpp.o -c /Users/mdovale/Work/Glass/src/fan.cpp
+compile command (src/transfer.cpp): /usr/bin/c++ -I/Users/mdovale/Work/Glass/include -O3 -DNDEBUG -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/glass_core.dir/src/transfer.cpp.o -c /Users/mdovale/Work/Glass/src/transfer.cpp
+compile command (tests/l1_meridional_fan_analytic.cpp): /usr/bin/c++ -I/Users/mdovale/Work/Glass/build/tests/generated -I/Users/mdovale/Work/Glass/include -O3 -DNDEBUG -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -o tests/CMakeFiles/l1_meridional_fan_analytic.dir/l1_meridional_fan_analytic.cpp.o -c /Users/mdovale/Work/Glass/tests/l1_meridional_fan_analytic.cpp
+sub-case A (chief): expected refracted, returned refracted
+  |P0_x| (mm)                                0.000000000e+00  (tolerance unset)
+  |P0_y - Py rho| (mm)                       0.000000000e+00  (tolerance unset)
+  |P0_z - z_p| (mm)                          0.000000000e+00  (tolerance unset)
+  max|d - d_exp|                             0.000000000e+00  (tolerance unset)
+  abs(|d| - 1)                               0.000000000e+00  (tolerance unset)
+  |t - t_exp| (mm)                           1.776356839e-15  (tolerance unset)
+  max|P - P_exp| (mm)                        1.776356839e-15  (tolerance unset)
+  max|n_hat - n_hat_exp|                     0.000000000e+00  (tolerance unset)
+  |F(P)| (mm)                                3.552713679e-15  (tolerance unset)
+  |P - (P0 + t d)| (mm)                      0.000000000e+00  (tolerance unset)
+  |P_x| (mm)                                 0.000000000e+00  (tolerance unset)
+  max|d' - d'_exp|                           0.000000000e+00  (tolerance unset)
+  abs(|d'| - 1)                              0.000000000e+00  (tolerance unset)
+  |n |d x n_hat| - n' |d' x n_hat||          0.000000000e+00  (tolerance unset)
+  |d'_x|                                     0.000000000e+00  (tolerance unset)
+sub-case B (height): expected refracted, returned refracted
+  |P0_x| (mm)                                0.000000000e+00  (tolerance unset)
+  |P0_y - Py rho| (mm)                       0.000000000e+00  (tolerance unset)
+  |P0_z - z_p| (mm)                          0.000000000e+00  (tolerance unset)
+  max|d - d_exp|                             0.000000000e+00  (tolerance unset)
+  abs(|d| - 1)                               0.000000000e+00  (tolerance unset)
+  |t - t_exp| (mm)                           0.000000000e+00  (tolerance unset)
+  max|P - P_exp| (mm)                        6.661338148e-16  (tolerance unset)
+  max|n_hat - n_hat_exp|                     0.000000000e+00  (tolerance unset)
+  |F(P)| (mm)                                1.379027234e-15  (tolerance unset)
+  |P - (P0 + t d)| (mm)                      0.000000000e+00  (tolerance unset)
+  |P_x| (mm)                                 0.000000000e+00  (tolerance unset)
+  max|d' - d'_exp|                           0.000000000e+00  (tolerance unset)
+  abs(|d'| - 1)                              0.000000000e+00  (tolerance unset)
+  |n |d x n_hat| - n' |d' x n_hat||          2.775557562e-17  (tolerance unset)
+  |d'_x|                                     0.000000000e+00  (tolerance unset)
+sub-case C (field): expected refracted, returned refracted
+  |P0_x| (mm)                                0.000000000e+00  (tolerance unset)
+  |P0_y - Py rho| (mm)                       0.000000000e+00  (tolerance unset)
+  |P0_z - z_p| (mm)                          0.000000000e+00  (tolerance unset)
+  max|d - d_exp|                             1.110223025e-16  (tolerance unset)
+  abs(|d| - 1)                               0.000000000e+00  (tolerance unset)
+  |t - t_exp| (mm)                           3.552713679e-15  (tolerance unset)
+  max|P - P_exp| (mm)                        1.332267630e-15  (tolerance unset)
+  max|n_hat - n_hat_exp|                     0.000000000e+00  (tolerance unset)
+  |F(P)| (mm)                                1.057353244e-15  (tolerance unset)
+  |P - (P0 + t d)| (mm)                      0.000000000e+00  (tolerance unset)
+  |P_x| (mm)                                 0.000000000e+00  (tolerance unset)
+  max|d' - d'_exp|                           2.775557562e-17  (tolerance unset)
+  abs(|d'| - 1)                              1.110223025e-16  (tolerance unset)
+  |n |d x n_hat| - n' |d' x n_hat||          1.110223025e-16  (tolerance unset)
+  |d'_x|                                     0.000000000e+00  (tolerance unset)
+sub-case D (miss): expected miss, returned miss
+  |P0_x| (mm)                                0.000000000e+00  (tolerance unset)
+  |P0_y - Py rho| (mm)                       0.000000000e+00  (tolerance unset)
+  |P0_z - z_p| (mm)                          0.000000000e+00  (tolerance unset)
+  max|d - d_exp|                             0.000000000e+00  (tolerance unset)
+  abs(|d| - 1)                               0.000000000e+00  (tolerance unset)
+result: pass, 0 failure(s)

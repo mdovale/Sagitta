@@ -1,0 +1,47 @@
+VAL-L1-002 l1_meridional_fan_parity_metal
+reference: CPU fp64 trace_meridional_ray, original fp64 fan inputs
+gpu trace: trace_sphere, one sample at a time
+fp32 rounding: static_cast<float> of each scalar of the CPU ray (roundTiesToEven); the direction is not renormalized
+residuals: host fp64, from the fp32 inputs promoted back and the GPU outputs
+gpu compiler: Apple metal version 32023.922 (metalfe-32023.922.4)
+gpu sdk: macosx 27.2
+floating-point flags: -fno-fast-math -ffp-contract=on
+build type: Release
+compile command (metal): xcrun -sdk macosx metal -c -fno-fast-math -ffp-contract=on -I /Users/mdovale/Work/Glass/src/gpu /Users/mdovale/Work/Glass/src/metal/trace_sphere.metal -o /Users/mdovale/Work/Glass/build/trace_sphere.air
+compile command (metallib): xcrun -sdk macosx metallib /Users/mdovale/Work/Glass/build/trace_sphere.air -o /Users/mdovale/Work/Glass/build/trace_sphere.metallib
+gpu device: Apple M5 Ultra
+sample A (chief): reference refracted, returned refracted
+  |t - t_ref| (mm)                           1.776356839e-15  (tolerance unset)
+  max|P - P_ref| (mm)                        1.776356839e-15  (tolerance unset)
+  max|n_hat - n_hat_ref|                     0.000000000e+00  (tolerance unset)
+  |F(P)| (mm)                                0.000000000e+00  (tolerance unset)
+  |P - (P0 + t d)| (mm)                      0.000000000e+00  (tolerance unset)
+  |P_x| (mm)                                 0.000000000e+00  (tolerance unset)
+  max|d' - d'_ref|                           0.000000000e+00  (tolerance unset)
+  abs(|d'| - 1)                              0.000000000e+00  (tolerance unset)
+  |n |d x n_hat| - n' |d' x n_hat||          0.000000000e+00  (tolerance unset)
+  |d'_x|                                     0.000000000e+00  (tolerance unset)
+sample B (height): reference refracted, returned refracted
+  |t - t_ref| (mm)                           8.291508919e-07  (tolerance unset)
+  max|P - P_ref| (mm)                        8.291508919e-07  (tolerance unset)
+  max|n_hat - n_hat_ref|                     3.565650419e-08  (tolerance unset)
+  |F(P)| (mm)                                1.579637608e-06  (tolerance unset)
+  |P - (P0 + t d)| (mm)                      0.000000000e+00  (tolerance unset)
+  |P_x| (mm)                                 0.000000000e+00  (tolerance unset)
+  max|d' - d'_ref|                           7.009371994e-08  (tolerance unset)
+  abs(|d'| - 1)                              6.956822030e-08  (tolerance unset)
+  |n |d x n_hat| - n' |d' x n_hat||          1.943883454e-08  (tolerance unset)
+  |d'_x|                                     0.000000000e+00  (tolerance unset)
+sample C (field): reference refracted, returned refracted
+  |t - t_ref| (mm)                           7.531567832e-07  (tolerance unset)
+  max|P - P_ref| (mm)                        8.534155498e-07  (tolerance unset)
+  max|n_hat - n_hat_ref|                     1.590049681e-08  (tolerance unset)
+  |F(P)| (mm)                                2.849324445e-07  (tolerance unset)
+  |P - (P0 + t d)| (mm)                      4.771800551e-07  (tolerance unset)
+  |P_x| (mm)                                 0.000000000e+00  (tolerance unset)
+  max|d' - d'_ref|                           1.056234145e-08  (tolerance unset)
+  abs(|d'| - 1)                              1.223461377e-08  (tolerance unset)
+  |n |d x n_hat| - n' |d' x n_hat||          2.201364069e-08  (tolerance unset)
+  |d'_x|                                     0.000000000e+00  (tolerance unset)
+sample D (miss): reference miss, returned miss
+result: pass, 0 failure(s)

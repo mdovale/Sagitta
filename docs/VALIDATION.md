@@ -233,7 +233,7 @@ The test exits non-zero, and fails, if any of the following is true:
 
 The test passes when it runs, prints every applicable quantity for all four samples, and exits 0. It does not apply a numeric tolerance.
 
-- Tolerance: unset, per quantity. The first measurement sets it. The error is reported, not tuned away.
+- Tolerance: unset, per quantity. Measured at `213e1d0` ([artifact](../artifacts/VAL-L1-001/2026-12-12_213e1d0/README.md)). That record does not set the tolerance. The maintainer sets it. The error is reported, not tuned away.
 
 ## VAL-L1-002: Fan parity for VAL-L1-001
 
@@ -246,7 +246,7 @@ The test passes when it runs, prints every applicable quantity for all four samp
 - Expected: the CPU fan's status, t, P, n̂ and d′ for the same sample.
 - Reported error: the VAL-M1-001 quantities, per sample, against the CPU fan. Residuals are evaluated on the host in fp64 from the fp32 inputs promoted back and the GPU outputs.
 - Acceptance: each test fails on a missing sample, a status mismatch, or a non-finite printed value.
-- Tolerance: unset, per quantity. The error is reported, not tuned away. No batch of rays is launched.
+- Tolerance: unset, per quantity. Measured at `213e1d0` ([artifact](../artifacts/VAL-L1-002/2026-12-12_213e1d0/README.md)). That record does not set the tolerance. The maintainer sets it. The error is reported, not tuned away. No batch of rays is launched.
 
 ## VAL-L1-003: One ray through two surfaces
 
@@ -306,7 +306,7 @@ The test exits non-zero, and fails, if any of the following is true:
 
 The test passes when it runs, prints every applicable quantity for all three samples, and exits 0. It does not apply a numeric tolerance.
 
-- Tolerance: unset, per quantity. The first measurement sets it. The error is reported, not tuned away.
+- Tolerance: unset, per quantity. Measured at `213e1d0` ([artifact](../artifacts/VAL-L1-003/2026-12-12_213e1d0/README.md)). That record does not set the tolerance. The maintainer sets it. The error is reported, not tuned away.
 
 ## VAL-L1-004: Meridional fan through two surfaces
 
@@ -345,7 +345,7 @@ The test exits non-zero, and fails, if any of the following is true:
 
 The test passes when it runs, prints every applicable quantity for all four samples, and exits 0. It does not apply a numeric tolerance.
 
-- Tolerance: unset, per quantity. The first measurement sets it. The error is reported, not tuned away.
+- Tolerance: unset, per quantity. Measured at `213e1d0` ([artifact](../artifacts/VAL-L1-004/2026-12-12_213e1d0/README.md)). That record does not set the tolerance. The maintainer sets it. The error is reported, not tuned away.
 
 ## VAL-L1-005: Fan parity for VAL-L1-004
 
@@ -362,5 +362,5 @@ The test passes when it runs, prints every applicable quantity for all four samp
 - Expected: the CPU fan's status, t, P, n̂ and d′ at each launched surface.
 - Reported error: the VAL-M1-001 quantities, per surface, against the CPU fan. Residuals are evaluated on the host in fp64 from the fp32 inputs of that launch promoted back and the GPU outputs. The Snell residual is |n·‖d × n̂‖ − n′·‖d′ × n̂‖| at that surface.
 - Acceptance: each test fails on a missing sample, a status mismatch, or a non-finite printed value.
-- Tolerance: unset, per quantity. The error is reported, not tuned away. No batch of rays is launched.
+- Tolerance: unset, per quantity. Measured at `213e1d0` ([artifact](../artifacts/VAL-L1-005/2026-12-12_213e1d0/README.md)). That record does not set the tolerance. The maintainer sets it. The error is reported, not tuned away. No batch of rays is launched.
 - Provenance: PROV-0010, PROV-0011, PROV-0013 and PROV-0014.

@@ -1,0 +1,44 @@
+-- The CXX compiler identification is AppleClang 21.0.0.21000401
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The OBJCXX compiler identification is AppleClang 21.0.0.21000401
+-- Detecting OBJCXX compiler ABI info
+-- Detecting OBJCXX compiler ABI info - done
+-- Check for working OBJCXX compiler: /usr/bin/clang++ - skipped
+-- Glass Metal backend: ON (Apple metal version 32023.922 (metalfe-32023.922.4))
+-- Looking for a CUDA compiler
+-- Looking for a CUDA compiler - NOTFOUND
+-- Glass CUDA backend: OFF (no CUDA compiler)
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/mdovale/Work/Glass/build
+[1/27] Building CXX object CMakeFiles/glass_core.dir/src/refract.cpp.o
+[2/27] Building CXX object CMakeFiles/glass_core.dir/src/intersect.cpp.o
+[3/27] Building CXX object CMakeFiles/glass_core.dir/src/fan.cpp.o
+[4/27] Building CXX object CMakeFiles/glass_core.dir/src/transfer.cpp.o
+[5/27] Linking CXX static library libglass_core.a
+[6/27] Recording compile commands for m0_sphere_snell_analytic
+[7/27] Recording compile commands for l1_two_surface_ray_analytic
+[8/27] Recording compile commands for l1_two_surface_fan_analytic
+[9/27] Recording compile commands for l1_meridional_fan_analytic
+[10/27] Building CXX object tests/CMakeFiles/m0_sphere_snell_analytic.dir/m0_sphere_snell_analytic.cpp.o
+[11/27] Linking CXX executable tests/m0_sphere_snell_analytic
+[12/27] Building CXX object tests/CMakeFiles/l1_two_surface_ray_analytic.dir/l1_two_surface_ray_analytic.cpp.o
+[13/27] Building CXX object tests/CMakeFiles/l1_meridional_fan_analytic.dir/l1_meridional_fan_analytic.cpp.o
+[14/27] Building CXX object tests/CMakeFiles/l1_two_surface_fan_analytic.dir/l1_two_surface_fan_analytic.cpp.o
+[15/27] Linking CXX executable tests/l1_two_surface_ray_analytic
+[16/27] Linking CXX executable tests/l1_meridional_fan_analytic
+[17/27] Linking CXX executable tests/l1_two_surface_fan_analytic
+[18/27] Compiling trace_sphere.metal
+[19/27] Building OBJCXX object CMakeFiles/glass_metal.dir/src/metal/trace_sphere.mm.o
+[20/27] Linking CXX static library libglass_metal.a
+[21/27] Recording Metal compiler and flags
+[22/27] Building CXX object tests/CMakeFiles/m1_sphere_snell_parity_metal.dir/m1_sphere_snell_parity_metal.cpp.o
+[23/27] Building CXX object tests/CMakeFiles/l1_meridional_fan_parity_metal.dir/l1_meridional_fan_parity_metal.cpp.o
+[24/27] Building CXX object tests/CMakeFiles/l1_two_surface_fan_parity_metal.dir/l1_two_surface_fan_parity_metal.cpp.o
+[25/27] Linking CXX executable tests/m1_sphere_snell_parity_metal
+[26/27] Linking CXX executable tests/l1_meridional_fan_parity_metal
+[27/27] Linking CXX executable tests/l1_two_surface_fan_parity_metal
