@@ -229,11 +229,34 @@ The test exits non-zero, and fails, if any of the following is true:
 
 1. a sample is missing from the output;
 2. a returned status differs from the expected status, or the oracle's status differs from the expected status;
-3. a printed value is not finite.
+3. a printed value is not finite;
+4. a printed error or residual exceeds its tolerance (below).
 
-The test passes when it runs, prints every applicable quantity for all four samples, and exits 0. It does not apply a numeric tolerance.
+The test passes when it runs, prints every applicable quantity for all four samples, and exits 0.
 
-- Tolerance: unset, per quantity. Measured at `213e1d0` ([artifact](../artifacts/VAL-L1-001/2026-12-12_213e1d0/README.md)). That record does not set the tolerance. The maintainer sets it. The error is reported, not tuned away.
+- Tolerance: set from the measurement artifact [`artifacts/VAL-L1-001/2026-12-12_213e1d0`](../artifacts/VAL-L1-001/2026-12-12_213e1d0/README.md) (Apple clang 21.0.0 and GCC 14.4.0 on an Apple M5 Ultra, and MSVC 19.52 on Windows 11), and accepted by the maintainer on 2026-12-12. VAL-L1-003 and VAL-L1-004 use these same absolute tolerances. One value per quantity, for every sample and for all three compilers. Loosening a tolerance requires the maintainer.
+
+| Quantity | Tolerance | Observed max |
+|---|---|---|
+| \|t − t_exp\|, \|F(P)\| | 512·u ≈ 5.684e-14 mm | 3.553e-15 mm (C and A) |
+| max \|P − P_exp\| | 512·u ≈ 5.684e-14 mm | 1.776e-15 mm (A) |
+| \|P − (P₀ + t·d)\| | 512·u ≈ 5.684e-14 mm | 0 |
+| max \|d − d_exp\| | 8·u ≈ 8.882e-16 | 1.110e-16 (C) |
+| \|‖d‖ − 1\|, max \|n̂ − n̂_exp\| | 8·u ≈ 8.882e-16 | 0 |
+| max \|d′ − d′_exp\|, \|‖d′‖ − 1\| | 8·u ≈ 8.882e-16 | 2.220e-16 (VAL-L1-003 plane, MSVC) |
+| Snell residual | 16·u ≈ 1.776e-15 | 1.110e-16 (C) |
+| \|P₀_x\|, \|P₀_y − Py·ρ\|, \|P₀_z − z_p\|, \|P_x\|, \|d′_x\| | 0 | 0 |
+
+u = 2⁻⁵³. The length tolerance is the VAL-M0-001 length tolerance: the traced lengths in these errors stay inside that scale, S = 64 mm.
+
+Rationale:
+
+- **One bound for three cases and three compilers.** Apple clang and GCC agree on the result lines of VAL-L1-001, VAL-L1-003 and VAL-L1-004. MSVC differs by at most one ulp. The observed maximum in the table is the greater of the three cases and the three compilers.
+- **Margin.** 3.553e-15 mm is 16× below 512·u. 1.776e-15 mm is 32× below it. The MSVC plane direction, 2.220e-16, is 4× below 8·u. The 30° direction error, 1.110e-16, is 8× below 8·u. The Snell residual, 1.110e-16, is 16× below 16·u.
+- **Exact zeros.** On these samples the pupil products are exact fp64 values, and z_p is copied. \|P_x\| and \|d′_x\| are structural zeros, as in VAL-M0-001. A nonzero value is a defect.
+- **Zeros by rounding.** \|P − (P₀ + t·d)\| and \|‖d‖ − 1\| measured 0. Each keeps the ordinary tolerance for its scale, as in VAL-M0-001.
+- **Sample C.** The trace comparison on the 30° ray uses `intersect_sphere` and `refract` on the closed-form ray. It does not catch a bug shared with the reference. The check of the direction against (0, 1/2, √3/2) is independent of that trace.
+- These are regression bounds. They are not the accuracy requirements in [NUMERICS.md](NUMERICS.md#precision-policy), which stay unset.
 
 ## VAL-L1-002: Fan parity for VAL-L1-001
 
@@ -245,8 +268,23 @@ The test passes when it runs, prints every applicable quantity for all four samp
 - Inputs: the four VAL-L1-001 samples. `trace_meridional_ray` builds the ray in fp64 from the original fan inputs. The launch receives that ray and rounds each of curvature, origin, direction, n and n′ with `round_to_fp32`. The direction is not renormalized after the cast.
 - Expected: the CPU fan's status, t, P, n̂ and d′ for the same sample.
 - Reported error: the VAL-M1-001 quantities, per sample, against the CPU fan. Residuals are evaluated on the host in fp64 from the fp32 inputs promoted back and the GPU outputs.
-- Acceptance: each test fails on a missing sample, a status mismatch, or a non-finite printed value.
-- Tolerance: unset, per quantity. Measured at `213e1d0` ([artifact](../artifacts/VAL-L1-002/2026-12-12_213e1d0/README.md)). That record does not set the tolerance. The maintainer sets it. The error is reported, not tuned away. No batch of rays is launched.
+- Acceptance: each test fails on a missing sample, a status mismatch, a non-finite printed value, or a printed error above its tolerance.
+- Tolerance: set from the measurement artifact [`artifacts/VAL-L1-002/2026-12-12_213e1d0`](../artifacts/VAL-L1-002/2026-12-12_213e1d0/README.md) (metal 32023.922 on an Apple M5 Ultra, and nvcc 13.5.37 on an RTX 4090), and accepted by the maintainer on 2026-12-12. VAL-L1-005 uses these same absolute tolerances, on both surfaces. One value per quantity, for both backends and every sample. Loosening a tolerance requires the maintainer. No batch of rays is launched.
+
+| Quantity | Tolerance | Observed max |
+|---|---|---|
+| \|t − t_ref\|, max \|P − P_ref\|, \|F(P)\| | 4e-6 mm | 1.580e-6 mm (B, \|F(P)\|) |
+| \|P − (P₀ + t·d)\| | 1e-6 mm | 4.772e-7 mm (C) |
+| max \|n̂ − n̂_ref\|, max \|d′ − d′_ref\|, \|‖d′‖ − 1\| | 4e-7 | 1.522e-7 (VAL-L1-005 plane, B) |
+| Snell residual | 8e-8 | 2.201e-8 (C) |
+| \|P_x\|, \|d′_x\| | 0 | 0 |
+
+Rationale:
+
+- **One bound for both cases, both backends and both surfaces.** Metal and CUDA differ in the last printed digit, or by one fp64 ulp on the chief ray. The observed maximum in the table is the greater of the two backends and of VAL-L1-002 and VAL-L1-005.
+- **Margin.** Each bound is at least twice the largest observed error in its group, taken as the next value among 1, 2, 4 and 8 times a power of ten. That rounding is the one that fixes the VAL-M1-001 bounds. \|F(P)\| is 1.580e-6 mm, so the position bound is 4e-6 mm (2.53×). max \|P − P_ref\| is 8.534e-7 mm (4.69×) and \|t − t_ref\| is 8.292e-7 mm (4.82×). The line residual is 4.772e-7 mm, so its bound is 1e-6 mm (2.10×). The plane's max \|d′ − d′_ref\| in VAL-L1-005 is 1.522e-7, and \|‖d′‖ − 1\| there is 1.502e-7, so the direction bound is 4e-7 (2.63× and 2.66×). max \|n̂ − n̂_ref\| is 3.566e-8 (11.2× below that bound). The Snell residual is 2.201e-8, so its bound is 8e-8 (3.63×).
+- **Exact zeros.** \|P_x\| and \|d′_x\| stay at 0, as in VAL-M1-001, and both backends printed 0.
+- These are regression bounds for these samples. They are not the accuracy requirements in [NUMERICS.md](NUMERICS.md#precision-policy), which stay unset.
 
 ## VAL-L1-003: One ray through two surfaces
 
@@ -302,11 +340,26 @@ The test exits non-zero, and fails, if any of the following is true:
 1. a sample is missing from the output;
 2. a returned status differs from the expected status, or the oracle's status differs from the expected status;
 3. a printed value that the case requires to be finite is not finite;
-4. a component that the case requires to be NaN is not NaN.
+4. a component that the case requires to be NaN is not NaN;
+5. a printed error or residual exceeds its tolerance (below).
 
-The test passes when it runs, prints every applicable quantity for all three samples, and exits 0. It does not apply a numeric tolerance.
+The test passes when it runs, prints every applicable quantity for all three samples, and exits 0.
 
-- Tolerance: unset, per quantity. Measured at `213e1d0` ([artifact](../artifacts/VAL-L1-003/2026-12-12_213e1d0/README.md)). That record does not set the tolerance. The maintainer sets it. The error is reported, not tuned away.
+- Tolerance: the [VAL-L1-001](#val-l1-001-meridional-fan-through-one-surface) tolerances for every quantity that case names. The transfer quantities below are set from the measurement artifact [`artifacts/VAL-L1-003/2026-12-12_213e1d0`](../artifacts/VAL-L1-003/2026-12-12_213e1d0/README.md), accepted by the maintainer on 2026-12-12. VAL-L1-004 uses this table too. Loosening a tolerance requires the maintainer.
+
+| Quantity | Tolerance | Observed max |
+|---|---|---|
+| \|transferred x − P_x\| | 0 | 0 |
+| \|transferred y − P_y\| | 512·u ≈ 5.684e-14 mm | 0 |
+| \|transferred z − (P_z − τ)\| | 512·u ≈ 5.684e-14 mm | 1.776e-15 mm (VAL-L1-004) |
+| max \|transferred d − d′\| | 8·u ≈ 8.882e-16 | 2.776e-17 (VAL-L1-004 C) |
+
+Rationale:
+
+- **Transferred x** is the structural zero \|P_x\|, copied. A nonzero value is a defect.
+- **Transferred y** measured 0. It is a copy compared with the closed form, so it keeps the length tolerance.
+- **Transferred z** reaches 1.776e-15 mm, 32× below the length tolerance.
+- **Transferred direction** reaches 2.776e-17, 32× below 8·u.
 
 ## VAL-L1-004: Meridional fan through two surfaces
 
@@ -341,11 +394,12 @@ The test exits non-zero, and fails, if any of the following is true:
 2. a returned status differs from the expected status, or the oracle's status differs from the expected status;
 3. a printed value that the case requires to be finite is not finite;
 4. a component that the case requires to be NaN is not NaN;
-5. the one fan of samples A and B disagrees with the single-ray calls on either y above.
+5. the one fan of samples A and B disagrees with the single-ray calls on either y above;
+6. a printed error or residual exceeds its tolerance.
 
-The test passes when it runs, prints every applicable quantity for all four samples, and exits 0. It does not apply a numeric tolerance.
+The test passes when it runs, prints every applicable quantity for all four samples, and exits 0. The fan-versus-single-ray check on y stays exact. It prints no error, and it has no numeric tolerance.
 
-- Tolerance: unset, per quantity. Measured at `213e1d0` ([artifact](../artifacts/VAL-L1-004/2026-12-12_213e1d0/README.md)). That record does not set the tolerance. The maintainer sets it. The error is reported, not tuned away.
+- Tolerance: the [VAL-L1-001](#val-l1-001-meridional-fan-through-one-surface) tolerances, and the [VAL-L1-003](#val-l1-003-one-ray-through-two-surfaces) transfer tolerances. Set from the measurement artifact [`artifacts/VAL-L1-004/2026-12-12_213e1d0`](../artifacts/VAL-L1-004/2026-12-12_213e1d0/README.md), accepted by the maintainer on 2026-12-12. This case's largest length error is 3.553e-15 mm, sample C at surface 1. Its largest direction error is the MSVC plane value cited in VAL-L1-001. Loosening a tolerance requires the maintainer.
 
 ## VAL-L1-005: Fan parity for VAL-L1-004
 
@@ -361,6 +415,6 @@ The test passes when it runs, prints every applicable quantity for all four samp
 - Inputs: the four VAL-L1-004 samples, including τ = 10 mm, c₂ = 0 and n″ = 1. Each launch rounds curvature, origin, direction and the two indices with `round_to_fp32`. The second launch rounds the transferred GPU ray, not the CPU fan's transferred ray.
 - Expected: the CPU fan's status, t, P, n̂ and d′ at each launched surface.
 - Reported error: the VAL-M1-001 quantities, per surface, against the CPU fan. Residuals are evaluated on the host in fp64 from the fp32 inputs of that launch promoted back and the GPU outputs. The Snell residual is |n·‖d × n̂‖ − n′·‖d′ × n̂‖| at that surface.
-- Acceptance: each test fails on a missing sample, a status mismatch, or a non-finite printed value.
-- Tolerance: unset, per quantity. Measured at `213e1d0` ([artifact](../artifacts/VAL-L1-005/2026-12-12_213e1d0/README.md)). That record does not set the tolerance. The maintainer sets it. The error is reported, not tuned away. No batch of rays is launched.
+- Acceptance: each test fails on a missing sample, a status mismatch, a non-finite printed value, or a printed error above its tolerance.
+- Tolerance: the [VAL-L1-002](#val-l1-002-fan-parity-for-val-l1-001) tolerances, for each launched surface. Set from the measurement artifact [`artifacts/VAL-L1-005/2026-12-12_213e1d0`](../artifacts/VAL-L1-005/2026-12-12_213e1d0/README.md), accepted by the maintainer on 2026-12-12. On the plane, max \|d′ − d′_ref\| is 1.522e-7 and \|F(P)\| is 6.577e-7 mm. Loosening a tolerance requires the maintainer. No batch of rays is launched.
 - Provenance: PROV-0010, PROV-0011, PROV-0013 and PROV-0014.

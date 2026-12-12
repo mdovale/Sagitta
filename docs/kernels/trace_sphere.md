@@ -53,9 +53,9 @@ Floating-point flags, passed explicitly:
 
 [VAL-M1-001](../VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001). The reference values are the outputs of `intersect_sphere` and `refract` on the original fp64 sub-cases. The test fails on a missing sub-case, a status mismatch, a non-finite printed value, or a value above its tolerance.
 
-[VAL-L1-002](../VALIDATION.md#val-l1-002-fan-parity-for-val-l1-001) reuses this kernel for the four VAL-L1-001 fan samples, one launch per sample. The CPU fan builds the ray. Measured at `213e1d0` ([artifact](../../artifacts/VAL-L1-002/2026-12-12_213e1d0/README.md)). The tolerance is `unset`.
+[VAL-L1-002](../VALIDATION.md#val-l1-002-fan-parity-for-val-l1-001) reuses this kernel for the four VAL-L1-001 fan samples, one launch per sample. The CPU fan builds the ray. Measured at `213e1d0` ([artifact](../../artifacts/VAL-L1-002/2026-12-12_213e1d0/README.md)). The tolerance is set in VAL-L1-002.
 
-[VAL-L1-005](../VALIDATION.md#val-l1-005-fan-parity-for-val-l1-004) reuses this kernel for the VAL-L1-004 fan, one launch per surface. The host transfers the GPU hit to the next vertex between the two launches. Measured at `213e1d0` ([artifact](../../artifacts/VAL-L1-005/2026-12-12_213e1d0/README.md)). The tolerance is `unset`.
+[VAL-L1-005](../VALIDATION.md#val-l1-005-fan-parity-for-val-l1-004) reuses this kernel for the VAL-L1-004 fan, one launch per surface. The host transfers the GPU hit to the next vertex between the two launches. Measured at `213e1d0` ([artifact](../../artifacts/VAL-L1-005/2026-12-12_213e1d0/README.md)). The tolerance is set in VAL-L1-002.
 
 ## Parity
 
@@ -63,10 +63,10 @@ Floating-point flags, passed explicitly:
 |---|---|---|---|---|
 | Metal | `m1_sphere_snell_parity_metal` | measured | set in VAL-M1-001 | [2026-12-12_47a4f99](../../artifacts/VAL-M1-001/2026-12-12_47a4f99/README.md) |
 | CUDA | `m1_sphere_snell_parity_cuda` | measured | set in VAL-M1-001 | [2026-12-12_47a4f99](../../artifacts/VAL-M1-001/2026-12-12_47a4f99/README.md) |
-| Metal | `l1_meridional_fan_parity_metal` | measured | unset | [2026-12-12_213e1d0](../../artifacts/VAL-L1-002/2026-12-12_213e1d0/README.md) |
-| CUDA | `l1_meridional_fan_parity_cuda` | measured | unset | [2026-12-12_213e1d0](../../artifacts/VAL-L1-002/2026-12-12_213e1d0/README.md) |
-| Metal | `l1_two_surface_fan_parity_metal` | measured | unset | [2026-12-12_213e1d0](../../artifacts/VAL-L1-005/2026-12-12_213e1d0/README.md) |
-| CUDA | `l1_two_surface_fan_parity_cuda` | measured | unset | [2026-12-12_213e1d0](../../artifacts/VAL-L1-005/2026-12-12_213e1d0/README.md) |
+| Metal | `l1_meridional_fan_parity_metal` | measured | set in VAL-L1-002 | [2026-12-12_213e1d0](../../artifacts/VAL-L1-002/2026-12-12_213e1d0/README.md) |
+| CUDA | `l1_meridional_fan_parity_cuda` | measured | set in VAL-L1-002 | [2026-12-12_213e1d0](../../artifacts/VAL-L1-002/2026-12-12_213e1d0/README.md) |
+| Metal | `l1_two_surface_fan_parity_metal` | measured | set in VAL-L1-002 | [2026-12-12_213e1d0](../../artifacts/VAL-L1-005/2026-12-12_213e1d0/README.md) |
+| CUDA | `l1_two_surface_fan_parity_cuda` | measured | set in VAL-L1-002 | [2026-12-12_213e1d0](../../artifacts/VAL-L1-005/2026-12-12_213e1d0/README.md) |
 
 ## Provenance
 
