@@ -18,9 +18,9 @@ Milestones run in order. M0 and M1 are complete. L1 is current. Each later item 
 
 ## L1
 
-**Status: current.** A meridional fan through one spherical surface, then one ray through two, then that fan through both. The CPU fp64 fan is [VAL-L1-001](VALIDATION.md#val-l1-001-meridional-fan-through-one-surface). The same four samples are traced in fp32 by the existing kernel, one ray at a time ([VAL-L1-002](VALIDATION.md#val-l1-002-fan-parity-for-val-l1-001)). One CPU fp64 ray through two surfaces is [VAL-L1-003](VALIDATION.md#val-l1-003-one-ray-through-two-surfaces). Those four samples through both surfaces are [VAL-L1-004](VALIDATION.md#val-l1-004-meridional-fan-through-two-surfaces). Parity for that fan is not built.
+**Status: current.** A meridional fan through one spherical surface, then one ray through two, then that fan through both, on the CPU reference and in fp32. The CPU fp64 fan is [VAL-L1-001](VALIDATION.md#val-l1-001-meridional-fan-through-one-surface). The same four samples are traced in fp32 by the existing kernel, one ray at a time ([VAL-L1-002](VALIDATION.md#val-l1-002-fan-parity-for-val-l1-001)). One CPU fp64 ray through two surfaces is [VAL-L1-003](VALIDATION.md#val-l1-003-one-ray-through-two-surfaces). Those four samples through both surfaces are [VAL-L1-004](VALIDATION.md#val-l1-004-meridional-fan-through-two-surfaces). The same fan in fp32, one launch per surface, is [VAL-L1-005](VALIDATION.md#val-l1-005-fan-parity-for-val-l1-004).
 
-- Spec: [ARCHITECTURE.md](ARCHITECTURE.md#what-l1-builds), [VAL-L1-001](VALIDATION.md#val-l1-001-meridional-fan-through-one-surface), [VAL-L1-003](VALIDATION.md#val-l1-003-one-ray-through-two-surfaces) and [VAL-L1-004](VALIDATION.md#val-l1-004-meridional-fan-through-two-surfaces).
+- Spec: [ARCHITECTURE.md](ARCHITECTURE.md#what-l1-builds) and validation cases [VAL-L1-001](VALIDATION.md#val-l1-001-meridional-fan-through-one-surface) through [VAL-L1-005](VALIDATION.md#val-l1-005-fan-parity-for-val-l1-004).
 - **Exit criterion:** not met. It is met when a CPU fp64 test traces a meridional fan through two spherical surfaces and exits 0, and that fan passes a parity test on Metal and on CUDA. Each new test reports its error. Tolerances start `unset`.
 
 ## Later

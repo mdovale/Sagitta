@@ -42,7 +42,9 @@ The same four samples are traced in fp32 by `trace_sphere`, one launch per sampl
 
 `trace_meridional_two_surfaces` carries one such ray to a second surface ([VAL-L1-003](VALIDATION.md#val-l1-003-one-ray-through-two-surfaces)). The pupil stays an input. Surface 1 has its vertex at the origin. The thickness places surface 2's vertex at +z, in surface 2's own local frame, with no tilt and no decenter. The outgoing point is shifted by that vertex and the outgoing direction is copied, not renormalized. Surface 2 is `intersect_sphere` and `refract`. The test's first surface is the axis-parallel closed form. Its second surface is a plane, checked with the plane closed form on the transferred ray. Tolerances are `unset`.
 
-`trace_meridional_fan_two_surfaces` traces the VAL-L1-001 samples through those two surfaces ([VAL-L1-004](VALIDATION.md#val-l1-004-meridional-fan-through-two-surfaces)). A and B are one fan. The axis-parallel samples use the VAL-M0-001 closed forms on both surfaces. The 30° sample uses the reference on the closed-form ray, then the plane closed form on that ray. Tolerances are `unset`. Parity for this fan is not built ([ROADMAP.md](ROADMAP.md#l1)).
+`trace_meridional_fan_two_surfaces` traces the VAL-L1-001 samples through those two surfaces ([VAL-L1-004](VALIDATION.md#val-l1-004-meridional-fan-through-two-surfaces)). A and B are one fan. The axis-parallel samples use the VAL-M0-001 closed forms on both surfaces. The 30° sample uses the reference on the closed-form ray, then the plane closed form on that ray. Tolerances are `unset`.
+
+The same four samples are traced in fp32 by `trace_sphere`, one launch per surface, and compared with that CPU fan ([VAL-L1-005](VALIDATION.md#val-l1-005-fan-parity-for-val-l1-004)). The host subtracts the thickness from the GPU point and copies the GPU direction before the second launch. The direction is not renormalized. There is no batch of rays.
 
 ## What L1 code must not depend on
 
@@ -50,7 +52,7 @@ The reference library must not depend on a GPU API, Python, a third-party librar
 
 ## Precision
 
-The fan, the two-surface ray and the two-surface fan are computed in fp64 by the reference. The GPU fan reuses the M1 kernel and its flags. The accuracy requirement and the other unset axes in [NUMERICS.md](NUMERICS.md#precision-policy) stay unset. VAL-L1-001, VAL-L1-002, VAL-L1-003 and VAL-L1-004 tolerances are `unset` until a measurement sets them.
+The fan, the two-surface ray and the two-surface fan are computed in fp64 by the reference. The GPU traces reuse the M1 kernel and its flags. The accuracy requirement and the other unset axes in [NUMERICS.md](NUMERICS.md#precision-policy) stay unset. VAL-L1-001 through VAL-L1-005 tolerances are `unset` until a measurement sets them.
 
 ## Invariants
 
@@ -84,4 +86,4 @@ Named here without design. Each is one sentence in [ROADMAP.md](ROADMAP.md#later
 1. **The pupil is an input.** Nothing in L1 solves an entrance pupil from a stop. A later slice that computes one must not change the meaning of this input.
 2. **The off-axis oracle is the reference.** Sample C of VAL-L1-001, and the first surface of sample C of VAL-L1-004, compare the trace with `intersect_sphere` and `refract` on the closed-form ray. That check does not catch a bug shared with the reference. The axis-parallel samples use the VAL-M0-001 closed forms. The second surface of VAL-L1-004 sample C uses the plane closed form on the oracle's ray.
 3. **Field is in degrees.** The conversion to radians is part of the reported direction error. The tolerance for that error is `unset`.
-4. **Parity for the two-surface fan is not built.** The fan itself is VAL-L1-004. The L1 exit still requires that fan on Metal and on CUDA.
+4. **The two-surface tolerances are unset.** VAL-L1-005 reports the GPU error, including the transfer of the GPU hit into the next launch. The L1 exit is that test on Metal and on CUDA.

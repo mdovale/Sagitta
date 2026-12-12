@@ -346,3 +346,21 @@ The test exits non-zero, and fails, if any of the following is true:
 The test passes when it runs, prints every applicable quantity for all four samples, and exits 0. It does not apply a numeric tolerance.
 
 - Tolerance: unset, per quantity. The first measurement sets it. The error is reported, not tuned away.
+
+## VAL-L1-005: Fan parity for VAL-L1-004
+
+- Status: Implemented
+- Test names: `l1_two_surface_fan_parity_metal` (on the Apple machine) and `l1_two_surface_fan_parity_cuda` (on the NVIDIA machine), run from the same commit.
+- Milestone: L1
+- Purpose: the VAL-L1-004 fan, traced in fp32 by `trace_sphere`, is compared with the CPU fp64 two-surface fan.
+- Kernel spec: [trace_sphere](kernels/trace_sphere.md). This case adds no kernel. Surface 1 is one launch on the CPU fan's ray. When the reference status at surface 1 is refracted and the GPU status matches, the host forms the next ray from the GPU outputs,
+
+  P₀₂ = P − (0, 0, τ),  d₂ = d′,
+
+  and launches `trace_sphere` for surface 2. d₂ is not renormalized. When surface 1 is not refracted, surface 2 is not launched.
+- Inputs: the four VAL-L1-004 samples, including τ = 10 mm, c₂ = 0 and n″ = 1. Each launch rounds curvature, origin, direction and the two indices with `round_to_fp32`. The second launch rounds the transferred GPU ray, not the CPU fan's transferred ray.
+- Expected: the CPU fan's status, t, P, n̂ and d′ at each launched surface.
+- Reported error: the VAL-M1-001 quantities, per surface, against the CPU fan. Residuals are evaluated on the host in fp64 from the fp32 inputs of that launch promoted back and the GPU outputs. The Snell residual is |n·‖d × n̂‖ − n′·‖d′ × n̂‖| at that surface.
+- Acceptance: each test fails on a missing sample, a status mismatch, or a non-finite printed value.
+- Tolerance: unset, per quantity. The error is reported, not tuned away. No batch of rays is launched.
+- Provenance: PROV-0010, PROV-0011, PROV-0013 and PROV-0014.

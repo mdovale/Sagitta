@@ -55,6 +55,8 @@ Floating-point flags, passed explicitly:
 
 [VAL-L1-002](../VALIDATION.md#val-l1-002-fan-parity-for-val-l1-001) reuses this kernel for the four VAL-L1-001 fan samples, one launch per sample. The CPU fan builds the ray. The tolerance is `unset`.
 
+[VAL-L1-005](../VALIDATION.md#val-l1-005-fan-parity-for-val-l1-004) reuses this kernel for the VAL-L1-004 fan, one launch per surface. The host transfers the GPU hit to the next vertex between the two launches. The tolerance is `unset`.
+
 ## Parity
 
 | Backend | Parity test | Error vs reference (per output) | Tolerance | Artifact |
