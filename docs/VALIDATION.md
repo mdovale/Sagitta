@@ -234,3 +234,16 @@ The test exits non-zero, and fails, if any of the following is true:
 The test passes when it runs, prints every applicable quantity for all four samples, and exits 0. It does not apply a numeric tolerance.
 
 - Tolerance: unset, per quantity. The first measurement sets it. The error is reported, not tuned away.
+
+## VAL-L1-002: Fan parity for VAL-L1-001
+
+- Status: Implemented
+- Test names: `l1_meridional_fan_parity_metal` (on the Apple machine) and `l1_meridional_fan_parity_cuda` (on the NVIDIA machine), run from the same commit.
+- Milestone: L1
+- Purpose: the four VAL-L1-001 samples, traced in fp32 by `trace_sphere`, are compared with the CPU fp64 fan.
+- Kernel spec: [trace_sphere](kernels/trace_sphere.md). This case adds no kernel. Each sample is one launch of the existing kernel.
+- Inputs: the four VAL-L1-001 samples. `trace_meridional_ray` builds the ray in fp64 from the original fan inputs. The launch receives that ray and rounds each of curvature, origin, direction, n and n′ with `round_to_fp32`. The direction is not renormalized after the cast.
+- Expected: the CPU fan's status, t, P, n̂ and d′ for the same sample.
+- Reported error: the VAL-M1-001 quantities, per sample, against the CPU fan. Residuals are evaluated on the host in fp64 from the fp32 inputs promoted back and the GPU outputs.
+- Acceptance: each test fails on a missing sample, a status mismatch, or a non-finite printed value.
+- Tolerance: unset, per quantity. The error is reported, not tuned away. No batch of rays is launched.

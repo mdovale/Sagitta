@@ -38,7 +38,7 @@ The fan is an object at infinity. The field angle is in degrees, from the angle-
 
 `l1_meridional_fan_analytic` checks that fan ([VAL-L1-001](VALIDATION.md#val-l1-001-meridional-fan-through-one-surface)). The axis-parallel samples use the VAL-M0-001 closed forms. The off-axis sample uses the reference on the closed-form ray. Tolerances are `unset`.
 
-Not in this test, and not designed here: a second surface, and the same fan on Metal and on CUDA. Those are the rest of the L1 exit ([ROADMAP.md](ROADMAP.md#l1)).
+The same four samples are traced in fp32 by `trace_sphere`, one launch per sample, and compared with the CPU fan ([VAL-L1-002](VALIDATION.md#val-l1-002-fan-parity-for-val-l1-001)). The launch rounds each scalar of the fan's ray and does not renormalize the direction. There is no batch of rays. A second surface is not designed here ([ROADMAP.md](ROADMAP.md#l1)).
 
 ## What L1 code must not depend on
 
@@ -46,7 +46,7 @@ The reference library must not depend on a GPU API, Python, a third-party librar
 
 ## Precision
 
-The fan is computed in fp64 by the reference. GPU precision stays as M1 left it. The accuracy requirement and the other unset axes in [NUMERICS.md](NUMERICS.md#precision-policy) stay unset. VAL-L1-001 tolerances are `unset` until a measurement sets them.
+The fan is computed in fp64 by the reference. The GPU fan reuses the M1 kernel and its flags. The accuracy requirement and the other unset axes in [NUMERICS.md](NUMERICS.md#precision-policy) stay unset. VAL-L1-001 and VAL-L1-002 tolerances are `unset` until a measurement sets them.
 
 ## Invariants
 
@@ -80,4 +80,4 @@ Named here without design. Each is one sentence in [ROADMAP.md](ROADMAP.md#later
 1. **The pupil is an input.** Nothing in L1 solves an entrance pupil from a stop. A later slice that computes one must not change the meaning of this input.
 2. **The off-axis oracle is the reference.** Sample C of VAL-L1-001 compares the trace with `intersect_sphere` and `refract` on the closed-form ray. That check does not catch a bug shared with the reference. The axis-parallel samples use the VAL-M0-001 closed forms, which do.
 3. **Field is in degrees.** The conversion to radians is part of the reported direction error. The tolerance for that error is `unset`.
-4. **The rest of L1 is undesigned.** A second surface and a GPU fan have an exit criterion and no design.
+4. **A second surface is undesigned.** The L1 exit still requires a fan through two surfaces. That transfer has no design.

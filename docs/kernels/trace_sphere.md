@@ -53,6 +53,8 @@ Floating-point flags, passed explicitly:
 
 [VAL-M1-001](../VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001). The reference values are the outputs of `intersect_sphere` and `refract` on the original fp64 sub-cases. The test fails on a missing sub-case, a status mismatch, a non-finite printed value, or a value above its tolerance.
 
+[VAL-L1-002](../VALIDATION.md#val-l1-002-fan-parity-for-val-l1-001) reuses this kernel for the four VAL-L1-001 fan samples, one launch per sample. The CPU fan builds the ray. The tolerance is `unset`.
+
 ## Parity
 
 | Backend | Parity test | Error vs reference (per output) | Tolerance | Artifact |
