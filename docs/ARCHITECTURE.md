@@ -86,4 +86,4 @@ Named here without design. Each is one sentence in [ROADMAP.md](ROADMAP.md#later
 1. **The pupil is an input.** Nothing in L1 solves an entrance pupil from a stop. A later slice that computes one must not change the meaning of this input.
 2. **The off-axis oracle is the reference.** Sample C of VAL-L1-001, and the first surface of sample C of VAL-L1-004, compare the trace with `intersect_sphere` and `refract` on the closed-form ray. That check does not catch a bug shared with the reference. The axis-parallel samples use the VAL-M0-001 closed forms. The second surface of VAL-L1-004 sample C uses the plane closed form on the oracle's ray.
 3. **Field is in degrees.** The conversion to radians is part of the reported direction error. The tolerance for that error is `unset`.
-4. **The two-surface tolerances are unset.** VAL-L1-005 reports the GPU error, including the transfer of the GPU hit into the next launch. The L1 exit is that test on Metal and on CUDA.
+4. **The two-surface tolerances are unset.** The L1 exit is met at `4e5f772`. VAL-L1-005 reports the GPU error, including the transfer of the GPU hit into the next launch, and that error is not a tolerance.

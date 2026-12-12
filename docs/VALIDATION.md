@@ -310,7 +310,7 @@ The test passes when it runs, prints every applicable quantity for all three sam
 
 ## VAL-L1-004: Meridional fan through two surfaces
 
-- Status: Implemented
+- Status: Implemented (commit bff1cf606d5c5b692e69e70bbe84693ed4528e48554dd0ca7ccf7beb644724ed)
 - Test name: `l1_two_surface_fan_analytic`
 - Milestone: L1
 - Purpose: the VAL-L1-001 meridional fan is traced by the CPU fp64 reference through the two surfaces of VAL-L1-003, and the error against closed forms is reported.
@@ -349,7 +349,7 @@ The test passes when it runs, prints every applicable quantity for all four samp
 
 ## VAL-L1-005: Fan parity for VAL-L1-004
 
-- Status: Implemented
+- Status: Implemented (commit 4e5f7726471ddb1da46457c7d2ed3a0e8d93f0344c69dc8fa3af92c0fbd92fdb)
 - Test names: `l1_two_surface_fan_parity_metal` (on the Apple machine) and `l1_two_surface_fan_parity_cuda` (on the NVIDIA machine), run from the same commit.
 - Milestone: L1
 - Purpose: the VAL-L1-004 fan, traced in fp32 by `trace_sphere`, is compared with the CPU fp64 two-surface fan.

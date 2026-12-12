@@ -4,7 +4,7 @@ Goal: a differentiable, GPU-native optical simulation engine and lens optimizer,
 
 ## Status
 
-M0 and M1 exit criteria are met. L1 is current: a meridional fan through one spherical surface, one ray through two, and that fan through both, on the CPU reference and in fp32. Those tests print their error and do not yet apply a numeric tolerance (see [Results](#results)). The L1 exit is the two-surface fan and its parity tests. No claim about speed is made.
+M0, M1 and L1 exit criteria are met. L1 is a meridional fan through two spherical surfaces, on the CPU reference and in fp32. Those tests print their error and do not yet apply a numeric tolerance (see [Results](#results)). No claim about speed is made.
 
 ## Why
 
