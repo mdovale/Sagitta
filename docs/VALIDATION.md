@@ -180,3 +180,57 @@ Rationale:
 - **Margin.** Each bound is twice the larger observed maximum, rounded up to one significant figure. The position error is about four fp32 ulps of a 10 mm quantity. The bound includes rounding the inputs to fp32; the reference is evaluated on the original fp64 inputs.
 - **Exact zeros.** \|P_x\| and \|d′_x\| stay at 0 for the same reason as in VAL-M0-001, and both backends printed 0.
 - These are regression bounds for these seven sub-cases. They are not the accuracy requirements in [NUMERICS.md](NUMERICS.md#precision-policy).
+
+## VAL-L1-001: Meridional fan through one surface
+
+- Status: Implemented
+- Test name: `l1_meridional_fan_analytic`
+- Milestone: L1
+- Purpose: a meridional fan from an object at infinity, through one spherical surface, is built from a field angle and pupil coordinates and traced by the CPU fp64 reference.
+- Provenance: PROV-0012 for the ray. The trace algebra is PROV-0002. The axis-parallel closed forms are VAL-M0-001.
+
+### Ray
+
+The object is at infinity. The field angle θ is in degrees, measured from +z and positive toward +y. The entrance pupil is an input: a disk of radius ρ in the plane z = z_p, centred on the axis. It is not a pupil solved from a stop. A sample has normalized coordinate Py and Px = 0. The ray passes through
+
+  P₀ = (0, Py·ρ, z_p)
+
+with direction
+
+  d = (0, sin θ, cos θ),
+
+where θ is the field angle converted to radians. The direction is not renormalized. Finite objects are not in this test. There is one surface, the VAL-M0-001 surface, traced by `intersect_sphere` and `refract`.
+
+### Inputs
+
+Each decimal is the nearest fp64 value. c = 1/50 is the fp64 quotient 1.0/50.0. For sample C, M = 1/2 exactly and N = √3/2, computed as `sqrt(3)/2`. Samples A and B are one fan: the same field, radius and pupil plane. C and D are separate fans because the field or the radius differs.
+
+| Sample | θ (deg) | ρ (mm) | z_p (mm) | Py | c (mm⁻¹) | n | n′ | Expected status | Trace oracle |
+|---|---|---|---|---|---|---|---|---|---|
+| A chief | 0 | 10 | −10 | 0 | 1/50 | 1 | 1.5 | refracted | VAL-M0-001 axis-parallel, y₀ = 0 |
+| B height | 0 | 10 | −10 | 1 | 1/50 | 1 | 1.5 | refracted | VAL-M0-001 axis-parallel, y₀ = 10, the sub-case A ray |
+| C field | 30 | 20 | −10 | 0.5 | 1/50 | 1 | 1.5 | refracted | `intersect_sphere` and `refract` on the closed-form ray above, not on the library's ray |
+| D miss | 0 | 60 | −10 | 1 | 1/50 | 1 | 1.5 | miss | VAL-M0-001 axis-parallel, y₀ = 60, the sub-case F ray |
+
+### Reported error
+
+The test prints the compiler, the build type, and the compile commands recorded for the reference sources and for this test. Then, for each sample:
+
+- the expected and returned status;
+- |P₀_x|, |P₀_y − Py·ρ|, |P₀_z − z_p|, max over components of |d − d_exp|, and ||d| − 1|;
+- when both statuses are hit: the VAL-M0-001 trace quantities, against that sample's oracle;
+- when both statuses are refracted: the VAL-M0-001 refraction quantities, against that sample's oracle.
+
+A quantity outside its condition is not printed.
+
+### Acceptance
+
+The test exits non-zero, and fails, if any of the following is true:
+
+1. a sample is missing from the output;
+2. a returned status differs from the expected status, or the oracle's status differs from the expected status;
+3. a printed value is not finite.
+
+The test passes when it runs, prints every applicable quantity for all four samples, and exits 0. It does not apply a numeric tolerance.
+
+- Tolerance: unset, per quantity. The first measurement sets it. The error is reported, not tuned away.

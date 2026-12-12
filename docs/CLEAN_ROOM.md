@@ -46,6 +46,7 @@ One row per external source or original derivation that shapes repository conten
 | PROV-0009 | 2026-12-12 | [ADR-0002](adr/0002-gpu-backends.md) | Metal Programming Guide, "Using Command Line Utilities to Build a Library", https://developer.apple.com/library/archive/documentation/Miscellaneous/Conceptual/MetalProgrammingGuide/Dev-Technique/Dev-Technique.html (accessed 2026-12-12) | Public vendor documentation | Offline `metal` compile and `metallib` link. |
 | PROV-0010 | 2026-12-12 | [trace_sphere](kernels/trace_sphere.md) and `src/metal/trace_sphere.metal` | The algebra is PROV-0002. The Metal language and floating-point flags are PROV-0004. The compiler commands are PROV-0009. | Original work, using those public documents | fp32 trace of the VAL-M0-001 algebra on Metal. |
 | PROV-0011 | 2026-12-12 | `src/cuda/trace_sphere.cu` | The algebra is PROV-0002. The CUDA language and floating-point flags are PROV-0007. | Original work, using those public documents | fp32 trace of the VAL-M0-001 algebra on CUDA. |
+| PROV-0012 | 2026-12-12 | [VAL-L1-001](VALIDATION.md#val-l1-001-meridional-fan-through-one-surface) and `src/fan.cpp` | The field, pupil and angle-sign conventions in [NUMERICS.md](NUMERICS.md). The direction of an object at infinity is (0, sin θ, cos θ). The trace is PROV-0002. | Original work | The meridional fan's ray. The pupil disk is an input. |
 
 Template row:
 

@@ -1,12 +1,12 @@
 # Roadmap
 
-Milestones run in order. M0 and M1 are complete. No later milestone has started. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
+Milestones run in order. M0 and M1 are complete. L1 is current. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
 
 ## M0
 
 **Status: complete.** One meridional ray, one spherical surface, constant refractive index, CPU fp64, analytic intersection and refraction, one test, and the CMake scaffold. No GPU, no Python, no glass catalog, no gradients.
 
-- Spec: [ARCHITECTURE.md](ARCHITECTURE.md#what-m1-builds) and validation case [VAL-M0-001](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index).
+- Spec: [ARCHITECTURE.md](ARCHITECTURE.md#what-already-stands) and validation case [VAL-M0-001](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index).
 - Build: C++20, CMake, CPU fp64 core, per [ADR-0001](adr/0001-language-and-build.md) (Accepted).
 - **Exit criterion:** met. The test `m0_sphere_snell_analytic` builds with CMake, runs, reports its error against the closed-form expected values of VAL-M0-001, and exits 0. Exit 0 means none of its failure conditions occurred: no missing sub-case, no status mismatch, no non-finite value. The tolerance was `unset` at exit. The first measurement then set it, with a rationale recorded in VAL-M0-001.
 
@@ -16,11 +16,17 @@ Milestones run in order. M0 and M1 are complete. No later milestone has started.
 
 - **Exit criterion:** met at `47a4f99`. `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda` pass from that commit, each reports the error against the CPU fp64 reference, and none of the failure conditions that applied then occurred. The tolerance was `unset` at that commit. The maintainer then set it, with a rationale recorded in [VAL-M1-001](VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001). The tests now fail a quantity that exceeds that bound.
 
+## L1
+
+**Status: current.** A meridional fan through one spherical surface, on the CPU fp64 reference. The entrance pupil is an input disk, not a pupil solved from a stop. A second surface, and the same fan on Metal and on CUDA, come after this test and are not designed yet.
+
+- Spec: [ARCHITECTURE.md](ARCHITECTURE.md#what-l1-builds) and validation case [VAL-L1-001](VALIDATION.md#val-l1-001-meridional-fan-through-one-surface).
+- **Exit criterion:** not met. It is met when a CPU fp64 test traces a meridional fan through two spherical surfaces and exits 0, and that fan passes a parity test on Metal and on CUDA. Each new test reports its error. Tolerances start `unset`.
+
 ## Later
 
 One sentence each. No exit criteria, no design.
 
-- **L1.** Trace ray bundles through multi-surface systems.
 - **L2.** Add a dispersion model whose data and formulas are license-cleared in the provenance log.
 - **L3.** Compute gradients of traced quantities with respect to system parameters.
 - **L4.** Produce spot diagrams, wavefront, geometric MTF, and FFT MTF.

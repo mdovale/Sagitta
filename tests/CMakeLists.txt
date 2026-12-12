@@ -37,6 +37,33 @@ target_include_directories(m0_sphere_snell_analytic PRIVATE "${build_info_dir}")
 target_link_libraries(m0_sphere_snell_analytic PRIVATE glass::core)
 add_test(NAME m0_sphere_snell_analytic COMMAND m0_sphere_snell_analytic)
 
+set(l1_build_info "${build_info_dir}/glass_l1_build_info.hpp")
+get_target_property(l1_sources glass_core SOURCES)
+list(TRANSFORM l1_sources PREPEND "${PROJECT_SOURCE_DIR}/")
+list(APPEND l1_sources
+     "${CMAKE_CURRENT_SOURCE_DIR}/l1_meridional_fan_analytic.cpp")
+list(JOIN l1_sources "|" l1_sources_arg)
+
+add_custom_command(
+  OUTPUT "${l1_build_info}"
+  COMMAND
+    "${CMAKE_COMMAND}" "-DCOMMANDS_FILE=${compile_commands}"
+    "-DOUTPUT=${l1_build_info}" "-DSOURCES=${l1_sources_arg}"
+    "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+    "-DCOMPILER_ID=${CMAKE_CXX_COMPILER_ID}"
+    "-DCOMPILER_VERSION=${CMAKE_CXX_COMPILER_VERSION}"
+    "-DBUILD_TYPE=$<CONFIG>" -P "${build_info_script}"
+  DEPENDS ${build_info_depends}
+  COMMENT "Recording compile commands for l1_meridional_fan_analytic"
+  VERBATIM)
+
+add_executable(l1_meridional_fan_analytic l1_meridional_fan_analytic.cpp
+                                          "${l1_build_info}")
+target_include_directories(l1_meridional_fan_analytic
+                           PRIVATE "${build_info_dir}")
+target_link_libraries(l1_meridional_fan_analytic PRIVATE glass::core)
+add_test(NAME l1_meridional_fan_analytic COMMAND l1_meridional_fan_analytic)
+
 if(TARGET glass_metal)
   set(metal_info "${build_info_dir}/glass_metal_build_info.hpp")
   add_custom_command(

@@ -4,7 +4,7 @@ Goal: a differentiable, GPU-native optical simulation engine and lens optimizer,
 
 ## Status
 
-M0 and M1 exit criteria are met. M1 runs the same trace on Metal and on CUDA in fp32 and compares it with the CPU fp64 reference. The parity tolerances were set from the first measurement (see [Results](#results)). The repository contains the CPU fp64 reference, the Metal and CUDA traces, and their tests. A parity test fails on a status mismatch or on a value over its tolerance. No later milestone has started. No claim about speed is made.
+M0 and M1 exit criteria are met. L1 is current: a meridional fan through one spherical surface, on the CPU fp64 reference. The fan test prints its error and does not yet apply a numeric tolerance (see [Results](#results)). A second surface, and the same fan on Metal and on CUDA, are the rest of the L1 exit and are not built. No claim about speed is made.
 
 ## Why
 
@@ -49,11 +49,12 @@ On Apple, the configure also builds `m1_sphere_snell_parity_metal` when `xcrun m
 |---|---|---|---|---|
 | M0 analytic test, `m0_sphere_snell_analytic` ([VAL-M0-001](docs/VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index)) | All 7 statuses match. Max error 3.553e-15 mm in t and P, 1.110e-16 in n̂ and d′. Both compilers print identical results ([artifact](artifacts/VAL-M0-001/2026-12-11_523b8c2/README.md)) | 8·u·S per quantity (5.684e-14 mm for lengths), 0 for P_x and d′_x | Apple M5 Ultra, macOS 27.2.1, Apple clang 21.0.0 and GCC 14.4.0 | `523b8c2` |
 | M1 parity check, `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda` ([VAL-M1-001](docs/VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001)) | All 7 statuses match. Largest \|t − t_ref\| and max\|P − P_ref\| are 3.815e-6 mm (sub-case E). \|P_x\| and \|d′_x\| are 0 ([artifact](artifacts/VAL-M1-001/2026-12-12_47a4f99/README.md)) | 8e-6 mm for t, P and F(P); 8e-7 mm for the line residual; 2e-7 for n̂, d′ and \|d′\|−1; 8e-8 for the Snell residual; 0 for P_x and d′_x | Apple M5 Ultra, macOS 27.2.1, metal 32023.922; RTX 4090, Windows 11 Pro, nvcc 13.5.37 | `47a4f99` |
+| L1 fan, `l1_meridional_fan_analytic` ([VAL-L1-001](docs/VALIDATION.md#val-l1-001-meridional-fan-through-one-surface)) | not yet measured | unset | not yet measured | not yet measured |
 
 ## Documentation
 
 - [docs/ROADMAP.md](docs/ROADMAP.md): milestones and exit criteria.
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): what M1 builds, its invariants, and its risks.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): what L1 builds, its invariants, and its risks.
 - [docs/NUMERICS.md](docs/NUMERICS.md): units, coordinates, sign conventions, and precision policy.
 - [docs/VALIDATION.md](docs/VALIDATION.md): test specifications.
 - [docs/BENCHMARKING.md](docs/BENCHMARKING.md): the rule for performance claims.
