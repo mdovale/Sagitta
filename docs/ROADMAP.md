@@ -1,6 +1,6 @@
 # Roadmap
 
-Milestones run in order. Only the current milestone (M1) is specified in full. M0 is complete and remains the CPU fp64 reference. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
+Milestones run in order. M0 and M1 are complete. No later milestone has started. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
 
 ## M0
 
@@ -12,9 +12,9 @@ Milestones run in order. Only the current milestone (M1) is specified in full. M
 
 ## M1
 
-**Status: current.** The same case on Metal and on CUDA in fp32, compared with the CPU fp64 reference. The error is reported, not tuned away. The kernel spec page is written with the first kernel. The backend build is [ADR-0002](adr/0002-gpu-backends.md).
+**Status: complete.** The same case on Metal and on CUDA in fp32, compared with the CPU fp64 reference. The error is reported, not tuned away. The kernel spec page is written with the first kernel. The backend build is [ADR-0002](adr/0002-gpu-backends.md) (Accepted).
 
-- **Exit criterion:** both parity tests of [VAL-M1-001](VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001) pass from one commit, each reports the error against the CPU fp64 reference, and none of its failure conditions occurs. The first measurement is recorded. Tolerances remain `unset` until the maintainer sets them.
+- **Exit criterion:** met at `47a4f99`. `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda` pass from that commit, each reports the error against the CPU fp64 reference, and none of the failure conditions that applied then occurred. The tolerance was `unset` at that commit. The maintainer then set it, with a rationale recorded in [VAL-M1-001](VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001). The tests now fail a quantity that exceeds that bound.
 
 ## Later
 

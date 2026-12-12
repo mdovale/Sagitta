@@ -158,10 +158,25 @@ Rationale:
 - Inputs: the seven VAL-M0-001 sub-cases.
 - Expected: the CPU fp64 reference outputs for the same sub-cases.
 - Reported error: per backend and per sub-case, the VAL-M0-001 quantities measured against the reference.
-- Acceptance: each test fails on a missing sub-case, any status mismatch, or a non-finite value. The sub-cases are far from status boundaries, so a mismatch is a defect.
+- Acceptance: each test fails on a missing sub-case, a status mismatch, a non-finite value, or a printed error above its tolerance. The sub-cases are far from status boundaries, so a mismatch is a defect.
 - Fixed in the kernel spec written with M1:
   - how inputs are rounded to fp32;
   - whether residuals are evaluated on the device or on the host;
   - whether the trace is one kernel or two (VAL-M1-001 is the parity test for every kernel M1 introduces);
   - the GPU compilers' floating-point flags.
-- Tolerance: unset, per backend and per quantity. The first measurement is recorded in [artifacts/VAL-M1-001/2026-12-12_47a4f99](../artifacts/VAL-M1-001/2026-12-12_47a4f99/README.md) and does not set a tolerance. The error is reported, not tuned away.
+- Tolerance: set from the measurement artifact [`artifacts/VAL-M1-001/2026-12-12_47a4f99`](../artifacts/VAL-M1-001/2026-12-12_47a4f99/README.md) (metal 32023.922 on an Apple M5 Ultra, and nvcc 13.5.37 on an RTX 4090), and accepted by the maintainer on 2026-12-12. One absolute tolerance per quantity, the same for both backends and every sub-case. Loosening a tolerance requires the maintainer.
+
+| Quantity | Tolerance | Observed max (sub-case) |
+|---|---|---|
+| \|t − t_ref\|, max \|P − P_ref\|, \|F(P)\| | 8e-6 mm | 3.815e-6 mm (E) |
+| \|P − (P₀ + t·d)\| | 8e-7 mm | 3.077e-7 mm (C) |
+| max \|n̂ − n̂_ref\|, max \|d′ − d′_ref\|, \|‖d′‖ − 1\| | 2e-7 | 8.345e-8 (E) |
+| \|n·‖d × n̂‖ − n′·‖d′ × n̂‖\| | 8e-8 | 2.980e-8 (D) |
+| \|P_x\|, \|d′_x\| | 0 | 0 |
+
+Rationale:
+
+- **One bound for both backends.** The Metal and CUDA results agreed to the last printed digit, except three residuals that differed by one unit in the last place. The observed maximum in the table is the greater of the two.
+- **Margin.** Each bound is twice the larger observed maximum, rounded up to one significant figure. The position error is about four fp32 ulps of a 10 mm quantity. The bound includes rounding the inputs to fp32; the reference is evaluated on the original fp64 inputs.
+- **Exact zeros.** \|P_x\| and \|d′_x\| stay at 0 for the same reason as in VAL-M0-001, and both backends printed 0.
+- These are regression bounds for these seven sub-cases. They are not the accuracy requirements in [NUMERICS.md](NUMERICS.md#precision-policy).

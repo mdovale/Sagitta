@@ -1,6 +1,6 @@
 # Architecture
 
-Scope: milestone M1, the CPU fp64 reference and the first GPU kernels. This document is rewritten when the milestone changes. Work beyond M1 is listed by name in [Later items](#later-items) and designed nowhere in this repository.
+Scope: milestone M1, complete: the CPU fp64 reference and the first GPU kernels. This document is rewritten when the next milestone starts. Work beyond M1 is listed by name in [Later items](#later-items) and designed nowhere in this repository.
 
 ## Glossary
 
@@ -40,7 +40,7 @@ The reference is a host-side C++20 library. Given a surface curvature c, indices
 
 Inputs are 3-vectors. The traced inputs have zero x components. The test `m0_sphere_snell_analytic` checks the reference against closed forms and reports the error. That test has met the M0 exit criterion ([ROADMAP.md](ROADMAP.md#m0)).
 
-The GPU kernel is one function, `trace_sphere`, specified in [trace_sphere.md](kernels/trace_sphere.md). It rounds each input scalar to fp32 and returns the same quantities. `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda` compare those results with the reference and report the error. The first measurement is recorded; tolerances stay `unset` ([ROADMAP.md](ROADMAP.md#m1)).
+The GPU kernel is one function, `trace_sphere`, specified in [trace_sphere.md](kernels/trace_sphere.md). It rounds each input scalar to fp32 and returns the same quantities. `m1_sphere_snell_parity_metal` and `m1_sphere_snell_parity_cuda` compare those results with the reference and report the error. The M1 exit criterion is met ([ROADMAP.md](ROADMAP.md#m1)). The tolerances are set in [VAL-M1-001](VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001).
 
 The reference functions stay as they are. M1 adds the result struct and one launch function per backend named in ADR-0002. There is no virtual interface and no batch of rays.
 
@@ -66,7 +66,7 @@ A GPU backend may link its platform SDK, Metal.framework or the CUDA toolkit, an
 
 ## Precision
 
-The reference computes every quantity in fp64. The M1 kernels compute the trace in fp32. Every GPU value in [NUMERICS.md](NUMERICS.md#precision-policy) is still `unset`: which quantities are stored in fp32, the accuracy requirement per quantity, where compensated or double-single arithmetic is justified, and the error budget. The kernel spec sets the GPU floating-point flags. The first measurement of each axis sets it, with a rationale. For VAL-M0-001 the tolerances are set ([VALIDATION.md](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index)) and an fp64 oracle is sufficient. VAL-M1-001 tolerances are `unset`.
+The reference computes every quantity in fp64. The M1 kernels compute the trace in fp32. Every GPU value in [NUMERICS.md](NUMERICS.md#precision-policy) is still `unset`: which quantities are stored in fp32, the accuracy requirement per quantity, where compensated or double-single arithmetic is justified, and the error budget. The kernel spec sets the GPU floating-point flags. The first measurement of each axis sets it, with a rationale. For VAL-M0-001 the tolerances are set ([VALIDATION.md](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index)) and an fp64 oracle is sufficient. VAL-M1-001 tolerances are set. The GPU axes in NUMERICS stay `unset`.
 
 ## Invariants
 
@@ -100,7 +100,7 @@ Named here without design. Each is one sentence in [ROADMAP.md](ROADMAP.md#later
 
 Ranked by expected impact on M0 and M1.
 
-1. **Oracle rounding.** The M0 closed forms are evaluated in fp64, so the reported error mixes implementation error with oracle rounding. The first measurement showed that this is acceptable for VAL-M0-001: the largest errors are about one ulp (NUMERICS axis "Oracle precision"). VAL-M1-001 uses the CPU fp64 reference as its oracle. How much of that reference's rounding its tolerances absorb is still open after the first measurement.
+1. **Oracle rounding.** The M0 closed forms are evaluated in fp64, so the reported error mixes implementation error with oracle rounding. The first measurement showed that this is acceptable for VAL-M0-001: the largest errors are about one ulp (NUMERICS axis "Oracle precision"). VAL-M1-001 uses the CPU fp64 reference as its oracle. Its regression bounds are set. The accuracy requirement in NUMERICS stays `unset`.
 2. **Cancellation in the intersection.** The quadratic root B − √(B² − c·F(P₀)) subtracts nearly equal numbers when c·F(P₀) ≪ B², as derived in [VAL-M0-001](VALIDATION.md#val-m0-001-spherical-intersection-and-refraction-at-constant-index). Two sub-cases target it: G (c = 10⁻⁸ mm⁻¹) for cancellation and D (c = 0) for division by c. No sub-case probes near-grazing incidence; the smallest cos I is 0.6. In M1, fp32 makes the same loss larger.
 3. **Compiler floating-point semantics.** Contraction into fused multiply-add and similar optimizations may differ between compilers, and between CPU and GPU compilers. Unless flags are recorded, an M1 parity difference cannot be attributed to precision alone. VAL-M0-001 prints the full compile flags. The M1 kernel spec sets the GPU flags, and each parity test prints them (NUMERICS axis "Floating-point compiler semantics", `unset`).
 4. **Status disagreement near boundaries.** Near a miss or total-internal-reflection boundary, fp32 can return a different status from the reference. The VAL-M0-001 sub-cases stay far from those boundaries, so in VAL-M1-001 any mismatch fails. How later inputs near a boundary are treated is open.

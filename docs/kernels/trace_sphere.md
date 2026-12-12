@@ -51,14 +51,14 @@ Floating-point flags, passed explicitly:
 
 ## Tests
 
-[VAL-M1-001](../VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001). The reference values are the outputs of `intersect_sphere` and `refract` on the original fp64 sub-cases. The test fails on a missing sub-case, a status mismatch, or a non-finite printed value. It does not apply a numeric tolerance.
+[VAL-M1-001](../VALIDATION.md#val-m1-001-cross-backend-parity-for-val-m0-001). The reference values are the outputs of `intersect_sphere` and `refract` on the original fp64 sub-cases. The test fails on a missing sub-case, a status mismatch, a non-finite printed value, or a value above its tolerance.
 
 ## Parity
 
 | Backend | Parity test | Error vs reference (per output) | Tolerance | Artifact |
 |---|---|---|---|---|
-| Metal | `m1_sphere_snell_parity_metal` | measured, tolerance unset | unset | [2026-12-12_47a4f99](../../artifacts/VAL-M1-001/2026-12-12_47a4f99/README.md) |
-| CUDA | `m1_sphere_snell_parity_cuda` | measured, tolerance unset | unset | [2026-12-12_47a4f99](../../artifacts/VAL-M1-001/2026-12-12_47a4f99/README.md) |
+| Metal | `m1_sphere_snell_parity_metal` | measured | set in VAL-M1-001 | [2026-12-12_47a4f99](../../artifacts/VAL-M1-001/2026-12-12_47a4f99/README.md) |
+| CUDA | `m1_sphere_snell_parity_cuda` | measured | set in VAL-M1-001 | [2026-12-12_47a4f99](../../artifacts/VAL-M1-001/2026-12-12_47a4f99/README.md) |
 
 ## Provenance
 
