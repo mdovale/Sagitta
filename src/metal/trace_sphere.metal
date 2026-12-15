@@ -11,8 +11,8 @@ static float dot3(float ax, float ay, float az, float bx, float by, float bz) {
   return ax * bx + ay * by + az * bz;
 }
 
-kernel void trace_sphere(device const glass_trace_sphere_in &in [[buffer(0)]],
-                         device glass_trace_sphere_out &out [[buffer(1)]],
+kernel void trace_sphere(device const sagitta_trace_sphere_in &in [[buffer(0)]],
+                         device sagitta_trace_sphere_out &out [[buffer(1)]],
                          uint gid [[thread_position_in_grid]]) {
   if (gid != 0u) {
     return;
@@ -26,7 +26,7 @@ kernel void trace_sphere(device const glass_trace_sphere_in &in [[buffer(0)]],
   const float dy = in.direction_y;
   const float dz = in.direction_z;
 
-  out.status = GLASS_TRACE_MISS;
+  out.status = SAGITTA_TRACE_MISS;
   out.t = 0.0f;
   out.point_x = 0.0f;
   out.point_y = 0.0f;
@@ -94,13 +94,13 @@ kernel void trace_sphere(device const glass_trace_sphere_in &in [[buffer(0)]],
   const float cos_i = dot3(dx, dy, dz, nx, ny, nz);
   const float k = 1.0f - mu * mu * (1.0f - cos_i * cos_i);
   if (k < 0.0f) {
-    out.status = GLASS_TRACE_TIR;
+    out.status = SAGITTA_TRACE_TIR;
     return;
   }
 
   const float sign = cos_i >= 0.0f ? 1.0f : -1.0f;
   const float g = sign * sqrt(k) - mu * cos_i;
-  out.status = GLASS_TRACE_REFRACTED;
+  out.status = SAGITTA_TRACE_REFRACTED;
   out.direction_x = mu * dx + g * nx;
   out.direction_y = mu * dy + g * ny;
   out.direction_z = mu * dz + g * nz;

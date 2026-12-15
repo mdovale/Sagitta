@@ -1,11 +1,11 @@
-#ifndef GLASS_TRANSFER_HPP
-#define GLASS_TRANSFER_HPP
+#ifndef SAGITTA_TRANSFER_HPP
+#define SAGITTA_TRANSFER_HPP
 
-#include "glass/fan.hpp"
+#include "sagitta/fan.hpp"
 
 #include <span>
 
-namespace glass {
+namespace sagitta {
 
 // One meridional ray through two surfaces. The pupil is an input, as in
 // meridional_ray_at_infinity. Surface 1 has its vertex at the origin of the
@@ -39,6 +39,6 @@ struct TwoSurfaceTrace {
     double thickness_mm, double curvature_2, double n_after,
     std::span<TwoSurfaceTrace> out) noexcept;
 
-} // namespace glass
+} // namespace sagitta
 
 #endif

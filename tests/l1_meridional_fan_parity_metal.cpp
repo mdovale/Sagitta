@@ -1,7 +1,7 @@
 // VAL-L1-002 in docs/VALIDATION.md is the spec of this test.
 
-#include "glass/trace_sphere_metal.hpp"
-#include "glass_metal_build_info.hpp"
+#include "sagitta/trace_sphere_metal.hpp"
+#include "sagitta_metal_build_info.hpp"
 #include "l1_fan_parity.hpp"
 
 #include <cstdio>
@@ -18,16 +18,16 @@ int main() {
               "(roundTiesToEven); the direction is not renormalized\n");
   std::printf("residuals: host fp64, from the fp32 inputs promoted back and "
               "the GPU outputs\n");
-  std::printf("gpu compiler: %s\n", glass_metal_build_info::compiler);
-  std::printf("gpu sdk: %s\n", glass_metal_build_info::sdk);
-  std::printf("floating-point flags: %s\n", glass_metal_build_info::fp_flags);
-  std::printf("build type: %s\n", glass_metal_build_info::build_type);
+  std::printf("gpu compiler: %s\n", sagitta_metal_build_info::compiler);
+  std::printf("gpu sdk: %s\n", sagitta_metal_build_info::sdk);
+  std::printf("floating-point flags: %s\n", sagitta_metal_build_info::fp_flags);
+  std::printf("build type: %s\n", sagitta_metal_build_info::build_type);
   std::printf("compile command (metal): %s\n",
-              glass_metal_build_info::compile_command);
+              sagitta_metal_build_info::compile_command);
   std::printf("compile command (metallib): %s\n",
-              glass_metal_build_info::link_command);
+              sagitta_metal_build_info::link_command);
 
-  if (!glass::metal_device_name(device, sizeof device, error, sizeof error)) {
+  if (!sagitta::metal_device_name(device, sizeof device, error, sizeof error)) {
     std::printf("FAIL: %s\n", error);
     std::printf("result: FAIL, 1 failure(s)\n");
     return EXIT_FAILURE;
@@ -35,10 +35,10 @@ int main() {
   std::printf("gpu device: %s\n", device);
 
   const int failures = l1_fan_parity::run(
-      [&](const l1_fan_parity::Sample &sample, const glass::MeridionalRay &ray,
-          glass::SphereTrace &trace, char *launch_error,
+      [&](const l1_fan_parity::Sample &sample, const sagitta::MeridionalRay &ray,
+          sagitta::SphereTrace &trace, char *launch_error,
           std::size_t launch_error_capacity) {
-        return glass::trace_sphere_metal(
+        return sagitta::trace_sphere_metal(
             sample.curvature, ray.origin, ray.direction, sample.n,
             sample.n_prime, trace, launch_error, launch_error_capacity);
       });

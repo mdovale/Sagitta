@@ -2,12 +2,12 @@
 // the CPU fp64 library on the original inputs. Residuals use the fp32 inputs
 // promoted back to fp64 and the GPU outputs.
 
-#ifndef GLASS_M1_PARITY_HPP
-#define GLASS_M1_PARITY_HPP
+#ifndef SAGITTA_M1_PARITY_HPP
+#define SAGITTA_M1_PARITY_HPP
 
-#include "glass/intersect.hpp"
-#include "glass/refract.hpp"
-#include "glass/sphere_trace.hpp"
+#include "sagitta/intersect.hpp"
+#include "sagitta/refract.hpp"
+#include "sagitta/sphere_trace.hpp"
 
 #include <algorithm>
 #include <array>
@@ -19,7 +19,7 @@
 
 namespace m1_parity {
 
-using glass::Vec3;
+using sagitta::Vec3;
 
 constexpr double nan = std::numeric_limits<double>::quiet_NaN();
 constexpr Vec3 nan3{nan, nan, nan};
@@ -88,14 +88,14 @@ struct Reference {
 };
 
 inline Reference cpu_reference(const SubCase &sc) {
-  const glass::Intersection hit =
-      glass::intersect_sphere(sc.c, {0.0, sc.y0, z0}, sc.d);
-  if (hit.status == glass::IntersectionStatus::miss) {
+  const sagitta::Intersection hit =
+      sagitta::intersect_sphere(sc.c, {0.0, sc.y0, z0}, sc.d);
+  if (hit.status == sagitta::IntersectionStatus::miss) {
     return {Status::miss, nan, nan3, nan3, nan3};
   }
-  const glass::Refraction out =
-      glass::refract(sc.d, hit.normal, sc.n, sc.n_prime);
-  if (out.status == glass::RefractionStatus::total_internal_reflection) {
+  const sagitta::Refraction out =
+      sagitta::refract(sc.d, hit.normal, sc.n, sc.n_prime);
+  if (out.status == sagitta::RefractionStatus::total_internal_reflection) {
     return {Status::tir, hit.t, hit.point, hit.normal, nan3};
   }
   return {Status::refracted, hit.t, hit.point, hit.normal, out.direction};
@@ -112,7 +112,7 @@ struct Promoted {
 
 inline Promoted promoted_inputs(const SubCase &sc) {
   const auto f = [](double value) {
-    return static_cast<double>(glass::round_to_fp32(value));
+    return static_cast<double>(sagitta::round_to_fp32(value));
   };
   return {f(sc.c), f(sc.y0),      f(z0),
           f(sc.n), f(sc.n_prime), {f(sc.d.x), f(sc.d.y), f(sc.d.z)}};
@@ -131,13 +131,13 @@ inline Vec3 cross(Vec3 a, Vec3 b) {
   return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
 
-inline Status from_trace(glass::TraceStatus status) {
+inline Status from_trace(sagitta::TraceStatus status) {
   switch (status) {
-  case glass::TraceStatus::refracted:
+  case sagitta::TraceStatus::refracted:
     return Status::refracted;
-  case glass::TraceStatus::total_internal_reflection:
+  case sagitta::TraceStatus::total_internal_reflection:
     return Status::tir;
-  case glass::TraceStatus::miss:
+  case sagitta::TraceStatus::miss:
     return Status::miss;
   }
   return Status::miss;
@@ -175,7 +175,7 @@ template <typename Launch> int run(Launch launch) {
   for (const SubCase &sc : make_sub_cases()) {
     reported += sc.id;
     const Reference expected = cpu_reference(sc);
-    glass::SphereTrace got{};
+    sagitta::SphereTrace got{};
     if (!launch(sc, got, error, sizeof error)) {
       std::printf("sub-case %c (%s): FAIL: %s\n", sc.id, sc.name, error);
       ++failures;

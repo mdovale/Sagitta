@@ -1,11 +1,11 @@
-#include "glass/refract.hpp"
+#include "sagitta/refract.hpp"
 
 #include "vec3_ops.hpp"
 
 #include <cmath>
 #include <limits>
 
-namespace glass {
+namespace sagitta {
 
 Refraction refract(Vec3 direction, Vec3 normal, double n,
                    double n_prime) noexcept {
@@ -25,4 +25,4 @@ Refraction refract(Vec3 direction, Vec3 normal, double n,
            mu * direction.z + g * normal.z}};
 }
 
-} // namespace glass
+} // namespace sagitta

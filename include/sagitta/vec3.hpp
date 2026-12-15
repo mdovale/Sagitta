@@ -1,7 +1,7 @@
-#ifndef GLASS_VEC3_HPP
-#define GLASS_VEC3_HPP
+#ifndef SAGITTA_VEC3_HPP
+#define SAGITTA_VEC3_HPP
 
-namespace glass {
+namespace sagitta {
 
 // Points are in mm. Directions and normals are dimensionless.
 struct Vec3 {
@@ -10,6 +10,6 @@ struct Vec3 {
   double z;
 };
 
-} // namespace glass
+} // namespace sagitta
 
 #endif

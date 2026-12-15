@@ -1,9 +1,9 @@
-#ifndef GLASS_INTERSECT_HPP
-#define GLASS_INTERSECT_HPP
+#ifndef SAGITTA_INTERSECT_HPP
+#define SAGITTA_INTERSECT_HPP
 
-#include "glass/vec3.hpp"
+#include "sagitta/vec3.hpp"
 
-namespace glass {
+namespace sagitta {
 
 enum class IntersectionStatus { hit, miss };
 
@@ -23,6 +23,6 @@ struct Intersection {
 [[nodiscard]] Intersection intersect_sphere(double curvature, Vec3 origin,
                                             Vec3 direction) noexcept;
 
-} // namespace glass
+} // namespace sagitta
 
 #endif

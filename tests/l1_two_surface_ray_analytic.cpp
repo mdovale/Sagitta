@@ -2,8 +2,8 @@
 // traces are the VAL-M0-001 closed forms, evaluated here on the closed-form
 // ray. They are not the library's ray.
 
-#include "glass/transfer.hpp"
-#include "glass_l1_two_surface_build_info.hpp"
+#include "sagitta/transfer.hpp"
+#include "sagitta_l1_two_surface_build_info.hpp"
 
 #include <algorithm>
 #include <array>
@@ -16,7 +16,7 @@
 
 namespace {
 
-using glass::Vec3;
+using sagitta::Vec3;
 
 constexpr double nan = std::numeric_limits<double>::quiet_NaN();
 constexpr Vec3 nan3{nan, nan, nan};
@@ -105,12 +105,12 @@ ExpectedTrace plane(double y0, double z0, double m, double n_dir, double mu) {
   return {Status::refracted, t, point, normal, {0.0, mu * m, std::sqrt(k)}};
 }
 
-Status from_intersection(glass::IntersectionStatus intersection,
-                         glass::RefractionStatus refraction) {
-  if (intersection == glass::IntersectionStatus::miss) {
+Status from_intersection(sagitta::IntersectionStatus intersection,
+                         sagitta::RefractionStatus refraction) {
+  if (intersection == sagitta::IntersectionStatus::miss) {
     return Status::miss;
   }
-  if (refraction == glass::RefractionStatus::total_internal_reflection) {
+  if (refraction == sagitta::RefractionStatus::total_internal_reflection) {
     return Status::tir;
   }
   return Status::refracted;
@@ -239,19 +239,19 @@ int main() {
   constexpr double n_after = 1.0;
 
   std::printf("VAL-L1-003 l1_two_surface_ray_analytic\n");
-  std::printf("compiler: %s %s\n", glass_build_info::compiler_id,
-              glass_build_info::compiler_version);
-  std::printf("build type: %s\n", glass_build_info::build_type);
+  std::printf("compiler: %s %s\n", sagitta_build_info::compiler_id,
+              sagitta_build_info::compiler_version);
+  std::printf("build type: %s\n", sagitta_build_info::build_type);
   std::printf("compile commands: as recorded in compile_commands.json, "
               "without dependency-file options\n");
-  for (const auto &entry : glass_build_info::compile_commands) {
+  for (const auto &entry : sagitta_build_info::compile_commands) {
     std::printf("compile command (%s): %s\n", entry.source, entry.command);
   }
 
   for (const Sample &sample : make_samples()) {
     reported += sample.id;
     const double y0 = pupil_y * sample.pupil_radius_mm;
-    const glass::TwoSurfaceTrace got = glass::trace_meridional_two_surfaces(
+    const sagitta::TwoSurfaceTrace got = sagitta::trace_meridional_two_surfaces(
         field_deg, pupil_y, sample.pupil_radius_mm, pupil_z_mm, curvature, n,
         n_prime, sample.thickness_mm, curvature_2, n_after);
     const Status first = from_intersection(got.first.intersection.status,

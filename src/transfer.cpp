@@ -1,9 +1,9 @@
-#include "glass/transfer.hpp"
+#include "sagitta/transfer.hpp"
 
 #include <cstddef>
 #include <limits>
 
-namespace glass {
+namespace sagitta {
 namespace {
 
 constexpr double nan = std::numeric_limits<double>::quiet_NaN();
@@ -57,4 +57,4 @@ bool trace_meridional_fan_two_surfaces(
   return true;
 }
 
-} // namespace glass
+} // namespace sagitta

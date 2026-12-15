@@ -2,10 +2,10 @@
 // the axis-parallel traces use the closed forms there. The 30-degree trace
 // uses the CPU reference on the closed-form ray, not on the library's ray.
 
-#include "glass/fan.hpp"
-#include "glass/intersect.hpp"
-#include "glass/refract.hpp"
-#include "glass_l1_build_info.hpp"
+#include "sagitta/fan.hpp"
+#include "sagitta/intersect.hpp"
+#include "sagitta/refract.hpp"
+#include "sagitta_l1_build_info.hpp"
 
 #include <algorithm>
 #include <array>
@@ -18,7 +18,7 @@
 
 namespace {
 
-using glass::Vec3;
+using sagitta::Vec3;
 
 constexpr double nan = std::numeric_limits<double>::quiet_NaN();
 constexpr Vec3 nan3{nan, nan, nan};
@@ -93,25 +93,25 @@ ExpectedTrace axis_parallel(double curvature, double y0, double z0, double mu) {
 
 ExpectedTrace reference_trace(Vec3 origin, Vec3 direction, double curvature,
                               double n, double n_prime) {
-  const glass::Intersection hit =
-      glass::intersect_sphere(curvature, origin, direction);
-  if (hit.status == glass::IntersectionStatus::miss) {
+  const sagitta::Intersection hit =
+      sagitta::intersect_sphere(curvature, origin, direction);
+  if (hit.status == sagitta::IntersectionStatus::miss) {
     return expected_miss;
   }
-  const glass::Refraction out =
-      glass::refract(direction, hit.normal, n, n_prime);
-  if (out.status == glass::RefractionStatus::total_internal_reflection) {
+  const sagitta::Refraction out =
+      sagitta::refract(direction, hit.normal, n, n_prime);
+  if (out.status == sagitta::RefractionStatus::total_internal_reflection) {
     return {Status::tir, hit.t, hit.point, hit.normal, nan3};
   }
   return {Status::refracted, hit.t, hit.point, hit.normal, out.direction};
 }
 
-Status from_traced(const glass::TracedMeridionalRay &traced) {
-  if (traced.intersection.status == glass::IntersectionStatus::miss) {
+Status from_traced(const sagitta::TracedMeridionalRay &traced) {
+  if (traced.intersection.status == sagitta::IntersectionStatus::miss) {
     return Status::miss;
   }
   if (traced.refraction.status ==
-      glass::RefractionStatus::total_internal_reflection) {
+      sagitta::RefractionStatus::total_internal_reflection) {
     return Status::tir;
   }
   return Status::refracted;
@@ -171,22 +171,22 @@ int main() {
   std::string reported;
 
   std::printf("VAL-L1-001 l1_meridional_fan_analytic\n");
-  std::printf("compiler: %s %s\n", glass_build_info::compiler_id,
-              glass_build_info::compiler_version);
-  std::printf("build type: %s\n", glass_build_info::build_type);
+  std::printf("compiler: %s %s\n", sagitta_build_info::compiler_id,
+              sagitta_build_info::compiler_version);
+  std::printf("build type: %s\n", sagitta_build_info::build_type);
   std::printf("compile commands: as recorded in compile_commands.json, "
               "without dependency-file options\n");
-  for (const auto &entry : glass_build_info::compile_commands) {
+  for (const auto &entry : sagitta_build_info::compile_commands) {
     std::printf("compile command (%s): %s\n", entry.source, entry.command);
   }
 
   const auto samples = make_samples();
-  std::array<glass::TracedMeridionalRay, 4> traced{};
+  std::array<sagitta::TracedMeridionalRay, 4> traced{};
   for (std::size_t i = 0; i < samples.size(); ++i) {
     // Each sample is its own fan: field, radius and pupil plane differ.
     const double one[] = {samples[i].pupil_y};
-    glass::TracedMeridionalRay out[1]{};
-    if (!glass::trace_meridional_fan(
+    sagitta::TracedMeridionalRay out[1]{};
+    if (!sagitta::trace_meridional_fan(
             samples[i].field_deg, one, samples[i].pupil_radius_mm,
             samples[i].pupil_z_mm, samples[i].curvature, samples[i].n,
             samples[i].n_prime, out)) {
@@ -201,8 +201,8 @@ int main() {
   // One fan of the two on-axis samples, which share a field and a pupil.
   {
     const double on_axis[] = {0.0, 1.0};
-    glass::TracedMeridionalRay pair[2]{};
-    if (!glass::trace_meridional_fan(0.0, on_axis, 10.0, -10.0, 1.0 / 50.0, 1.0,
+    sagitta::TracedMeridionalRay pair[2]{};
+    if (!sagitta::trace_meridional_fan(0.0, on_axis, 10.0, -10.0, 1.0 / 50.0, 1.0,
                                      1.5, pair)) {
       std::printf("FAIL: on-axis fan rejected its inputs\n");
       ++failures;
@@ -216,7 +216,7 @@ int main() {
   for (std::size_t i = 0; i < samples.size(); ++i) {
     const Sample &sample = samples[i];
     reported += sample.id;
-    const glass::TracedMeridionalRay &got = traced[i];
+    const sagitta::TracedMeridionalRay &got = traced[i];
     const Status got_status = from_traced(got);
     const double y0 = sample.pupil_y * sample.pupil_radius_mm;
     const Vec3 origin_exp{0.0, y0, sample.pupil_z_mm};

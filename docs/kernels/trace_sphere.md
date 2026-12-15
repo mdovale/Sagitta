@@ -15,7 +15,7 @@ On a hit, `n̂(P) = (−c·x, −c·y, 1 − c·z)`. With `μ = n/n′` and `cos
 
 ## Inputs
 
-Each fp64 scalar of a VAL-M0-001 sub-case is converted with `glass::round_to_fp32` (`static_cast<float>`, IEEE-754 roundTiesToEven at the default rounding mode) before the launch. The CPU reference is called with the original fp64 inputs, not with those values promoted back. Input rounding is part of the reported error. The direction is not renormalized after conversion.
+Each fp64 scalar of a VAL-M0-001 sub-case is converted with `sagitta::round_to_fp32` (`static_cast<float>`, IEEE-754 roundTiesToEven at the default rounding mode) before the launch. The CPU reference is called with the original fp64 inputs, not with those values promoted back. Input rounding is part of the reported error. The direction is not renormalized after conversion.
 
 Residuals are not kernel inputs.
 

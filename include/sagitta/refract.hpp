@@ -1,9 +1,9 @@
-#ifndef GLASS_REFRACT_HPP
-#define GLASS_REFRACT_HPP
+#ifndef SAGITTA_REFRACT_HPP
+#define SAGITTA_REFRACT_HPP
 
-#include "glass/vec3.hpp"
+#include "sagitta/vec3.hpp"
 
-namespace glass {
+namespace sagitta {
 
 enum class RefractionStatus { refracted, total_internal_reflection };
 
@@ -23,6 +23,6 @@ struct Refraction {
 [[nodiscard]] Refraction refract(Vec3 direction, Vec3 normal, double n,
                                  double n_prime) noexcept;
 
-} // namespace glass
+} // namespace sagitta
 
 #endif

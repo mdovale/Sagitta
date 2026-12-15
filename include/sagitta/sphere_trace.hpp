@@ -1,9 +1,9 @@
-#ifndef GLASS_SPHERE_TRACE_HPP
-#define GLASS_SPHERE_TRACE_HPP
+#ifndef SAGITTA_SPHERE_TRACE_HPP
+#define SAGITTA_SPHERE_TRACE_HPP
 
-#include "glass/vec3.hpp"
+#include "sagitta/vec3.hpp"
 
-namespace glass {
+namespace sagitta {
 
 enum class TraceStatus {
   refracted = 0,
@@ -29,6 +29,6 @@ struct SphereTrace {
   return static_cast<float>(value);
 }
 
-} // namespace glass
+} // namespace sagitta
 
 #endif

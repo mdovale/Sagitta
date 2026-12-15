@@ -1,7 +1,7 @@
 // VAL-M1-001 in docs/VALIDATION.md is the spec of this test.
 
-#include "glass/trace_sphere_cuda.hpp"
-#include "glass_cuda_build_info.hpp"
+#include "sagitta/trace_sphere_cuda.hpp"
+#include "sagitta_cuda_build_info.hpp"
 #include "m1_parity.hpp"
 
 #include <cstdio>
@@ -26,13 +26,13 @@ int main() {
       "fp32 rounding: static_cast<float> of each scalar (roundTiesToEven)\n");
   std::printf("residuals: host fp64, from the fp32 inputs promoted back and "
               "the GPU outputs\n");
-  std::printf("gpu compiler: %s\n", glass_cuda_build_info::compiler);
-  std::printf("gpu compiler path: %s\n", glass_cuda_build_info::sdk);
-  std::printf("floating-point flags: %s\n", glass_cuda_build_info::fp_flags);
-  std::printf("build type: %s\n", glass_cuda_build_info::build_type);
+  std::printf("gpu compiler: %s\n", sagitta_cuda_build_info::compiler);
+  std::printf("gpu compiler path: %s\n", sagitta_cuda_build_info::sdk);
+  std::printf("floating-point flags: %s\n", sagitta_cuda_build_info::fp_flags);
+  std::printf("build type: %s\n", sagitta_cuda_build_info::build_type);
 
-  glass::CudaRuntime info{};
-  if (!glass::cuda_runtime_info(info, error, sizeof error)) {
+  sagitta::CudaRuntime info{};
+  if (!sagitta::cuda_runtime_info(info, error, sizeof error)) {
     std::printf("FAIL: %s\n", error);
     std::printf("result: FAIL, 1 failure(s)\n");
     return EXIT_FAILURE;
@@ -43,9 +43,9 @@ int main() {
               info.capability_major, info.capability_minor);
 
   const int failures = m1_parity::run(
-      [&](const m1_parity::SubCase &sc, glass::SphereTrace &trace,
+      [&](const m1_parity::SubCase &sc, sagitta::SphereTrace &trace,
           char *launch_error, std::size_t launch_error_capacity) {
-        return glass::trace_sphere_cuda(sc.c, {0.0, sc.y0, m1_parity::z0}, sc.d,
+        return sagitta::trace_sphere_cuda(sc.c, {0.0, sc.y0, m1_parity::z0}, sc.d,
                                         sc.n, sc.n_prime, trace, launch_error,
                                         launch_error_capacity);
       });

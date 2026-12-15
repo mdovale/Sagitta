@@ -12,9 +12,9 @@ The CPU fp64 library is the reference. It is not changed so that a backend match
 
 ## Decision
 
-1. `glass_core` stays the CPU fp64 reference. `intersect_sphere` and `refract` are unchanged and do not include a GPU header.
-2. The M1 host surface is `glass::SphereTrace` and `glass::round_to_fp32` in `include/glass/sphere_trace.hpp`, plus one launch function per backend: `glass::trace_sphere_metal` and `glass::trace_sphere_cuda`. Each launch takes the reference's scalar inputs and writes a `SphereTrace` whose fp64 fields hold the fp32 results, promoted exactly. There is no virtual backend, no plugin, and no batch of rays.
-3. Each backend is its own static library, `glass_metal` or `glass_cuda`, linked only into its parity test. `GLASS_ENABLE_METAL` and `GLASS_ENABLE_CUDA` default to ON. A missing toolchain leaves that backend out of the build and does not fail the configure. The CPU test still builds.
+1. `sagitta_core` stays the CPU fp64 reference. `intersect_sphere` and `refract` are unchanged and do not include a GPU header.
+2. The M1 host surface is `sagitta::SphereTrace` and `sagitta::round_to_fp32` in `include/sagitta/sphere_trace.hpp`, plus one launch function per backend: `sagitta::trace_sphere_metal` and `sagitta::trace_sphere_cuda`. Each launch takes the reference's scalar inputs and writes a `SphereTrace` whose fp64 fields hold the fp32 results, promoted exactly. There is no virtual backend, no plugin, and no batch of rays.
+3. Each backend is its own static library, `sagitta_metal` or `sagitta_cuda`, linked only into its parity test. `SAGITTA_ENABLE_METAL` and `SAGITTA_ENABLE_CUDA` default to ON. A missing toolchain leaves that backend out of the build and does not fail the configure. The CPU test still builds.
 4. Metal host code is Objective-C++ and links the SDK frameworks Metal and Foundation. The shader is compiled offline with `xcrun -sdk macosx metal -c`, then packed with `xcrun -sdk macosx metallib`. The metallib path is compiled into the host object. CUDA uses CMake's CUDA language (`enable_language`, available since CMake 3.8) and the installed toolkit. No wrapper library is vendored.
 5. When the user has not set `CMAKE_CUDA_ARCHITECTURES`, it defaults to `native` (CMake 3.24). Enabling CUDA on an older CMake is a configure error. The CPU minimum stays 3.20.4, from ADR-0001.
 6. Warning flags stay on C++ and Objective-C++. They are not passed through to `nvcc` or `metal`.
@@ -24,7 +24,7 @@ Not decided here: tolerances, which quantities remain fp32 after the measurement
 ## Evaluation criteria
 
 - **No new dependency.** The platform SDKs are the compilers and frameworks already required to run the backend. A vendored wrapper would be a dependency, and it was rejected.
-- **The reference stays the reference.** GPU types and GPU languages do not enter `glass_core`. A machine without that SDK still configures and runs `m0_sphere_snell_analytic`.
+- **The reference stays the reference.** GPU types and GPU languages do not enter `sagitta_core`. A machine without that SDK still configures and runs `m0_sphere_snell_analytic`.
 - **One trace, one launch.** M1 traces one ray. A virtual interface or a batch API would design a later milestone.
 - **The kernel languages really are C++ dialects.** Host C++ and the kernels share the input and output struct. They do not share the C++ standard library, because Metal forbids it.
 

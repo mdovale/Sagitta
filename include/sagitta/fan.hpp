@@ -1,13 +1,13 @@
-#ifndef GLASS_FAN_HPP
-#define GLASS_FAN_HPP
+#ifndef SAGITTA_FAN_HPP
+#define SAGITTA_FAN_HPP
 
-#include "glass/intersect.hpp"
-#include "glass/refract.hpp"
+#include "sagitta/intersect.hpp"
+#include "sagitta/refract.hpp"
 
 #include <cstddef>
 #include <span>
 
-namespace glass {
+namespace sagitta {
 
 // A meridional ray of an object at infinity. origin is in mm. direction is a
 // unit vector and is not renormalized after it is formed.
@@ -48,6 +48,6 @@ trace_meridional_fan(double field_deg, std::span<const double> pupil_y,
                      double curvature, double n, double n_prime,
                      std::span<TracedMeridionalRay> out) noexcept;
 
-} // namespace glass
+} // namespace sagitta
 
 #endif

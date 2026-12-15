@@ -1,4 +1,4 @@
-#include "glass/trace_sphere_cuda.hpp"
+#include "sagitta/trace_sphere_cuda.hpp"
 
 #include "host_error.hpp"
 #include "trace_sphere_gpu.hpp"
@@ -10,19 +10,19 @@
 
 #include <cuda_runtime.h>
 
-namespace glass {
+namespace sagitta {
 namespace {
 
 constexpr std::size_t in_size = 9 * sizeof(float);
 constexpr std::size_t out_size = sizeof(int) + 10 * sizeof(float);
 
-static_assert(sizeof(glass_trace_sphere_in) == in_size);
-static_assert(sizeof(glass_trace_sphere_out) == out_size);
+static_assert(sizeof(sagitta_trace_sphere_in) == in_size);
+static_assert(sizeof(sagitta_trace_sphere_out) == out_size);
 static_assert(static_cast<int>(TraceStatus::refracted) ==
-              GLASS_TRACE_REFRACTED);
+              SAGITTA_TRACE_REFRACTED);
 static_assert(static_cast<int>(TraceStatus::total_internal_reflection) ==
-              GLASS_TRACE_TIR);
-static_assert(static_cast<int>(TraceStatus::miss) == GLASS_TRACE_MISS);
+              SAGITTA_TRACE_TIR);
+static_assert(static_cast<int>(TraceStatus::miss) == SAGITTA_TRACE_MISS);
 
 __device__ float dot3(float ax, float ay, float az, float bx, float by,
                       float bz) {
@@ -31,8 +31,8 @@ __device__ float dot3(float ax, float ay, float az, float bx, float by,
 
 // Same algebra as intersect_sphere and refract, evaluated in fp32.
 // docs/kernels/trace_sphere.md is the spec.
-__global__ void glass_trace_sphere_kernel(glass_trace_sphere_in in,
-                                          glass_trace_sphere_out *out) {
+__global__ void sagitta_trace_sphere_kernel(sagitta_trace_sphere_in in,
+                                          sagitta_trace_sphere_out *out) {
   const float c = in.curvature;
   const float ox = in.origin_x;
   const float oy = in.origin_y;
@@ -41,7 +41,7 @@ __global__ void glass_trace_sphere_kernel(glass_trace_sphere_in in,
   const float dy = in.direction_y;
   const float dz = in.direction_z;
 
-  out->status = GLASS_TRACE_MISS;
+  out->status = SAGITTA_TRACE_MISS;
   out->t = 0.0f;
   out->point_x = 0.0f;
   out->point_y = 0.0f;
@@ -109,13 +109,13 @@ __global__ void glass_trace_sphere_kernel(glass_trace_sphere_in in,
   const float cos_i = dot3(dx, dy, dz, nx, ny, nz);
   const float k = 1.0f - mu * mu * (1.0f - cos_i * cos_i);
   if (k < 0.0f) {
-    out->status = GLASS_TRACE_TIR;
+    out->status = SAGITTA_TRACE_TIR;
     return;
   }
 
   const float sign = cos_i >= 0.0f ? 1.0f : -1.0f;
   const float g = sign * sqrtf(k) - mu * cos_i;
-  out->status = GLASS_TRACE_REFRACTED;
+  out->status = SAGITTA_TRACE_REFRACTED;
   out->direction_x = mu * dx + g * nx;
   out->direction_y = mu * dy + g * ny;
   out->direction_z = mu * dz + g * nz;
@@ -140,17 +140,17 @@ bool cuda_ok(cudaError_t err, char *error, std::size_t error_capacity,
   return false;
 }
 
-bool fill_trace(const glass_trace_sphere_out &out, SphereTrace &trace,
+bool fill_trace(const sagitta_trace_sphere_out &out, SphereTrace &trace,
                 char *error, std::size_t error_capacity) noexcept {
   TraceStatus status = TraceStatus::miss;
   switch (out.status) {
-  case GLASS_TRACE_REFRACTED:
+  case SAGITTA_TRACE_REFRACTED:
     status = TraceStatus::refracted;
     break;
-  case GLASS_TRACE_TIR:
+  case SAGITTA_TRACE_TIR:
     status = TraceStatus::total_internal_reflection;
     break;
-  case GLASS_TRACE_MISS:
+  case SAGITTA_TRACE_MISS:
     status = TraceStatus::miss;
     break;
   default:
@@ -218,7 +218,7 @@ bool trace_sphere_cuda(double curvature, Vec3 origin, Vec3 direction, double n,
     return false;
   }
 
-  glass_trace_sphere_in input{};
+  sagitta_trace_sphere_in input{};
   input.curvature = round_to_fp32(curvature);
   input.origin_x = round_to_fp32(origin.x);
   input.origin_y = round_to_fp32(origin.y);
@@ -229,7 +229,7 @@ bool trace_sphere_cuda(double curvature, Vec3 origin, Vec3 direction, double n,
   input.n = round_to_fp32(n);
   input.n_prime = round_to_fp32(n_prime);
 
-  glass_trace_sphere_out *device_out = nullptr;
+  sagitta_trace_sphere_out *device_out = nullptr;
   if (!cuda_ok(cudaMalloc(&device_out, sizeof(*device_out)), error,
                error_capacity, "cudaMalloc failed")) {
     return false;
@@ -240,7 +240,7 @@ bool trace_sphere_cuda(double curvature, Vec3 origin, Vec3 direction, double n,
     return false;
   }
 
-  glass_trace_sphere_kernel<<<1, 1>>>(input, device_out);
+  sagitta_trace_sphere_kernel<<<1, 1>>>(input, device_out);
   if (!cuda_ok(cudaGetLastError(), error, error_capacity,
                "kernel launch failed")) {
     cudaFree(device_out);
@@ -252,7 +252,7 @@ bool trace_sphere_cuda(double curvature, Vec3 origin, Vec3 direction, double n,
     return false;
   }
 
-  glass_trace_sphere_out out{};
+  sagitta_trace_sphere_out out{};
   const cudaError_t copied =
       cudaMemcpy(&out, device_out, sizeof(out), cudaMemcpyDeviceToHost);
   cudaFree(device_out);
@@ -262,4 +262,4 @@ bool trace_sphere_cuda(double curvature, Vec3 origin, Vec3 direction, double n,
   return fill_trace(out, trace, error, error_capacity);
 }
 
-} // namespace glass
+} // namespace sagitta

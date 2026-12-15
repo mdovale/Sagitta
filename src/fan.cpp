@@ -1,10 +1,10 @@
-#include "glass/fan.hpp"
+#include "sagitta/fan.hpp"
 
 #include <cmath>
 #include <limits>
 #include <numbers>
 
-namespace glass {
+namespace sagitta {
 namespace {
 
 constexpr double nan = std::numeric_limits<double>::quiet_NaN();
@@ -47,4 +47,4 @@ bool trace_meridional_fan(double field_deg, std::span<const double> pupil_y,
   return true;
 }
 
-} // namespace glass
+} // namespace sagitta

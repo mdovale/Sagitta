@@ -1,10 +1,10 @@
-#ifndef GLASS_GPU_HOST_ERROR_HPP
-#define GLASS_GPU_HOST_ERROR_HPP
+#ifndef SAGITTA_GPU_HOST_ERROR_HPP
+#define SAGITTA_GPU_HOST_ERROR_HPP
 
 #include <cstddef>
 #include <cstdio>
 
-namespace glass::detail {
+namespace sagitta::detail {
 
 inline void copy_error(char *error, std::size_t capacity,
                        const char *text) noexcept {
@@ -18,6 +18,6 @@ inline void copy_error(char *error, std::size_t capacity,
   std::snprintf(error, capacity, "%s", text);
 }
 
-} // namespace glass::detail
+} // namespace sagitta::detail
 
 #endif

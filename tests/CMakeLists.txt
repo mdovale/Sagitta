@@ -1,13 +1,13 @@
 # CTest passes a test whose command exits 0 and fails any other exit code.
 
-# The header records the compile command of every glass_core source and of
+# The header records the compile command of every sagitta_core source and of
 # the test itself, so the output names the flags that produced it.
 set(build_info_dir "${CMAKE_CURRENT_BINARY_DIR}/generated")
-set(build_info "${build_info_dir}/glass_build_info.hpp")
+set(build_info "${build_info_dir}/sagitta_build_info.hpp")
 set(compile_commands "${PROJECT_BINARY_DIR}/compile_commands.json")
 set(build_info_script "${PROJECT_SOURCE_DIR}/cmake/write_build_info.cmake")
 
-get_target_property(recorded_sources glass_core SOURCES)
+get_target_property(recorded_sources sagitta_core SOURCES)
 list(TRANSFORM recorded_sources PREPEND "${PROJECT_SOURCE_DIR}/")
 list(APPEND recorded_sources
      "${CMAKE_CURRENT_SOURCE_DIR}/m0_sphere_snell_analytic.cpp")
@@ -34,11 +34,11 @@ add_custom_command(
 add_executable(m0_sphere_snell_analytic m0_sphere_snell_analytic.cpp
                                         "${build_info}")
 target_include_directories(m0_sphere_snell_analytic PRIVATE "${build_info_dir}")
-target_link_libraries(m0_sphere_snell_analytic PRIVATE glass::core)
+target_link_libraries(m0_sphere_snell_analytic PRIVATE sagitta::core)
 add_test(NAME m0_sphere_snell_analytic COMMAND m0_sphere_snell_analytic)
 
-set(l1_build_info "${build_info_dir}/glass_l1_build_info.hpp")
-get_target_property(l1_sources glass_core SOURCES)
+set(l1_build_info "${build_info_dir}/sagitta_l1_build_info.hpp")
+get_target_property(l1_sources sagitta_core SOURCES)
 list(TRANSFORM l1_sources PREPEND "${PROJECT_SOURCE_DIR}/")
 list(APPEND l1_sources
      "${CMAKE_CURRENT_SOURCE_DIR}/l1_meridional_fan_analytic.cpp")
@@ -61,11 +61,11 @@ add_executable(l1_meridional_fan_analytic l1_meridional_fan_analytic.cpp
                                           "${l1_build_info}")
 target_include_directories(l1_meridional_fan_analytic
                            PRIVATE "${build_info_dir}")
-target_link_libraries(l1_meridional_fan_analytic PRIVATE glass::core)
+target_link_libraries(l1_meridional_fan_analytic PRIVATE sagitta::core)
 add_test(NAME l1_meridional_fan_analytic COMMAND l1_meridional_fan_analytic)
 
-set(transfer_build_info "${build_info_dir}/glass_l1_two_surface_build_info.hpp")
-get_target_property(transfer_sources glass_core SOURCES)
+set(transfer_build_info "${build_info_dir}/sagitta_l1_two_surface_build_info.hpp")
+get_target_property(transfer_sources sagitta_core SOURCES)
 list(TRANSFORM transfer_sources PREPEND "${PROJECT_SOURCE_DIR}/")
 list(APPEND transfer_sources
      "${CMAKE_CURRENT_SOURCE_DIR}/l1_two_surface_ray_analytic.cpp")
@@ -88,11 +88,11 @@ add_executable(l1_two_surface_ray_analytic l1_two_surface_ray_analytic.cpp
                                            "${transfer_build_info}")
 target_include_directories(l1_two_surface_ray_analytic
                            PRIVATE "${build_info_dir}")
-target_link_libraries(l1_two_surface_ray_analytic PRIVATE glass::core)
+target_link_libraries(l1_two_surface_ray_analytic PRIVATE sagitta::core)
 add_test(NAME l1_two_surface_ray_analytic COMMAND l1_two_surface_ray_analytic)
 
-set(fan2_build_info "${build_info_dir}/glass_l1_two_surface_fan_build_info.hpp")
-get_target_property(fan2_sources glass_core SOURCES)
+set(fan2_build_info "${build_info_dir}/sagitta_l1_two_surface_fan_build_info.hpp")
+get_target_property(fan2_sources sagitta_core SOURCES)
 list(TRANSFORM fan2_sources PREPEND "${PROJECT_SOURCE_DIR}/")
 list(APPEND fan2_sources
      "${CMAKE_CURRENT_SOURCE_DIR}/l1_two_surface_fan_analytic.cpp")
@@ -115,20 +115,20 @@ add_executable(l1_two_surface_fan_analytic l1_two_surface_fan_analytic.cpp
                                            "${fan2_build_info}")
 target_include_directories(l1_two_surface_fan_analytic
                            PRIVATE "${build_info_dir}")
-target_link_libraries(l1_two_surface_fan_analytic PRIVATE glass::core)
+target_link_libraries(l1_two_surface_fan_analytic PRIVATE sagitta::core)
 add_test(NAME l1_two_surface_fan_analytic COMMAND l1_two_surface_fan_analytic)
 
-if(TARGET glass_metal)
-  set(metal_info "${build_info_dir}/glass_metal_build_info.hpp")
+if(TARGET sagitta_metal)
+  set(metal_info "${build_info_dir}/sagitta_metal_build_info.hpp")
   add_custom_command(
     OUTPUT "${metal_info}"
     COMMAND
       "${CMAKE_COMMAND}" "-DOUTPUT=${metal_info}"
-      "-DGUARD=GLASS_METAL_BUILD_INFO_HPP" "-DNAMESPACE=glass_metal_build_info"
-      "-DCOMPILER=${GLASS_METAL_VERSION}" "-DSDK=${GLASS_METAL_SDK}"
-      "-DFP_FLAGS=${GLASS_METAL_FP_FLAGS}"
-      "-DCOMPILE_COMMAND=${GLASS_METAL_COMPILE_COMMAND}"
-      "-DLINK_COMMAND=${GLASS_METAL_LINK_COMMAND}" "-DBUILD_TYPE=$<CONFIG>" -P
+      "-DGUARD=SAGITTA_METAL_BUILD_INFO_HPP" "-DNAMESPACE=sagitta_metal_build_info"
+      "-DCOMPILER=${SAGITTA_METAL_VERSION}" "-DSDK=${SAGITTA_METAL_SDK}"
+      "-DFP_FLAGS=${SAGITTA_METAL_FP_FLAGS}"
+      "-DCOMPILE_COMMAND=${SAGITTA_METAL_COMPILE_COMMAND}"
+      "-DLINK_COMMAND=${SAGITTA_METAL_LINK_COMMAND}" "-DBUILD_TYPE=$<CONFIG>" -P
       "${PROJECT_SOURCE_DIR}/cmake/write_gpu_build_info.cmake"
     DEPENDS "${PROJECT_SOURCE_DIR}/cmake/write_gpu_build_info.cmake"
     COMMENT "Recording Metal compiler and flags"
@@ -137,8 +137,8 @@ if(TARGET glass_metal)
                                               "${metal_info}")
   target_include_directories(m1_sphere_snell_parity_metal PRIVATE "${build_info_dir}"
                                                                   "${CMAKE_CURRENT_SOURCE_DIR}")
-  target_link_libraries(m1_sphere_snell_parity_metal PRIVATE glass::metal)
-  add_dependencies(m1_sphere_snell_parity_metal glass_trace_sphere_metallib)
+  target_link_libraries(m1_sphere_snell_parity_metal PRIVATE sagitta::metal)
+  add_dependencies(m1_sphere_snell_parity_metal sagitta_trace_sphere_metallib)
   add_test(NAME m1_sphere_snell_parity_metal COMMAND m1_sphere_snell_parity_metal)
 
   add_executable(l1_meridional_fan_parity_metal
@@ -146,8 +146,8 @@ if(TARGET glass_metal)
   target_include_directories(l1_meridional_fan_parity_metal
                              PRIVATE "${build_info_dir}"
                                      "${CMAKE_CURRENT_SOURCE_DIR}")
-  target_link_libraries(l1_meridional_fan_parity_metal PRIVATE glass::metal)
-  add_dependencies(l1_meridional_fan_parity_metal glass_trace_sphere_metallib)
+  target_link_libraries(l1_meridional_fan_parity_metal PRIVATE sagitta::metal)
+  add_dependencies(l1_meridional_fan_parity_metal sagitta_trace_sphere_metallib)
   add_test(NAME l1_meridional_fan_parity_metal
            COMMAND l1_meridional_fan_parity_metal)
 
@@ -156,21 +156,21 @@ if(TARGET glass_metal)
   target_include_directories(l1_two_surface_fan_parity_metal
                              PRIVATE "${build_info_dir}"
                                      "${CMAKE_CURRENT_SOURCE_DIR}")
-  target_link_libraries(l1_two_surface_fan_parity_metal PRIVATE glass::metal)
-  add_dependencies(l1_two_surface_fan_parity_metal glass_trace_sphere_metallib)
+  target_link_libraries(l1_two_surface_fan_parity_metal PRIVATE sagitta::metal)
+  add_dependencies(l1_two_surface_fan_parity_metal sagitta_trace_sphere_metallib)
   add_test(NAME l1_two_surface_fan_parity_metal
            COMMAND l1_two_surface_fan_parity_metal)
 endif()
 
-if(TARGET glass_cuda)
-  set(cuda_info "${build_info_dir}/glass_cuda_build_info.hpp")
+if(TARGET sagitta_cuda)
+  set(cuda_info "${build_info_dir}/sagitta_cuda_build_info.hpp")
   add_custom_command(
     OUTPUT "${cuda_info}"
     COMMAND
-      "${CMAKE_COMMAND}" "-DOUTPUT=${cuda_info}" "-DGUARD=GLASS_CUDA_BUILD_INFO_HPP"
-      "-DNAMESPACE=glass_cuda_build_info" "-DCOMPILER=${GLASS_CUDA_COMPILER_LABEL}"
-      "-DSDK=${GLASS_CUDA_COMPILER_PATH}" "-DFP_FLAGS=${GLASS_CUDA_FP_FLAGS}"
-      "-DCOMPILE_COMMAND=${GLASS_CUDA_FP_FLAGS}" "-DLINK_COMMAND=(none)"
+      "${CMAKE_COMMAND}" "-DOUTPUT=${cuda_info}" "-DGUARD=SAGITTA_CUDA_BUILD_INFO_HPP"
+      "-DNAMESPACE=sagitta_cuda_build_info" "-DCOMPILER=${SAGITTA_CUDA_COMPILER_LABEL}"
+      "-DSDK=${SAGITTA_CUDA_COMPILER_PATH}" "-DFP_FLAGS=${SAGITTA_CUDA_FP_FLAGS}"
+      "-DCOMPILE_COMMAND=${SAGITTA_CUDA_FP_FLAGS}" "-DLINK_COMMAND=(none)"
       "-DBUILD_TYPE=$<CONFIG>" -P "${PROJECT_SOURCE_DIR}/cmake/write_gpu_build_info.cmake"
     DEPENDS "${PROJECT_SOURCE_DIR}/cmake/write_gpu_build_info.cmake"
     COMMENT "Recording CUDA compiler and flags"
@@ -178,7 +178,7 @@ if(TARGET glass_cuda)
   add_executable(m1_sphere_snell_parity_cuda m1_sphere_snell_parity_cuda.cpp "${cuda_info}")
   target_include_directories(m1_sphere_snell_parity_cuda PRIVATE "${build_info_dir}"
                                                                  "${CMAKE_CURRENT_SOURCE_DIR}")
-  target_link_libraries(m1_sphere_snell_parity_cuda PRIVATE glass::cuda)
+  target_link_libraries(m1_sphere_snell_parity_cuda PRIVATE sagitta::cuda)
   add_test(NAME m1_sphere_snell_parity_cuda COMMAND m1_sphere_snell_parity_cuda)
 
   add_executable(l1_meridional_fan_parity_cuda l1_meridional_fan_parity_cuda.cpp
@@ -186,7 +186,7 @@ if(TARGET glass_cuda)
   target_include_directories(l1_meridional_fan_parity_cuda
                              PRIVATE "${build_info_dir}"
                                      "${CMAKE_CURRENT_SOURCE_DIR}")
-  target_link_libraries(l1_meridional_fan_parity_cuda PRIVATE glass::cuda)
+  target_link_libraries(l1_meridional_fan_parity_cuda PRIVATE sagitta::cuda)
   add_test(NAME l1_meridional_fan_parity_cuda
            COMMAND l1_meridional_fan_parity_cuda)
 
@@ -195,7 +195,7 @@ if(TARGET glass_cuda)
   target_include_directories(l1_two_surface_fan_parity_cuda
                              PRIVATE "${build_info_dir}"
                                      "${CMAKE_CURRENT_SOURCE_DIR}")
-  target_link_libraries(l1_two_surface_fan_parity_cuda PRIVATE glass::cuda)
+  target_link_libraries(l1_two_surface_fan_parity_cuda PRIVATE sagitta::cuda)
   add_test(NAME l1_two_surface_fan_parity_cuda
            COMMAND l1_two_surface_fan_parity_cuda)
 endif()

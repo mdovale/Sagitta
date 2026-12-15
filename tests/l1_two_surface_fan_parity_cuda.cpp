@@ -1,7 +1,7 @@
 // VAL-L1-005 in docs/VALIDATION.md is the spec of this test.
 
-#include "glass/trace_sphere_cuda.hpp"
-#include "glass_cuda_build_info.hpp"
+#include "sagitta/trace_sphere_cuda.hpp"
+#include "sagitta_cuda_build_info.hpp"
 #include "l1_two_surface_fan_parity.hpp"
 
 #include <cstdio>
@@ -30,13 +30,13 @@ int main() {
       "ray (roundTiesToEven)\n");
   std::printf("residuals: host fp64, from the fp32 inputs promoted back and "
               "the GPU outputs\n");
-  std::printf("gpu compiler: %s\n", glass_cuda_build_info::compiler);
-  std::printf("gpu compiler path: %s\n", glass_cuda_build_info::sdk);
-  std::printf("floating-point flags: %s\n", glass_cuda_build_info::fp_flags);
-  std::printf("build type: %s\n", glass_cuda_build_info::build_type);
+  std::printf("gpu compiler: %s\n", sagitta_cuda_build_info::compiler);
+  std::printf("gpu compiler path: %s\n", sagitta_cuda_build_info::sdk);
+  std::printf("floating-point flags: %s\n", sagitta_cuda_build_info::fp_flags);
+  std::printf("build type: %s\n", sagitta_cuda_build_info::build_type);
 
-  glass::CudaRuntime info{};
-  if (!glass::cuda_runtime_info(info, error, sizeof error)) {
+  sagitta::CudaRuntime info{};
+  if (!sagitta::cuda_runtime_info(info, error, sizeof error)) {
     std::printf("FAIL: %s\n", error);
     std::printf("result: FAIL, 1 failure(s)\n");
     return EXIT_FAILURE;
@@ -47,10 +47,10 @@ int main() {
               info.capability_major, info.capability_minor);
 
   const int failures = l1_two_surface_fan_parity::run(
-      [&](double curvature, glass::Vec3 origin, glass::Vec3 direction, double n,
-          double n_prime, glass::SphereTrace &trace, char *launch_error,
+      [&](double curvature, sagitta::Vec3 origin, sagitta::Vec3 direction, double n,
+          double n_prime, sagitta::SphereTrace &trace, char *launch_error,
           std::size_t launch_error_capacity) {
-        return glass::trace_sphere_cuda(curvature, origin, direction, n,
+        return sagitta::trace_sphere_cuda(curvature, origin, direction, n,
                                         n_prime, trace, launch_error,
                                         launch_error_capacity);
       });

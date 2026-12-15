@@ -1,4 +1,4 @@
-#include "glass/trace_sphere_metal.hpp"
+#include "sagitta/trace_sphere_metal.hpp"
 
 #include "host_error.hpp"
 #include "trace_sphere_gpu.hpp"
@@ -10,19 +10,19 @@
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 
-namespace glass {
+namespace sagitta {
 namespace {
 
 constexpr std::size_t in_size = 9 * sizeof(float);
 constexpr std::size_t out_size = sizeof(int) + 10 * sizeof(float);
 
-static_assert(sizeof(glass_trace_sphere_in) == in_size);
-static_assert(sizeof(glass_trace_sphere_out) == out_size);
+static_assert(sizeof(sagitta_trace_sphere_in) == in_size);
+static_assert(sizeof(sagitta_trace_sphere_out) == out_size);
 static_assert(static_cast<int>(TraceStatus::refracted) ==
-              GLASS_TRACE_REFRACTED);
+              SAGITTA_TRACE_REFRACTED);
 static_assert(static_cast<int>(TraceStatus::total_internal_reflection) ==
-              GLASS_TRACE_TIR);
-static_assert(static_cast<int>(TraceStatus::miss) == GLASS_TRACE_MISS);
+              SAGITTA_TRACE_TIR);
+static_assert(static_cast<int>(TraceStatus::miss) == SAGITTA_TRACE_MISS);
 
 SphereTrace nan_trace() noexcept {
   const double nan = std::numeric_limits<double>::quiet_NaN();
@@ -42,17 +42,17 @@ void copy_ns(char *error, std::size_t capacity, NSString *text,
   detail::copy_error(error, capacity, utf);
 }
 
-bool fill_trace(const glass_trace_sphere_out &out, SphereTrace &trace,
+bool fill_trace(const sagitta_trace_sphere_out &out, SphereTrace &trace,
                 char *error, std::size_t error_capacity) noexcept {
   TraceStatus status = TraceStatus::miss;
   switch (out.status) {
-  case GLASS_TRACE_REFRACTED:
+  case SAGITTA_TRACE_REFRACTED:
     status = TraceStatus::refracted;
     break;
-  case GLASS_TRACE_TIR:
+  case SAGITTA_TRACE_TIR:
     status = TraceStatus::total_internal_reflection;
     break;
-  case GLASS_TRACE_MISS:
+  case SAGITTA_TRACE_MISS:
     status = TraceStatus::miss;
     break;
   default:
@@ -106,12 +106,12 @@ bool trace_sphere_metal(double curvature, Vec3 origin, Vec3 direction, double n,
                         double n_prime, SphereTrace &trace, char *error,
                         std::size_t error_capacity) noexcept {
   trace = nan_trace();
-#ifndef GLASS_TRACE_SPHERE_METALLIB
+#ifndef SAGITTA_TRACE_SPHERE_METALLIB
   detail::copy_error(error, error_capacity,
                      "metal library path was not compiled in");
   return false;
 #else
-  glass_trace_sphere_in input{};
+  sagitta_trace_sphere_in input{};
   input.curvature = round_to_fp32(curvature);
   input.origin_x = round_to_fp32(origin.x);
   input.origin_y = round_to_fp32(origin.y);
@@ -130,7 +130,7 @@ bool trace_sphere_metal(double curvature, Vec3 origin, Vec3 direction, double n,
     }
 
     NSString *path =
-        [NSString stringWithUTF8String:GLASS_TRACE_SPHERE_METALLIB];
+        [NSString stringWithUTF8String:SAGITTA_TRACE_SPHERE_METALLIB];
     NSURL *url = [NSURL fileURLWithPath:path];
     NSError *library_error = nil;
     id<MTLLibrary> library =
@@ -163,14 +163,14 @@ bool trace_sphere_metal(double curvature, Vec3 origin, Vec3 direction, double n,
                             length:sizeof(input)
                            options:MTLResourceStorageModeShared];
     id<MTLBuffer> out_buffer =
-        [device newBufferWithLength:sizeof(glass_trace_sphere_out)
+        [device newBufferWithLength:sizeof(sagitta_trace_sphere_out)
                             options:MTLResourceStorageModeShared];
     if (in_buffer == nil || out_buffer == nil) {
       detail::copy_error(error, error_capacity,
                          "metal buffer allocation failed");
       return false;
     }
-    std::memset(out_buffer.contents, 0, sizeof(glass_trace_sphere_out));
+    std::memset(out_buffer.contents, 0, sizeof(sagitta_trace_sphere_out));
 
     id<MTLCommandQueue> queue = [device newCommandQueue];
     id<MTLCommandBuffer> command = [queue commandBuffer];
@@ -195,10 +195,10 @@ bool trace_sphere_metal(double curvature, Vec3 origin, Vec3 direction, double n,
     }
 
     const auto *out =
-        static_cast<const glass_trace_sphere_out *>(out_buffer.contents);
+        static_cast<const sagitta_trace_sphere_out *>(out_buffer.contents);
     return fill_trace(*out, trace, error, error_capacity);
   }
 #endif
 }
 
-} // namespace glass
+} // namespace sagitta

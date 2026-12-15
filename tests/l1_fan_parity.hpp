@@ -2,11 +2,11 @@
 // The GPU launch is trace_sphere on that ray, one sample at a time. The launch
 // rounds each scalar to fp32 and does not renormalize the direction.
 
-#ifndef GLASS_L1_FAN_PARITY_HPP
-#define GLASS_L1_FAN_PARITY_HPP
+#ifndef SAGITTA_L1_FAN_PARITY_HPP
+#define SAGITTA_L1_FAN_PARITY_HPP
 
-#include "glass/fan.hpp"
-#include "glass/sphere_trace.hpp"
+#include "sagitta/fan.hpp"
+#include "sagitta/sphere_trace.hpp"
 
 #include <algorithm>
 #include <array>
@@ -17,7 +17,7 @@
 
 namespace l1_fan_parity {
 
-using glass::Vec3;
+using sagitta::Vec3;
 
 enum class Status { refracted, tir, miss };
 
@@ -56,24 +56,24 @@ inline std::array<Sample, 4> make_samples() {
   }};
 }
 
-inline Status from_fan(const glass::TracedMeridionalRay &traced) {
-  if (traced.intersection.status == glass::IntersectionStatus::miss) {
+inline Status from_fan(const sagitta::TracedMeridionalRay &traced) {
+  if (traced.intersection.status == sagitta::IntersectionStatus::miss) {
     return Status::miss;
   }
   if (traced.refraction.status ==
-      glass::RefractionStatus::total_internal_reflection) {
+      sagitta::RefractionStatus::total_internal_reflection) {
     return Status::tir;
   }
   return Status::refracted;
 }
 
-inline Status from_trace(glass::TraceStatus status) {
+inline Status from_trace(sagitta::TraceStatus status) {
   switch (status) {
-  case glass::TraceStatus::refracted:
+  case sagitta::TraceStatus::refracted:
     return Status::refracted;
-  case glass::TraceStatus::total_internal_reflection:
+  case sagitta::TraceStatus::total_internal_reflection:
     return Status::tir;
-  case glass::TraceStatus::miss:
+  case sagitta::TraceStatus::miss:
     return Status::miss;
   }
   return Status::miss;
@@ -88,9 +88,9 @@ struct Promoted {
 };
 
 inline Promoted promoted_ray(const Sample &sample,
-                             const glass::MeridionalRay &ray) {
+                             const sagitta::MeridionalRay &ray) {
   const auto f = [](double value) {
-    return static_cast<double>(glass::round_to_fp32(value));
+    return static_cast<double>(sagitta::round_to_fp32(value));
   };
   return {f(sample.curvature),
           {f(ray.origin.x), f(ray.origin.y), f(ray.origin.z)},
@@ -142,10 +142,10 @@ template <typename Launch> int run(Launch launch) {
 
   for (const Sample &sample : make_samples()) {
     reported += sample.id;
-    const glass::TracedMeridionalRay expected = glass::trace_meridional_ray(
+    const sagitta::TracedMeridionalRay expected = sagitta::trace_meridional_ray(
         sample.field_deg, sample.pupil_y, sample.pupil_radius_mm,
         sample.pupil_z_mm, sample.curvature, sample.n, sample.n_prime);
-    glass::SphereTrace got{};
+    sagitta::SphereTrace got{};
     if (!launch(sample, expected.ray, got, error, sizeof error)) {
       std::printf("sample %c (%s): FAIL: %s\n", sample.id, sample.name, error);
       ++failures;

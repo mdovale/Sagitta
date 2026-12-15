@@ -1,9 +1,9 @@
 // VAL-M0-001 in docs/VALIDATION.md is the spec of this test. Expected values
 // come from the closed forms there, computed here without library code.
 
-#include "glass/intersect.hpp"
-#include "glass/refract.hpp"
-#include "glass_build_info.hpp"
+#include "sagitta/intersect.hpp"
+#include "sagitta/refract.hpp"
+#include "sagitta_build_info.hpp"
 
 #include <algorithm>
 #include <array>
@@ -16,7 +16,7 @@
 
 namespace {
 
-using glass::Vec3;
+using sagitta::Vec3;
 
 constexpr double nan = std::numeric_limits<double>::quiet_NaN();
 constexpr Vec3 nan3{nan, nan, nan};
@@ -160,19 +160,19 @@ Expected closed_form(const SubCase &sc) {
 
 struct Returned {
   Status status;
-  glass::Intersection intersection;
+  sagitta::Intersection intersection;
   Vec3 refracted;
 };
 
 Returned trace(const SubCase &sc) {
-  const glass::Intersection hit =
-      glass::intersect_sphere(sc.c, {0.0, sc.y0, z0}, sc.d);
-  if (hit.status == glass::IntersectionStatus::miss) {
+  const sagitta::Intersection hit =
+      sagitta::intersect_sphere(sc.c, {0.0, sc.y0, z0}, sc.d);
+  if (hit.status == sagitta::IntersectionStatus::miss) {
     return {Status::miss, hit, nan3};
   }
-  const glass::Refraction out =
-      glass::refract(sc.d, hit.normal, sc.n, sc.n_prime);
-  if (out.status == glass::RefractionStatus::total_internal_reflection) {
+  const sagitta::Refraction out =
+      sagitta::refract(sc.d, hit.normal, sc.n, sc.n_prime);
+  if (out.status == sagitta::RefractionStatus::total_internal_reflection) {
     return {Status::tir, hit, nan3};
   }
   return {Status::refracted, hit, out.direction};
@@ -218,12 +218,12 @@ int main() {
   std::string reported;
 
   std::printf("VAL-M0-001 m0_sphere_snell_analytic\n");
-  std::printf("compiler: %s %s\n", glass_build_info::compiler_id,
-              glass_build_info::compiler_version);
-  std::printf("build type: %s\n", glass_build_info::build_type);
+  std::printf("compiler: %s %s\n", sagitta_build_info::compiler_id,
+              sagitta_build_info::compiler_version);
+  std::printf("build type: %s\n", sagitta_build_info::build_type);
   std::printf("compile commands: as recorded in compile_commands.json, "
               "without dependency-file options\n");
-  for (const auto &entry : glass_build_info::compile_commands) {
+  for (const auto &entry : sagitta_build_info::compile_commands) {
     std::printf("compile command (%s): %s\n", entry.source, entry.command);
   }
 
@@ -248,7 +248,7 @@ int main() {
     // Residuals use only returned values and inputs, not the closed forms.
     bool ok = true;
     if (is_hit(sc.status) && is_hit(got.status)) {
-      const glass::Intersection &hit = got.intersection;
+      const sagitta::Intersection &hit = got.intersection;
       const Vec3 p = hit.point;
       const Vec3 on_line{0.0 + hit.t * sc.d.x, sc.y0 + hit.t * sc.d.y,
                          z0 + hit.t * sc.d.z};

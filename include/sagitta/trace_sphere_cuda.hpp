@@ -1,11 +1,11 @@
-#ifndef GLASS_TRACE_SPHERE_CUDA_HPP
-#define GLASS_TRACE_SPHERE_CUDA_HPP
+#ifndef SAGITTA_TRACE_SPHERE_CUDA_HPP
+#define SAGITTA_TRACE_SPHERE_CUDA_HPP
 
-#include "glass/sphere_trace.hpp"
+#include "sagitta/sphere_trace.hpp"
 
 #include <cstddef>
 
-namespace glass {
+namespace sagitta {
 
 // Versions are CUDA's packed integers: major * 1000 + minor * 10.
 struct CudaRuntime {
@@ -28,6 +28,6 @@ struct CudaRuntime {
                                      SphereTrace &trace, char *error,
                                      std::size_t error_capacity) noexcept;
 
-} // namespace glass
+} // namespace sagitta
 
 #endif

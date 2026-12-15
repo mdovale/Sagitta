@@ -1,11 +1,11 @@
-#ifndef GLASS_TRACE_SPHERE_METAL_HPP
-#define GLASS_TRACE_SPHERE_METAL_HPP
+#ifndef SAGITTA_TRACE_SPHERE_METAL_HPP
+#define SAGITTA_TRACE_SPHERE_METAL_HPP
 
-#include "glass/sphere_trace.hpp"
+#include "sagitta/sphere_trace.hpp"
 
 #include <cstddef>
 
-namespace glass {
+namespace sagitta {
 
 // Runs trace_sphere on the system default Metal device. On failure, writes a
 // NUL-terminated message into error when error_capacity > 0, and leaves trace
@@ -21,6 +21,6 @@ namespace glass {
                                      char *error,
                                      std::size_t error_capacity) noexcept;
 
-} // namespace glass
+} // namespace sagitta
 
 #endif

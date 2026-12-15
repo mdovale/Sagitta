@@ -1,11 +1,11 @@
-#include "glass/intersect.hpp"
+#include "sagitta/intersect.hpp"
 
 #include "vec3_ops.hpp"
 
 #include <cmath>
 #include <limits>
 
-namespace glass {
+namespace sagitta {
 namespace {
 
 using detail::dot;
@@ -66,4 +66,4 @@ Intersection intersect_sphere(double curvature, Vec3 origin,
       IntersectionStatus::hit, t_hit, p, {-c * p.x, -c * p.y, 1.0 - c * p.z}};
 }
 
-} // namespace glass
+} // namespace sagitta

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20.4...4.5)
 
-project(Glass LANGUAGES CXX)
+project(Sagitta LANGUAGES CXX)
 
 set(CMAKE_CXX_EXTENSIONS OFF)
 # CMP0155 is NEW under the 4.5 policy cap and would add a module-scanning
@@ -18,13 +18,13 @@ else()
                       "$<$<COMPILE_LANGUAGE:OBJCXX>:-Wall;-Wextra;-Wpedantic>")
 endif()
 
-add_library(glass_core STATIC src/intersect.cpp src/refract.cpp src/fan.cpp
+add_library(sagitta_core STATIC src/intersect.cpp src/refract.cpp src/fan.cpp
                                src/transfer.cpp)
-add_library(glass::core ALIAS glass_core)
-target_include_directories(glass_core PUBLIC include)
-target_compile_features(glass_core PUBLIC cxx_std_20)
+add_library(sagitta::core ALIAS sagitta_core)
+target_include_directories(sagitta_core PUBLIC include)
+target_compile_features(sagitta_core PUBLIC cxx_std_20)
 
-include(cmake/glass_gpu.cmake)
+include(cmake/sagitta_gpu.cmake)
 
 enable_testing()
 add_subdirectory(tests)

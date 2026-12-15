@@ -2,10 +2,10 @@
 // use the VAL-M0-001 closed forms. The 30-degree first surface uses the CPU
 // reference on the closed-form ray, then the plane formula on that ray.
 
-#include "glass/intersect.hpp"
-#include "glass/refract.hpp"
-#include "glass/transfer.hpp"
-#include "glass_l1_two_surface_fan_build_info.hpp"
+#include "sagitta/intersect.hpp"
+#include "sagitta/refract.hpp"
+#include "sagitta/transfer.hpp"
+#include "sagitta_l1_two_surface_fan_build_info.hpp"
 
 #include <algorithm>
 #include <array>
@@ -18,7 +18,7 @@
 
 namespace {
 
-using glass::Vec3;
+using sagitta::Vec3;
 
 constexpr double nan = std::numeric_limits<double>::quiet_NaN();
 constexpr Vec3 nan3{nan, nan, nan};
@@ -120,25 +120,25 @@ ExpectedTrace plane(double y0, double z0, double m, double n_dir, double mu) {
 
 ExpectedTrace reference_trace(Vec3 origin, Vec3 direction, double curvature,
                               double n, double n_prime) {
-  const glass::Intersection hit =
-      glass::intersect_sphere(curvature, origin, direction);
-  if (hit.status == glass::IntersectionStatus::miss) {
+  const sagitta::Intersection hit =
+      sagitta::intersect_sphere(curvature, origin, direction);
+  if (hit.status == sagitta::IntersectionStatus::miss) {
     return expected_miss;
   }
-  const glass::Refraction out =
-      glass::refract(direction, hit.normal, n, n_prime);
-  if (out.status == glass::RefractionStatus::total_internal_reflection) {
+  const sagitta::Refraction out =
+      sagitta::refract(direction, hit.normal, n, n_prime);
+  if (out.status == sagitta::RefractionStatus::total_internal_reflection) {
     return {Status::tir, hit.t, hit.point, hit.normal, nan3};
   }
   return {Status::refracted, hit.t, hit.point, hit.normal, out.direction};
 }
 
-Status from_intersection(glass::IntersectionStatus intersection,
-                         glass::RefractionStatus refraction) {
-  if (intersection == glass::IntersectionStatus::miss) {
+Status from_intersection(sagitta::IntersectionStatus intersection,
+                         sagitta::RefractionStatus refraction) {
+  if (intersection == sagitta::IntersectionStatus::miss) {
     return Status::miss;
   }
-  if (refraction == glass::RefractionStatus::total_internal_reflection) {
+  if (refraction == sagitta::RefractionStatus::total_internal_reflection) {
     return Status::tir;
   }
   return Status::refracted;
@@ -258,10 +258,10 @@ std::array<Sample, 4> make_samples() {
   }};
 }
 
-bool trace_one(const Sample &sample, glass::TwoSurfaceTrace &out) {
+bool trace_one(const Sample &sample, sagitta::TwoSurfaceTrace &out) {
   const double pupil[] = {sample.pupil_y};
-  glass::TwoSurfaceTrace traced[1]{};
-  if (!glass::trace_meridional_fan_two_surfaces(
+  sagitta::TwoSurfaceTrace traced[1]{};
+  if (!sagitta::trace_meridional_fan_two_surfaces(
           sample.field_deg, pupil, sample.pupil_radius_mm, sample.pupil_z_mm,
           kCurvature, kN, kNPrime, kThicknessMm, kCurvature2, kNAfter,
           traced)) {
@@ -277,22 +277,22 @@ int main() {
   int failures = 0;
   std::string reported;
   const auto samples = make_samples();
-  std::array<glass::TwoSurfaceTrace, 4> traced{};
+  std::array<sagitta::TwoSurfaceTrace, 4> traced{};
 
   std::printf("VAL-L1-004 l1_two_surface_fan_analytic\n");
-  std::printf("compiler: %s %s\n", glass_build_info::compiler_id,
-              glass_build_info::compiler_version);
-  std::printf("build type: %s\n", glass_build_info::build_type);
+  std::printf("compiler: %s %s\n", sagitta_build_info::compiler_id,
+              sagitta_build_info::compiler_version);
+  std::printf("build type: %s\n", sagitta_build_info::build_type);
   std::printf("compile commands: as recorded in compile_commands.json, "
               "without dependency-file options\n");
-  for (const auto &entry : glass_build_info::compile_commands) {
+  for (const auto &entry : sagitta_build_info::compile_commands) {
     std::printf("compile command (%s): %s\n", entry.source, entry.command);
   }
 
   {
     const double on_axis[] = {0.0, 1.0};
-    glass::TwoSurfaceTrace fan[2]{};
-    if (!glass::trace_meridional_fan_two_surfaces(
+    sagitta::TwoSurfaceTrace fan[2]{};
+    if (!sagitta::trace_meridional_fan_two_surfaces(
             0.0, on_axis, 10.0, -10.0, kCurvature, kN, kNPrime, kThicknessMm,
             kCurvature2, kNAfter, fan)) {
       std::printf("FAIL: on-axis fan rejected its inputs\n");
@@ -301,8 +301,8 @@ int main() {
       traced[0] = fan[0];
       traced[1] = fan[1];
       for (int i = 0; i < 2; ++i) {
-        const glass::TwoSurfaceTrace single =
-            glass::trace_meridional_two_surfaces(
+        const sagitta::TwoSurfaceTrace single =
+            sagitta::trace_meridional_two_surfaces(
                 samples[i].field_deg, samples[i].pupil_y,
                 samples[i].pupil_radius_mm, samples[i].pupil_z_mm, kCurvature,
                 kN, kNPrime, kThicknessMm, kCurvature2, kNAfter);
@@ -327,7 +327,7 @@ int main() {
   for (std::size_t i = 0; i < samples.size(); ++i) {
     const Sample &sample = samples[i];
     reported += sample.id;
-    const glass::TwoSurfaceTrace &got = traced[i];
+    const sagitta::TwoSurfaceTrace &got = traced[i];
     const double y0 = sample.pupil_y * sample.pupil_radius_mm;
     const Vec3 origin_exp{0.0, y0, sample.pupil_z_mm};
     const Status first = from_intersection(got.first.intersection.status,

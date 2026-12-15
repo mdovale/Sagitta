@@ -3,11 +3,11 @@
 // subtracts the thickness from the GPU point and copies the GPU direction.
 // The direction is not renormalized. There is no batch.
 
-#ifndef GLASS_L1_TWO_SURFACE_FAN_PARITY_HPP
-#define GLASS_L1_TWO_SURFACE_FAN_PARITY_HPP
+#ifndef SAGITTA_L1_TWO_SURFACE_FAN_PARITY_HPP
+#define SAGITTA_L1_TWO_SURFACE_FAN_PARITY_HPP
 
-#include "glass/sphere_trace.hpp"
-#include "glass/transfer.hpp"
+#include "sagitta/sphere_trace.hpp"
+#include "sagitta/transfer.hpp"
 
 #include <algorithm>
 #include <array>
@@ -18,7 +18,7 @@
 
 namespace l1_two_surface_fan_parity {
 
-using glass::Vec3;
+using sagitta::Vec3;
 
 constexpr double kThicknessMm = 10.0;
 constexpr double kCurvature2 = 0.0;
@@ -61,24 +61,24 @@ inline std::array<Sample, 4> make_samples() {
   }};
 }
 
-inline Status from_intersection(glass::IntersectionStatus intersection,
-                                glass::RefractionStatus refraction) {
-  if (intersection == glass::IntersectionStatus::miss) {
+inline Status from_intersection(sagitta::IntersectionStatus intersection,
+                                sagitta::RefractionStatus refraction) {
+  if (intersection == sagitta::IntersectionStatus::miss) {
     return Status::miss;
   }
-  if (refraction == glass::RefractionStatus::total_internal_reflection) {
+  if (refraction == sagitta::RefractionStatus::total_internal_reflection) {
     return Status::tir;
   }
   return Status::refracted;
 }
 
-inline Status from_trace(glass::TraceStatus status) {
+inline Status from_trace(sagitta::TraceStatus status) {
   switch (status) {
-  case glass::TraceStatus::refracted:
+  case sagitta::TraceStatus::refracted:
     return Status::refracted;
-  case glass::TraceStatus::total_internal_reflection:
+  case sagitta::TraceStatus::total_internal_reflection:
     return Status::tir;
-  case glass::TraceStatus::miss:
+  case sagitta::TraceStatus::miss:
     return Status::miss;
   }
   return Status::miss;
@@ -95,7 +95,7 @@ struct Promoted {
 inline Promoted promoted(double curvature, Vec3 origin, Vec3 direction,
                          double n, double n_prime) {
   const auto f = [](double value) {
-    return static_cast<double>(glass::round_to_fp32(value));
+    return static_cast<double>(sagitta::round_to_fp32(value));
   };
   return {f(curvature),
           {f(origin.x), f(origin.y), f(origin.z)},
@@ -139,7 +139,7 @@ inline bool report(const char *label, double value, double tolerance) {
 }
 
 inline bool report_surface(const char *prefix, const Promoted &in,
-                           const glass::SphereTrace &got,
+                           const sagitta::SphereTrace &got,
                            Status expected_status, Status got_status,
                            double t_ref, Vec3 point_ref, Vec3 normal_ref,
                            Vec3 direction_ref) {
@@ -195,15 +195,15 @@ template <typename Launch> int run(Launch launch) {
 
   for (const Sample &sample : make_samples()) {
     reported += sample.id;
-    const glass::TwoSurfaceTrace expected =
-        glass::trace_meridional_two_surfaces(
+    const sagitta::TwoSurfaceTrace expected =
+        sagitta::trace_meridional_two_surfaces(
             sample.field_deg, sample.pupil_y, sample.pupil_radius_mm,
             sample.pupil_z_mm, sample.curvature, sample.n, sample.n_prime,
             kThicknessMm, kCurvature2, kNAfter);
     const Status expected_first = from_intersection(
         expected.first.intersection.status, expected.first.refraction.status);
 
-    glass::SphereTrace first{};
+    sagitta::SphereTrace first{};
     if (!launch(sample.curvature, expected.first.ray.origin,
                 expected.first.ray.direction, sample.n, sample.n_prime, first,
                 error, sizeof error)) {
@@ -233,7 +233,7 @@ template <typename Launch> int run(Launch launch) {
       const Vec3 origin2{first.point.x, first.point.y,
                          first.point.z - kThicknessMm};
       const Vec3 direction2 = first.direction;
-      glass::SphereTrace second{};
+      sagitta::SphereTrace second{};
       if (!launch(kCurvature2, origin2, direction2, sample.n_prime, kNAfter,
                   second, error, sizeof error)) {
         std::printf("  FAIL: surface 2: %s\n", error);
