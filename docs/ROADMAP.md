@@ -1,6 +1,6 @@
 # Roadmap
 
-Milestones run in order. M0, M1, L1, L2, L3 and L4 are complete. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
+Milestones run in order. M0, M1, L1, L2, L3, L4 and L5 are complete. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
 
 ## M0
 
@@ -44,11 +44,17 @@ Milestones run in order. M0, M1, L1, L2, L3 and L4 are complete. Each later item
 - Spec: [image_quality](kernels/image_quality.md) and [VAL-L4-001](VALIDATION.md#val-l4-001-meridional-image-quality).
 - **Exit criterion:** met. `l4_image_quality_analytic` reports the absolute differences. The regression bounds stay the words "to be set by measurement". The accuracy requirement stays unset.
 
+## L5
+
+**Status: complete.** Reproduce a published reference design. The test traces one published plano-convex lens, object at infinity, on axis, through the existing `trace_meridional_two_surfaces`. It is CPU fp64. It adds no library function, no kernel, and no GPU implementation.
+
+- Spec: [reference_design](kernels/reference_design.md) and [VAL-L5-001](VALIDATION.md#val-l5-001-published-plano-convex-lens).
+- **Exit criterion:** met. `l5_reference_design_analytic` reports the absolute differences, including `|z_cross - z_cross_formula|`. The regression bounds stay the words "to be set by measurement". The accuracy requirement stays unset.
+
 ## Later
 
 One sentence each. No exit criteria, no design.
 
-- **L5.** Reproduce a published reference design.
 - **L6.** Build the lens optimizer.
 - **L7.** Publish a performance report across both backends.
 - **L8.** Build a real-time viewer.

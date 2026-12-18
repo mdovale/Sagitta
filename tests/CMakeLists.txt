@@ -226,6 +226,34 @@ target_include_directories(l4_image_quality_analytic PRIVATE "${build_info_dir}"
 target_link_libraries(l4_image_quality_analytic PRIVATE sagitta::core)
 add_test(NAME l4_image_quality_analytic COMMAND l4_image_quality_analytic)
 
+set(l5_build_info
+    "${build_info_dir}/sagitta_l5_reference_design_analytic_build_info.hpp")
+get_target_property(l5_sources sagitta_core SOURCES)
+list(TRANSFORM l5_sources PREPEND "${PROJECT_SOURCE_DIR}/")
+list(APPEND l5_sources
+     "${CMAKE_CURRENT_SOURCE_DIR}/l5_reference_design_analytic.cpp")
+list(JOIN l5_sources "|" l5_sources_arg)
+
+add_custom_command(
+  OUTPUT "${l5_build_info}"
+  COMMAND
+    "${CMAKE_COMMAND}" "-DCOMMANDS_FILE=${compile_commands}"
+    "-DOUTPUT=${l5_build_info}" "-DSOURCES=${l5_sources_arg}"
+    "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+    "-DCOMPILER_ID=${CMAKE_CXX_COMPILER_ID}"
+    "-DCOMPILER_VERSION=${CMAKE_CXX_COMPILER_VERSION}"
+    "-DBUILD_TYPE=$<CONFIG>" -P "${build_info_script}"
+  DEPENDS ${build_info_depends}
+  COMMENT "Recording compile commands for l5_reference_design_analytic"
+  VERBATIM)
+
+add_executable(l5_reference_design_analytic l5_reference_design_analytic.cpp
+                                            "${l5_build_info}")
+target_include_directories(l5_reference_design_analytic
+                           PRIVATE "${build_info_dir}")
+target_link_libraries(l5_reference_design_analytic PRIVATE sagitta::core)
+add_test(NAME l5_reference_design_analytic COMMAND l5_reference_design_analytic)
+
 if(TARGET sagitta_metal)
   set(metal_info "${build_info_dir}/sagitta_metal_build_info.hpp")
   add_custom_command(

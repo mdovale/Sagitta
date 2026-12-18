@@ -661,3 +661,72 @@ While a regression bound remains the words "to be set by measurement", the size 
 A misreading of z_i, of the sphere quadratic, or of either sum, copied into both the library and this test, makes the corresponding difference small and is not caught. The library body is the trace plus the sums in [image_quality](kernels/image_quality.md). A body that is only the closed form is not this function.
 
 - Tolerance: `|z_image - z_formula|` and `|radius - radius_formula|`, in mm; `|spot_x - spot_x_formula|` and `|spot_y - spot_y_formula|`, in mm, for each pupil coordinate; `|opd - opd_formula|`, in mm, for each pupil coordinate; and `|mtf - mtf_formula|`, dimensionless, for geometric MTF at ξ = 0 and ξ = 1 and for FFT MTF at q = 0 and q = 1, are "to be set by measurement". A refracted status, a finite smallest s ≥ 0, a chief OPD equal to 0, and a zero-frequency MTF equal to 1 are acceptance conditions, not tolerances. This case writes no numeric tolerance.
+
+## VAL-L5-001: Published plano-convex lens
+
+- Status: Implemented
+- Test name: `l5_reference_design_analytic`
+- Milestone: L5
+- Purpose: one CPU fp64 test traces one published plano-convex lens, object at infinity, on axis, through the existing function `trace_meridional_two_surfaces`, and reports the absolute differences from the test's own closed form.
+- Provenance: PROV-0022 and PROV-0023 in [CLEAN_ROOM.md](CLEAN_ROOM.md#provenance-log). The trace is PROV-0013 and PROV-0002. This case adds no kernel and no host function. The page is [reference_design](kernels/reference_design.md).
+
+### Design
+
+The design is problem 1(k) in James P. C. Southall, *Mirrors, Prisms and Lenses: A Text-Book of Geometrical Optics*, enlarged and revised edition, The Macmillan Company, New York, 1923, Chapter XI, Problems, book pages 384–385. The problem states: glass lenses surrounded by air `(n=1, n'=1.5)`. Item (k) states: "A plano-convex lens with its curved surface, of radius 5 cm., turned towards the incident light; d=+5 cm."
+
+The curved surface is the first surface. It is convex toward the incident light, so its centre lies at +z from the vertex. That is `R = +50` mm and curvature `c = 1.0/50.0` mm⁻¹. The second surface is the plane, `c₂ = 0`. The thickness is positive toward +z, `τ = 50` mm. The glass index is `n′ = 1.5`. Air on both sides is `n = 1` and `n″ = 1`. Each of 50, 1, and 1.5 is the nearest fp64 value of that decimal. One centimetre is ten millimetres, so the book's 5 cm is 50 mm.
+
+The book's answer row for this item is the author's paraxial cardinal-point result. It is not an expected value of this case. The test does not read an answer-row length.
+
+### Ray
+
+The pupil is an input disk. The book does not give a pupil, a field, or a ray height. The test uses field 0 degrees, pupil radius 10 mm, pupil plane −10 mm, and `Py = 1`, so the ray height is `y₀ = 10` mm. Those four numbers are test inputs. The ray is the existing ray: origin `(0, y₀, z_p)`, direction `(0, sin θ, cos θ)` with `θ = 0`, so the direction is `(0, 0, 1)`. The direction is not renormalized. There is no tilt, no decenter, and no finite object.
+
+The call is `trace_meridional_two_surfaces` with `field_deg = 0`, `pupil_y = 1`, `pupil_radius_mm = 10`, `pupil_z_mm = -10`, `curvature = 1.0/50.0`, `n = 1`, `n_prime = 1.5`, `thickness_mm = 50`, `curvature_2 = 0`, `n_after = 1`.
+
+### Closed form
+
+The performance number is `z_cross`, in mm: the distance from the second vertex to the axis crossing of the outgoing ray. The test recomputes it from the published prescription by the closed form below. It does not obtain the expected value by calling `trace_meridional_two_surfaces`, `intersect_sphere`, or `refract`.
+
+With `μ₁ = n/n′`, `s = √(1 − c² y₀²)`, and `z₀ = −10` mm:
+
+- `z_s = c y₀² / (1 + s)`, `t₁ = z_s − z₀`, `P₁ = (0, y₀, z_s)`, `n̂₁ = (0, −c y₀, s)`;
+- `k₁ = 1 − μ₁² c² y₀²`, `M₁ = −c y₀ (√k₁ − μ₁ s)`, `N₁ = μ₁ + s (√k₁ − μ₁ s)`, `d₁′ = (0, M₁, N₁)`;
+- transfer `P₀₂ = (0, y₀, z_s − τ)`, direction copied and not renormalized;
+- plane, `μ₂ = n′/n″`: `t₂ = (τ − z_s) / N₁`, `P₂ = (0, y₀ + t₂ M₁, 0)`, `k₂ = 1 − μ₂² M₁²`, `M₂ = μ₂ M₁`, `N₂ = √k₂`, `d₂′ = (0, M₂, N₂)`;
+- `z_cross = −P₂_y N₂ / M₂`.
+
+This is the VAL-M0-001 axis-parallel form, the VAL-L1-003 transfer, and the VAL-M0-001 plane form, evaluated in the test at the published `c`, `τ`, and indices. The library value of `z_cross` is that same last quotient applied to the library's second-surface point and direction.
+
+### Reported error
+
+The test prints:
+
+- a header `VAL-L5-001 l5_reference_design_analytic`;
+- the compiler id and version, the build type, and the compile command, in the same role as the header of `l4_image_quality_analytic`;
+- one input line `inputs radius_cm 5 thickness_cm 5 n 1 n_prime 1.5 n_after 1 curvature <c> thickness_mm 50 field_deg 0 pupil_radius_mm 10 pupil_z_mm -10 Py 1`, each value with `%.17g`;
+- `surface1 status refracted t <t> t_formula <tf> |t - t_formula| <d> (tolerance to be set by measurement) max|P - P_formula| <dp> (tolerance to be set by measurement) max|d_prime - d_prime_formula| <dd> (tolerance to be set by measurement)`;
+- `transfer |y - y_formula| <dy> (tolerance to be set by measurement) |z - z_formula| <dz> (tolerance to be set by measurement) max|d - d_formula| <dd> (tolerance to be set by measurement)`;
+- `surface2 status refracted t <t> t_formula <tf> |t - t_formula| <d> (tolerance to be set by measurement) max|P - P_formula| <dp> (tolerance to be set by measurement) max|d_prime - d_prime_formula| <dd> (tolerance to be set by measurement)`;
+- `z_cross <z> z_cross_formula <zf> |z_cross - z_cross_formula| <d> (tolerance to be set by measurement)`;
+- a final line `result: pass, 0 failure(s)` or `result: FAIL, <N> failure(s)`.
+
+Every printed value uses `%.17g`. `z_cross` is the performance number. The other printed differences are the trace of the same prescription.
+
+### Acceptance
+
+The test exits non-zero, and fails, if any of the following is true:
+
+1. any required line is missing;
+2. either surface status is not refracted;
+3. a printed value or a printed absolute difference is not finite;
+4. an x component of either intersection point or either direction is not 0;
+5. the test's own closed form has `k₁ < 0`, `k₂ < 0`, `t₁ ≤ 0`, `t₂ ≤ 0`, `N₁ = 0`, or `M₂ = 0`.
+
+While a regression bound remains the words "to be set by measurement", the size of a finite absolute difference does not exit non-zero. The test passes when it prints the required lines and exits 0.
+
+`|t - t_formula|` compares each library intersection distance with the test's own `t₁` or `t₂`, in mm. `max|P - P_formula|` compares each library intersection point with the test's own `P₁` or `P₂`, in mm. `max|d_prime - d_prime_formula|` compares each library refracted direction with the test's own `d₁′` or `d₂′`. `|y - y_formula|` and `|z - z_formula|` compare the library transferred origin with the test's own `P₀₂`, in mm. `max|d - d_formula|` compares the library transferred direction with the test's own `d₁′`. `|z_cross - z_cross_formula|` compares the axis-crossing distance formed from the library point and direction with the test's own `z_cross`, in mm. All of those are regression bounds. The accuracy requirement stays unset.
+
+A bug shared with `intersect_sphere` and `refract` keeps the point and direction differences small. That limit is the one already recorded for the VAL-M0-001 algebra. The final quotient for `z_cross` is written in the test for both the library outputs and the closed form, so a mistake in that quotient alone stays small. The point and direction comparisons do not use that quotient. The book's paraxial row is a different quantity from this finite-height ray, so agreement with that row is not evidence about `z_cross`.
+
+- Tolerance: `|t - t_formula|` at surface 1 and at surface 2, in mm; `max|P - P_formula|` at surface 1 and at surface 2, in mm; `max|d_prime - d_prime_formula|` at surface 1 and at surface 2, dimensionless; `|y - y_formula|` and `|z - z_formula|`, in mm; `max|d - d_formula|`, dimensionless; and `|z_cross - z_cross_formula|`, in mm, are "to be set by measurement". A refracted status on both surfaces, finite printed values, and a zero x component are acceptance conditions, not tolerances. This case writes no numeric tolerance.
