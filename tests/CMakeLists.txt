@@ -282,6 +282,30 @@ target_include_directories(l6_plano_curvature_analytic
 target_link_libraries(l6_plano_curvature_analytic PRIVATE sagitta::core)
 add_test(NAME l6_plano_curvature_analytic COMMAND l6_plano_curvature_analytic)
 
+set(l8_build_info "${build_info_dir}/sagitta_l8_spot_viewer_build_info.hpp")
+get_target_property(l8_sources sagitta_core SOURCES)
+list(TRANSFORM l8_sources PREPEND "${PROJECT_SOURCE_DIR}/")
+list(APPEND l8_sources "${CMAKE_CURRENT_SOURCE_DIR}/l8_spot_viewer.cpp")
+list(JOIN l8_sources "|" l8_sources_arg)
+
+add_custom_command(
+  OUTPUT "${l8_build_info}"
+  COMMAND
+    "${CMAKE_COMMAND}" "-DCOMMANDS_FILE=${compile_commands}"
+    "-DOUTPUT=${l8_build_info}" "-DSOURCES=${l8_sources_arg}"
+    "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+    "-DCOMPILER_ID=${CMAKE_CXX_COMPILER_ID}"
+    "-DCOMPILER_VERSION=${CMAKE_CXX_COMPILER_VERSION}"
+    "-DBUILD_TYPE=$<CONFIG>" -P "${build_info_script}"
+  DEPENDS ${build_info_depends}
+  COMMENT "Recording compile commands for l8_spot_viewer"
+  VERBATIM)
+
+add_executable(l8_spot_viewer l8_spot_viewer.cpp "${l8_build_info}")
+target_include_directories(l8_spot_viewer PRIVATE "${build_info_dir}")
+target_link_libraries(l8_spot_viewer PRIVATE sagitta::core)
+add_test(NAME l8_spot_viewer COMMAND l8_spot_viewer)
+
 if(TARGET sagitta_metal)
   set(metal_info "${build_info_dir}/sagitta_metal_build_info.hpp")
   add_custom_command(

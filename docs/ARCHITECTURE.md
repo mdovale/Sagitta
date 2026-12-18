@@ -1,6 +1,6 @@
 # Architecture
 
-Scope: milestone L7, the existing single-ray `trace_sphere` kernel timed on Metal and on CUDA. This document is rewritten when the milestone changes. Work beyond L7 is listed by name in [Later items](#later-items) and designed nowhere in this repository.
+Scope: milestone L8, the current spots drawn into an offscreen image. This document is rewritten when the milestone changes. No milestone follows L8.
 
 ## Glossary
 
@@ -66,13 +66,21 @@ The clock is `std::chrono::steady_clock`. The host interval includes the wait th
 
 The report is recorded at [VAL-L7-001](../artifacts/VAL-L7-001/2026-12-18_65a8408/README.md), one record for each backend, measured at `65a840870e0047de0947f11ffac0cd6e5dd8fc9d0a39953054696c7c37b7b936`. The Mac and MAGI-PC differ in hardware and in software, so a comparison of those records cannot be attributed to the backend alone. The report does not rank the backends.
 
+## What L8 adds
+
+L8 draws the spot coordinates `image_quality_meridional` already returns into one offscreen image. The image is a 32 by 32 array of bytes in the test `l8_spot_viewer`. Byte 0 is clear. Byte 1 is a mark. The image is that array. It is not a window, not a file, and not a Metal texture. The test links `sagitta::core` only. It is not a public function. It has no Metal implementation and no CUDA implementation. It does not change `image_quality_meridional` or any other function. It does not change the inputs, expected values, or tolerances of VAL-M0-001 through VAL-L7-001.
+
+The frame loop runs twice, and both iterations run the same body. Each iteration reads that iteration's pupil span, calls `image_quality_meridional`, clears the image, and marks the current spots. Frame 1 uses pupil coordinates −1, 0, and 1. Frame 2 uses 0. The other scalars are the VAL-L4-001 fan. The test opens no window. The executable prints no time and no frame rate. No milestone follows L8.
+
+[VAL-L8-001](VALIDATION.md#val-l8-001-real-time-spot-image) is the test `l8_spot_viewer`. The test maps a fresh call with its own copy of the pixel formula. `|spot_x - spot_x_fresh|` and `|spot_y - spot_y_fresh|` stay the words "to be set by measurement". The accuracy requirement stays unset. The mapping constants are not tolerances.
+
 ## What this code must not depend on
 
-The reference library must not depend on a GPU API, Python, a third-party library, an automatic-differentiation library, an FFT library, a glass catalog, file I/O, or global mutable state. Adding a dependency requires the maintainer. The seven dispersion coefficients are literals. That function does not read a data file at run time. The curvature adjoint calls no external library. The image-quality sums are direct. A GPU backend follows the M1 rule: platform SDK only, and no change to the reference made so that the backend matches it. The L5 case adds no dependency and no library function. The L6 search adds no dependency. The L7 benchmark adds no dependency and no library function.
+The reference library must not depend on a GPU API, Python, a third-party library, an automatic-differentiation library, an FFT library, a glass catalog, file I/O, or global mutable state. Adding a dependency requires the maintainer. The seven dispersion coefficients are literals. That function does not read a data file at run time. The curvature adjoint calls no external library. The image-quality sums are direct. A GPU backend follows the M1 rule: platform SDK only, and no change to the reference made so that the backend matches it. The L5 case adds no dependency and no library function. The L6 search adds no dependency. The L7 benchmark adds no dependency and no library function. The L8 viewer adds no dependency, no window library, and no library function.
 
 ## Precision
 
-The dispersion function, the curvature adjoint, the image-quality products, and the curvature search are fp64 on the host. The fan, the two-surface trace, and the GPU kernels are unchanged. L5 is that existing two-surface trace, CPU fp64, with no new function. L6 is the bracket search, CPU fp64, with no GPU implementation. The accuracy requirement and the other unset axes in [NUMERICS.md](NUMERICS.md#precision-policy) stay unset. VAL-L2-001, VAL-L3-001, VAL-L4-001, VAL-L5-001, and VAL-L6-001 do not set a numeric tolerance. VAL-L7-001 does not set a numeric tick tolerance. Its optical bounds stay the VAL-M1-001 bounds.
+The dispersion function, the curvature adjoint, the image-quality products, and the curvature search are fp64 on the host. The fan, the two-surface trace, and the GPU kernels are unchanged. L5 is that existing two-surface trace, CPU fp64, with no new function. L6 is the bracket search, CPU fp64, with no GPU implementation. The accuracy requirement and the other unset axes in [NUMERICS.md](NUMERICS.md#precision-policy) stay unset. VAL-L2-001, VAL-L3-001, VAL-L4-001, VAL-L5-001, and VAL-L6-001 do not set a numeric tolerance. VAL-L7-001 does not set a numeric tick tolerance. Its optical bounds stay the VAL-M1-001 bounds. VAL-L8-001 does not set a numeric tolerance. The mapping constants are not tolerances.
 
 ## Invariants
 
@@ -91,9 +99,7 @@ Violating one of these is a bug.
 
 ## Later items
 
-Named here without design. Each is one sentence in [ROADMAP.md](ROADMAP.md#later) and is designed only when its milestone starts.
-
-- A real-time viewer.
+No milestone follows L8.
 
 ## Risks
 
@@ -107,3 +113,4 @@ Named here without design. Each is one sentence in [ROADMAP.md](ROADMAP.md#later
 8. **A shared trace can hide.** The point and direction differences compare the library with the test's own axis-parallel form, transfer, and plane form. A bug shared with `intersect_sphere` and `refract` keeps those differences small. That limit is the one already recorded for the VAL-M0-001 algebra. The quotient for `z_cross` is written in the test for both the library point and direction and the closed form, so a mistake in that quotient alone stays small. The point and direction comparisons do not use that quotient. The book's paraxial cardinal-point row is a different quantity from this finite-height ray, so agreement with that row is not evidence about `z_cross`. VAL-L5-001 sets no numeric tolerance.
 9. **A shared direction can hide, and the plane merit ignores the point.** A bug shared with `intersect_sphere` and `refract` can move the traced direction and, if the same algebra is copied into the test, the target. That limit is the one already recorded for the VAL-M0-001 algebra. The merit uses the outgoing direction cosine. For this plane second surface, `M₂` does not use the hit point, so a transfer error that changes only the point can leave the merit unchanged. VAL-L5-001 compares that point. The test checks the first two sample locations and the argmin inside the reported bracket. It does not replay the later bracket nodes. A body that skips the stated update can still satisfy those checks. The kernel page requires the update. VAL-L6-001 sets no numeric tolerance. This exit states no convergence rate.
 10. **The host interval is not device-only kernel time.** The existing launch creates its device objects on every call and waits before it returns. A reader who treats the tick count as device-only kernel time is reading a quantity this report does not claim. The VAL-M1-001 comparison can share a bug with `intersect_sphere` and `refract`. That limit is the one already recorded for that algebra. A comparison of the two backend records cannot be attributed to the backend alone, because the machines differ in hardware and in software. VAL-L7-001 sets no numeric tick tolerance.
+11. **A shared pixel formula can hide.** The test maps a fresh call with its own copy of the pixel formula. A typo copied into both copies keeps the mark on the expected pixel. VAL-L4-001 remains the optical comparison and is unchanged. `|spot_x - spot_x_fresh|` compares the millimetres the viewer mapped with that fresh call. While that bound stays the words "to be set by measurement", the size of a finite difference does not fail the test. A miss of the expected pixel does. VAL-L8-001 sets no numeric tolerance.

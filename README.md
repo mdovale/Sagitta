@@ -4,7 +4,7 @@ Goal: a differentiable, GPU-native optical simulation engine and lens optimizer,
 
 ## Status
 
-M0, M1, L1, L2, L3, L4, L5, L6 and L7 exit criteria are met. L1 is a meridional fan through two spherical surfaces, on the CPU reference and in fp32. L2 is a CPU fp64 dispersion model for fused silica. L3 is a CPU fp64 partial derivative of intersection distance with respect to curvature on one ray. L4 is a CPU fp64 spot diagram, wavefront, geometric MTF, and FFT MTF for one meridional fan through one spherical surface. L5 traces one published plano-convex lens, object at infinity, on axis, with the existing two-surface function. L6 searches one curvature of that lens with a CPU fp64 bracket search. Those tests print their error. The L1 measurements are recorded and the tolerances are set (see [Results](#results)). The L2, L3, L4, L5, and L6 regression bounds are to be set by measurement. L7 times the existing single-ray `trace_sphere` kernel on Metal and on CUDA. The L7 report is the [VAL-L7-001](artifacts/VAL-L7-001/2026-12-18_65a8408/README.md) artifact. This page states no speed number.
+M0, M1, L1, L2, L3, L4, L5, L6, L7 and L8 exit criteria are met. L1 is a meridional fan through two spherical surfaces, on the CPU reference and in fp32. L2 is a CPU fp64 dispersion model for fused silica. L3 is a CPU fp64 partial derivative of intersection distance with respect to curvature on one ray. L4 is a CPU fp64 spot diagram, wavefront, geometric MTF, and FFT MTF for one meridional fan through one spherical surface. L5 traces one published plano-convex lens, object at infinity, on axis, with the existing two-surface function. L6 searches one curvature of that lens with a CPU fp64 bracket search. Those tests print their error. The L1 measurements are recorded and the tolerances are set (see [Results](#results)). The L2, L3, L4, L5, and L6 regression bounds are to be set by measurement. L7 times the existing single-ray `trace_sphere` kernel on Metal and on CUDA. The L7 report is the [VAL-L7-001](artifacts/VAL-L7-001/2026-12-18_65a8408/README.md) artifact. L8 draws the current spots from `image_quality_meridional` into an offscreen image. The test opens no window. The L8 spot-difference bounds are to be set by measurement. This page states no speed number.
 
 ## Why
 
@@ -58,7 +58,7 @@ On Apple, the configure also builds `m1_sphere_snell_parity_metal` when `xcrun m
 ## Documentation
 
 - [docs/ROADMAP.md](docs/ROADMAP.md): milestones and exit criteria.
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): invariants, what stands through L6, the L7 report, and their risks.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): invariants, what stands through L7, the L8 viewer, and their risks.
 - [docs/NUMERICS.md](docs/NUMERICS.md): units, coordinates, sign conventions, and precision policy.
 - [docs/VALIDATION.md](docs/VALIDATION.md): test specifications.
 - [docs/BENCHMARKING.md](docs/BENCHMARKING.md): the rule for performance claims.

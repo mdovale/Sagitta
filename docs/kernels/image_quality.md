@@ -84,10 +84,12 @@ The function is fp64 on the host. No compensated or double-single arithmetic is 
 
 [VAL-L4-001](../VALIDATION.md#val-l4-001-meridional-image-quality). The test executable contains the paraxial quotient, the axis-parallel closed form, the plane, the sphere, and both sums as its own expressions. It does not obtain `z_formula`, the spot, the OPD, or either `mtf_formula` by calling `image_quality_meridional`.
 
+[VAL-L8-001](../VALIDATION.md#val-l8-001-real-time-spot-image). The test `l8_spot_viewer` draws the current spots into a 32 by 32 image for two frames. The image is a byte array in the test. There is no window.
+
 ## Parity
 
 No Metal implementation. No CUDA implementation. No parity test.
 
 ## Provenance
 
-PROV-0020 for the reference-sphere centre and radius. PROV-0021 for the host function. The trace is PROV-0002. The OPD sign is the Decided row in [NUMERICS.md](../NUMERICS.md). [ADR-0004](../adr/0004-reference-sphere-and-mtf.md) records the axial reference point, the phase, and the two sums.
+PROV-0020 for the reference-sphere centre and radius. PROV-0021 for the host function. The trace is PROV-0002. The OPD sign is the Decided row in [NUMERICS.md](../NUMERICS.md). [ADR-0004](../adr/0004-reference-sphere-and-mtf.md) records the axial reference point, the phase, and the two sums. PROV-0026 for the viewer and VAL-L8-001.

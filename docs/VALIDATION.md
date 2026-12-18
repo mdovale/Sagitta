@@ -866,3 +866,72 @@ The test exits non-zero, and fails, if any of the following is true:
 The size of a finite tick count, including zero, does not fail the test. The warmup count is excluded from the minimum, the median, and the maximum. No timed repetition is discarded.
 
 - Tolerance: the optical quantities use the VAL-M1-001 bounds, unchanged: 8e-6 mm for `|t − t_ref|`, max `|P − P_ref|`, and `|F(P)|`; 8e-7 mm for `|P − (P₀ + t·d)|`; 2e-7 for max `|n̂ − n̂_ref|`, max `|d′ − d′_ref|`, and `||d′| − 1|`; 8e-8 for the Snell residual; 0 for `|P_x|` and `|d′_x|`. The elapsed tick count, in `steady_clock` ticks, is "to be set by measurement". A nonnegative tick count, a status match, a finite optical value, a present sub-case, a successful launch, and a summary that matches the sorted samples are acceptance conditions, not tolerances. This case writes no numeric tick tolerance. The accuracy requirement stays unset.
+
+## VAL-L8-001: Real-time spot image
+
+- Status: Implemented
+- Test name: `l8_spot_viewer`
+- Milestone: L8
+- Purpose: the test executable presents the spot coordinates `image_quality_meridional` already computes as one offscreen image, and each frame is the image of the spots from the call made in that iteration.
+- Provenance: PROV-0026 in [CLEAN_ROOM.md](CLEAN_ROOM.md#provenance-log). The spots are PROV-0021. The trace is PROV-0002. The reference-sphere geometry is PROV-0020. The page is [image_quality](kernels/image_quality.md).
+
+### Image
+
+The viewer owns one image, 32 by 32 pixels, one byte per pixel, row-major, in `tests/l8_spot_viewer.cpp`. Byte 0 is clear. Byte 1 is a mark. The image is that array. It is not a window, not a file, and not a Metal texture. The test links `sagitta::core` only. It is not a public function. It has no Metal implementation and no CUDA implementation. It does not change `image_quality_meridional` or any other function.
+
+Each frame clears every byte to 0, then marks one pixel per current spot. With `std::lround` from `<cmath>`:
+
+- `pixel_x = 16 + std::lround(spot_x_mm * 16.0)`
+- `pixel_y = 16 - std::lround(spot_y_mm * 16.0)`
+- the byte index is `pixel_y * 32 + pixel_x`
+
+`16`, `32`, and `16.0` are mapping constants. They are not tolerances and they are not an accuracy requirement. Optical +y decreases `pixel_y`. The viewer writes a mark only when the status is `evaluated` and both indices lie in `0 .. 31`. The test contains the same two formulas in its own function. That function does not call the viewer's mapping, and it does not read a mark to discover the expected index. It maps the spots from a fresh `image_quality_meridional` call.
+
+### Frames
+
+The frame loop iterates twice, and both iterations run the same body. The body reads the pupil span current for that iteration, calls `image_quality_meridional`, clears the image, and marks the current spots. `frames 2` is the iteration count. It is not a rate. The executable prints no time, no period, and no frame rate. The test does not open a window.
+
+Frame 1's pupil coordinates are the decimals −1, 0, and 1, in that order. Frame 2's pupil coordinate is the decimal 0 only. The other scalars are the VAL-L4-001 fan, used as call inputs and not as a change to that case. Field is 0 degrees. Pupil radius is the decimal 10 mm. Pupil plane is the decimal −10 mm. Curvature is the fp64 quotient `1.0/50.0`. `n` is 1 and `n_prime` is 1.5. The axial reference point is the decimal 10 mm. The wavelength is the decimal 0.5 µm. Each decimal is the nearest fp64 value. The ray direction stays `(0, sin θ, cos θ)` with θ = 0. The pupil stays an input disk. The frequency span and the FFT-bin span are empty on both frames, and the MTF output spans are empty. The viewer does not draw `opd_mm`, `geo_mtf`, `fft_mtf`, `z_image_mm`, or `radius_mm`.
+
+The fresh spots are a separate call, made by the test with that frame's inputs. The expected pixel comes from the test's mapping of those fresh spots. `pixel_x` and `pixel_y` on a sample line are that mapping. `mark` is the byte read at that index. The printed status word `refracted` is the word VAL-L4-001 already prints for `ImageQualityStatus::evaluated`. `marked_count` is the number of bytes equal to 1 after that frame.
+
+### Reported error
+
+The test prints:
+
+- a header `VAL-L8-001 l8_spot_viewer`;
+- the compiler id and version, the build type, and the compile command, in the same role as VAL-L4-001;
+- `frames 2`;
+- `image width 32 height 32 clear 0 mark 1 origin_x 16 origin_y 16 scale 16`;
+- one scalar line `inputs field_deg 0 pupil_radius_mm 10 pupil_z_mm -10 curvature <c> n 1 n_prime 1.5 reference_z_mm 10 wavelength_um 0.5`, each value with `%.17g`;
+- `frame 1 pupil_count 3 Py -1 0 1 marked_count 3`, the three pupil values with `%.17g`;
+- for each frame-1 sample, in pupil order, `frame 1 sample Py <py> status refracted spot_x <x> spot_y <y> spot_x_fresh <xf> spot_y_fresh <yf> pixel_x <ix> pixel_y <iy> mark 1`, each millimetre with `%.17g` and each index as a decimal integer;
+- for each of those samples, `frame 1 |spot_x - spot_x_fresh| <d> (tolerance to be set by measurement)` and the same line for `|spot_y - spot_y_fresh|`;
+- `frame 2 pupil_count 1 Py 0 marked_count 1`, that pupil value with `%.17g`;
+- `frame 2 sample Py <py> status refracted spot_x <x> spot_y <y> spot_x_fresh <xf> spot_y_fresh <yf> pixel_x <ix> pixel_y <iy> mark 1`;
+- `frame 2 |spot_x - spot_x_fresh| <d> (tolerance to be set by measurement)` and the same line for `|spot_y - spot_y_fresh|`;
+- for each frame-1 expected pixel that is not frame 2's expected pixel, `frame 2 marginal pixel_x <ix> pixel_y <iy> mark 0`;
+- `result: pass, 0 failure(s)` or `result: FAIL, <N> failure(s)`.
+
+### Acceptance
+
+The test exits non-zero, and fails, if any of the following is true:
+
+1. any required line is missing;
+2. the frame body runs a count other than 2;
+3. `image_quality_meridional` returns false on either frame;
+4. a presented status is not `evaluated`;
+5. a viewer spot, a fresh spot, or a printed absolute difference is not finite;
+6. an expected pixel index lies outside `0 .. 31`;
+7. two expected pixels of the same frame are the same index;
+8. the byte at an expected pixel is not 1;
+9. `marked_count` is not 3 on frame 1, or not 1 on frame 2;
+10. a frame-1 marginal pixel is still 1 on frame 2.
+
+A finite absolute difference, of any size, does not by itself fail. An `evaluated` status, a finite spot, a mark on the test's expected pixel, a `marked_count` equal to the current pupil count, and a clear marginal pixel on frame 2 are acceptance conditions, not tolerances.
+
+`|spot_x - spot_x_fresh|` and `|spot_y - spot_y_fresh|` compare the millimetres the viewer mapped with the fresh call, in mm. Both regression bounds are the words "to be set by measurement". The accuracy requirement stays unset. While a bound remains those words, the size of a finite absolute difference does not exit non-zero. A miss of the expected pixel does exit non-zero.
+
+The fresh call uses the same function as the viewer, so a bug in the function moves both pixels together and keeps the mark matched. VAL-L4-001 remains the optical comparison and is unchanged. A mapping typo copied into both the viewer and the test keeps the mark matched as well. This case requires the two copies of the formula above.
+
+- Tolerance: `|spot_x - spot_x_fresh|` and `|spot_y - spot_y_fresh|`, in mm, for each presented sample, are "to be set by measurement". A mark on the test's expected pixel, a `marked_count` of 3 then 1, distinct expected pixels, an in-range index, an `evaluated` status, and a clear frame-1 marginal pixel on frame 2 are acceptance conditions, not tolerances. The mapping constants `32`, `16`, and `16.0` are not tolerances. This case writes no numeric tolerance. The accuracy requirement stays unset.

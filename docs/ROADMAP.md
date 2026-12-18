@@ -1,6 +1,6 @@
 # Roadmap
 
-Milestones run in order. M0, M1, L1, L2, L3, L4, L5, L6 and L7 are complete. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
+Milestones run in order. M0, M1, L1, L2, L3, L4, L5, L6, L7 and L8 are complete. No milestone follows L8. A TODO or TBD in public text points to an id on this page or to an ADR.
 
 ## M0
 
@@ -65,8 +65,13 @@ Milestones run in order. M0, M1, L1, L2, L3, L4, L5, L6 and L7 are complete. Eac
 - Spec: [trace_sphere](kernels/trace_sphere.md) and [VAL-L7-001](VALIDATION.md#val-l7-001-one-ray-trace_sphere-launch-timing).
 - **Exit criterion:** met at `65a840870e0047de0947f11ffac0cd6e5dd8fc9d0a39953054696c7c37b7b936`. Both backend records are [the VAL-L7-001 artifact](../artifacts/VAL-L7-001/2026-12-18_65a8408/README.md). The elapsed tick count stays the words "to be set by measurement". The accuracy requirement stays unset.
 
+## L8
+
+**Status: complete.** Build a real-time viewer. The test `l8_spot_viewer` draws the current spots from `image_quality_meridional` into one offscreen 32 by 32 byte image for two frames. It opens no window. It is not a GPU implementation.
+
+- Spec: [image_quality](kernels/image_quality.md) and [VAL-L8-001](VALIDATION.md#val-l8-001-real-time-spot-image).
+- **Exit criterion:** met. `l8_spot_viewer` marks the pixel from the test's own mapping of a fresh call. `|spot_x - spot_x_fresh|` and `|spot_y - spot_y_fresh|` stay the words "to be set by measurement". The accuracy requirement stays unset.
+
 ## Later
 
-One sentence each. No exit criteria, no design.
-
-- **L8.** Build a real-time viewer.
+No milestone follows L8.
