@@ -813,3 +813,56 @@ The merit recomputation is `(direction.y - T) * (direction.y - T)` from a fresh 
 A bug shared with `intersect_sphere` and `refract` can move the traced direction and, if the same algebra is copied into the test, the target. That limit is the one already recorded for the VAL-M0-001 algebra. The merit uses the outgoing direction cosine. For this plane second surface, `M₂` does not use the hit point, so a transfer error that changes only the point can leave the merit unchanged. VAL-L5-001 compares that point. The test checks the first two sample locations and the argmin inside the reported bracket. It does not replay the later bracket nodes. A body that skips the stated update can still satisfy those checks. The kernel page requires the update. This case sets no numeric tolerance. This case states no convergence rate.
 
 - Tolerance: `|curvature - curvature_formula|`, in mm⁻¹, and `|merit - merit_formula|`, dimensionless, are "to be set by measurement". A hit and a refraction on both surfaces, finite printed values, a zero x component, the bracket nesting and shrinkage, the first two sample locations, the argmin inside the bracket, and a returned merit no larger than either endpoint merit are acceptance conditions, not tolerances. This case writes no numeric tolerance. The accuracy requirement stays unset.
+
+## VAL-L7-001: One-ray trace_sphere launch timing
+
+- Status: Implemented
+- Test names: `l7_trace_sphere_bench_metal` (on the Apple machine) and `l7_trace_sphere_bench_cuda` (on the NVIDIA machine), run from the same commit.
+- Kernel spec: [trace_sphere](kernels/trace_sphere.md)
+- Milestone: L7
+- Purpose: the existing single-ray `trace_sphere` kernel is launched one ray at a time on Metal and on CUDA, and the host interval of those launches is recorded.
+- Provenance: PROV-0025 in [CLEAN_ROOM.md](CLEAN_ROOM.md#provenance-log). The launches are the existing `trace_sphere_metal` and `trace_sphere_cuda`. The optical comparison is VAL-M1-001. The clock is `std::chrono::steady_clock`.
+
+### Workload
+
+Each repetition calls the existing launch seven times, once for each VAL-M0-001 sub-case, in order A, B, C, D, E, F, G, the order and the scalars of `m1_parity::make_sub_cases`. Seven launches are the timed section. One warmup repetition of those same seven launches runs first. Its tick count is printed and excluded from the minimum, the median, and the maximum. Three timed repetitions follow. These counts are workload inputs. They are not tolerances and they are not a speed.
+
+The clock is `std::chrono::steady_clock`. Before the seven calls, the test records `steady_clock::now()`. After the seven calls return, it records `steady_clock::now()` again. The printed tick count is the `count()` of the later time point minus the earlier one. The program `static_assert`s that `steady_clock::is_steady` is true and that `steady_clock::rep` is an integral type. The timed section contains only those seven launch calls. Printing, the CPU reference, and the residuals stay outside it.
+
+`trace_sphere_metal` waits with `waitUntilCompleted` before it returns. `trace_sphere_cuda` waits with `cudaDeviceSynchronize` before it copies the result and returns. The host interval includes that wait and the rest of the existing function. The test does not move the wait, hoist the setup, or add a device timestamp. The test adds no batch API and no public library function. It does not change the inputs, expected values, or tolerances of VAL-M0-001 through VAL-L6-001.
+
+### Inputs
+
+The seven sub-cases are the VAL-M0-001 inputs already used by `m1_parity::make_sub_cases`, in that order. The reference is `intersect_sphere` and `refract` on the original fp64 inputs. Residuals are host fp64 from the fp32 inputs promoted back and the GPU outputs, as in VAL-M1-001.
+
+### Reported error
+
+Each test prints:
+
+- a header `VAL-L7-001 l7_trace_sphere_bench_metal` or `VAL-L7-001 l7_trace_sphere_bench_cuda`;
+- the device name, and on CUDA the driver and runtime versions from `cuda_runtime_info`;
+- the GPU compiler, SDK, floating-point flags, build type, and compile command, in the same role as the VAL-M1-001 parity test;
+- `clock std::chrono::steady_clock is_steady 1 period_num <num> period_den <den>`;
+- `workload launches_per_repetition 7 warmup_repetitions 1 timed_repetitions 3 order ABCDEFG`;
+- `warmup repetition 1 ticks <count>`, then the seven sub-case blocks for that repetition;
+- `timed repetition <i> ticks <count> (tolerance to be set by measurement)`, then the seven sub-case blocks, for `i` from 1 to 3;
+- `variance samples 3 minimum <min> median <med> maximum <max> (tolerance to be set by measurement)`;
+- `result: pass, 0 failure(s)` or `result: FAIL, <N> failure(s)`.
+
+Sub-case lines use the VAL-M1-001 labels and `%.9e` errors, with the VAL-M1-001 tolerance. Tick counts are decimal integers. After the three timed counts are sorted into nondecreasing order, the minimum is the first, the median is the second, and the maximum is the third. Every warmup launch and every timed launch is compared with the CPU fp64 reference.
+
+### Acceptance
+
+The test exits non-zero, and fails, if any of the following is true:
+
+1. a tick count is negative;
+2. an optical error is not finite;
+3. a status does not match the reference;
+4. a sub-case is missing;
+5. a launch fails;
+6. an optical error is above its VAL-M1-001 bound;
+7. the printed minimum, median, and maximum disagree with that sort of the three timed counts.
+
+The size of a finite tick count, including zero, does not fail the test. The warmup count is excluded from the minimum, the median, and the maximum. No timed repetition is discarded.
+
+- Tolerance: the optical quantities use the VAL-M1-001 bounds, unchanged: 8e-6 mm for `|t − t_ref|`, max `|P − P_ref|`, and `|F(P)|`; 8e-7 mm for `|P − (P₀ + t·d)|`; 2e-7 for max `|n̂ − n̂_ref|`, max `|d′ − d′_ref|`, and `||d′| − 1|`; 8e-8 for the Snell residual; 0 for `|P_x|` and `|d′_x|`. The elapsed tick count, in `steady_clock` ticks, is "to be set by measurement". A nonnegative tick count, a status match, a finite optical value, a present sub-case, a successful launch, and a summary that matches the sorted samples are acceptance conditions, not tolerances. This case writes no numeric tick tolerance. The accuracy requirement stays unset.

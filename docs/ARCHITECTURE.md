@@ -1,6 +1,6 @@
 # Architecture
 
-Scope: milestone L6, one curvature of one plano-convex lens searched by a CPU fp64 bracket search. This document is rewritten when the milestone changes. Work beyond L6 is listed by name in [Later items](#later-items) and designed nowhere in this repository.
+Scope: milestone L7, the existing single-ray `trace_sphere` kernel timed on Metal and on CUDA. This document is rewritten when the milestone changes. Work beyond L7 is listed by name in [Later items](#later-items) and designed nowhere in this repository.
 
 ## Glossary
 
@@ -58,13 +58,21 @@ The lens is the VAL-L5-001 prescription with the curvature left free. The search
 
 [VAL-L6-001](VALIDATION.md#val-l6-001-plano-convex-curvature-search) is the test `l6_plano_curvature_analytic`. `|curvature - curvature_formula|` and `|merit - merit_formula|` stay the words "to be set by measurement". The accuracy requirement stays unset.
 
+## What L7 adds
+
+L7 times the existing `trace_sphere` kernel on Metal and on CUDA. The workload launches that kernel one ray at a time, seven VAL-M0-001 sub-cases per repetition, in the order `m1_parity::make_sub_cases` already uses. It adds no batch API and no public library function. It does not change `trace_sphere`, `trace_sphere_metal`, `trace_sphere_cuda`, or the inputs, expected values, or tolerances of VAL-M0-001 through VAL-L6-001.
+
+The clock is `std::chrono::steady_clock`. The host interval includes the wait the existing launch already performs. The test does not move that wait, hoist the setup, or add a device timestamp. [VAL-L7-001](VALIDATION.md#val-l7-001-one-ray-trace_sphere-launch-timing) is the tests `l7_trace_sphere_bench_metal` and `l7_trace_sphere_bench_cuda`. The optical comparison uses the VAL-M1-001 bounds, unchanged. The elapsed tick count stays the words "to be set by measurement". The accuracy requirement stays unset.
+
+The report is the later VAL-L7-001 artifact, one record for each backend. The Mac and MAGI-PC differ in hardware and in software, so a comparison of those records cannot be attributed to the backend alone. The report does not rank the backends.
+
 ## What this code must not depend on
 
-The reference library must not depend on a GPU API, Python, a third-party library, an automatic-differentiation library, an FFT library, a glass catalog, file I/O, or global mutable state. Adding a dependency requires the maintainer. The seven dispersion coefficients are literals. That function does not read a data file at run time. The curvature adjoint calls no external library. The image-quality sums are direct. A GPU backend follows the M1 rule: platform SDK only, and no change to the reference made so that the backend matches it. The L5 case adds no dependency and no library function. The L6 search adds no dependency.
+The reference library must not depend on a GPU API, Python, a third-party library, an automatic-differentiation library, an FFT library, a glass catalog, file I/O, or global mutable state. Adding a dependency requires the maintainer. The seven dispersion coefficients are literals. That function does not read a data file at run time. The curvature adjoint calls no external library. The image-quality sums are direct. A GPU backend follows the M1 rule: platform SDK only, and no change to the reference made so that the backend matches it. The L5 case adds no dependency and no library function. The L6 search adds no dependency. The L7 benchmark adds no dependency and no library function.
 
 ## Precision
 
-The dispersion function, the curvature adjoint, the image-quality products, and the curvature search are fp64 on the host. The fan, the two-surface trace, and the GPU kernels are unchanged. L5 is that existing two-surface trace, CPU fp64, with no new function. L6 is the bracket search, CPU fp64, with no GPU implementation. The accuracy requirement and the other unset axes in [NUMERICS.md](NUMERICS.md#precision-policy) stay unset. VAL-L2-001, VAL-L3-001, VAL-L4-001, VAL-L5-001, and VAL-L6-001 do not set a numeric tolerance.
+The dispersion function, the curvature adjoint, the image-quality products, and the curvature search are fp64 on the host. The fan, the two-surface trace, and the GPU kernels are unchanged. L5 is that existing two-surface trace, CPU fp64, with no new function. L6 is the bracket search, CPU fp64, with no GPU implementation. The accuracy requirement and the other unset axes in [NUMERICS.md](NUMERICS.md#precision-policy) stay unset. VAL-L2-001, VAL-L3-001, VAL-L4-001, VAL-L5-001, and VAL-L6-001 do not set a numeric tolerance. VAL-L7-001 does not set a numeric tick tolerance. Its optical bounds stay the VAL-M1-001 bounds.
 
 ## Invariants
 
@@ -85,7 +93,6 @@ Violating one of these is a bug.
 
 Named here without design. Each is one sentence in [ROADMAP.md](ROADMAP.md#later) and is designed only when its milestone starts.
 
-- A performance report across both backends.
 - A real-time viewer.
 
 ## Risks
@@ -99,3 +106,4 @@ Named here without design. Each is one sentence in [ROADMAP.md](ROADMAP.md#later
 7. **A shared sum can hide.** `|z_image − z_formula|`, the radius difference, the spot differences, and the OPD differences compare the library with the analytic test's own paraxial quotient, plane, and sphere. The MTF differences compare the library sums with the test's own sums. A misreading copied into both keeps a difference small. The library body is the trace plus those sums on the kernel page. VAL-L4-001 sets no numeric tolerance.
 8. **A shared trace can hide.** The point and direction differences compare the library with the test's own axis-parallel form, transfer, and plane form. A bug shared with `intersect_sphere` and `refract` keeps those differences small. That limit is the one already recorded for the VAL-M0-001 algebra. The quotient for `z_cross` is written in the test for both the library point and direction and the closed form, so a mistake in that quotient alone stays small. The point and direction comparisons do not use that quotient. The book's paraxial cardinal-point row is a different quantity from this finite-height ray, so agreement with that row is not evidence about `z_cross`. VAL-L5-001 sets no numeric tolerance.
 9. **A shared direction can hide, and the plane merit ignores the point.** A bug shared with `intersect_sphere` and `refract` can move the traced direction and, if the same algebra is copied into the test, the target. That limit is the one already recorded for the VAL-M0-001 algebra. The merit uses the outgoing direction cosine. For this plane second surface, `M₂` does not use the hit point, so a transfer error that changes only the point can leave the merit unchanged. VAL-L5-001 compares that point. The test checks the first two sample locations and the argmin inside the reported bracket. It does not replay the later bracket nodes. A body that skips the stated update can still satisfy those checks. The kernel page requires the update. VAL-L6-001 sets no numeric tolerance. This exit states no convergence rate.
+10. **The host interval is not device-only kernel time.** The existing launch creates its device objects on every call and waits before it returns. A reader who treats the tick count as device-only kernel time is reading a quantity this report does not claim. The VAL-M1-001 comparison can share a bug with `intersect_sphere` and `refract`. That limit is the one already recorded for that algebra. A comparison of the two backend records cannot be attributed to the backend alone, because the machines differ in hardware and in software. VAL-L7-001 sets no numeric tick tolerance.

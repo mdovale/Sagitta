@@ -58,9 +58,15 @@ Milestones run in order. M0, M1, L1, L2, L3, L4, L5 and L6 are complete. Each la
 - Spec: [optimize_plano_curvature](kernels/optimize_plano_curvature.md) and [VAL-L6-001](VALIDATION.md#val-l6-001-plano-convex-curvature-search).
 - **Exit criterion:** met. `l6_plano_curvature_analytic` reports `|curvature - curvature_formula|` and `|merit - merit_formula|`. The regression bounds stay the words "to be set by measurement". The accuracy requirement stays unset.
 
+## L7
+
+**Status: not met.** Publish a performance report across both backends. The tests `l7_trace_sphere_bench_metal` and `l7_trace_sphere_bench_cuda` time the existing single-ray `trace_sphere` kernel, one ray at a time. The report is two benchmark artifacts of that workload. The status is not met until both artifacts exist.
+
+- Spec: [trace_sphere](kernels/trace_sphere.md) and [VAL-L7-001](VALIDATION.md#val-l7-001-one-ray-trace_sphere-launch-timing).
+- **Exit criterion:** not met. The optical comparison uses the VAL-M1-001 bounds. The elapsed tick count stays the words "to be set by measurement". The accuracy requirement stays unset.
+
 ## Later
 
 One sentence each. No exit criteria, no design.
 
-- **L7.** Publish a performance report across both backends.
 - **L8.** Build a real-time viewer.

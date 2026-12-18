@@ -57,6 +57,8 @@ Floating-point flags, passed explicitly:
 
 [VAL-L1-005](../VALIDATION.md#val-l1-005-fan-parity-for-val-l1-004) reuses this kernel for the VAL-L1-004 fan, one launch per surface. The host transfers the GPU hit to the next vertex between the two launches. Measured at `213e1d0` ([artifact](../../artifacts/VAL-L1-005/2026-12-12_213e1d0/README.md)). The tolerance is set in VAL-L1-002.
 
+[VAL-L7-001](../VALIDATION.md#val-l7-001-one-ray-trace_sphere-launch-timing) times this existing kernel one ray at a time. Each repetition calls the existing launch seven times, in the VAL-M0-001 order A through G. The host interval includes the wait the existing function already performs. The test does not change the kernel. The elapsed tick count stays the words "to be set by measurement".
+
 ## Parity
 
 | Backend | Parity test | Error vs reference (per output) | Tolerance | Artifact |

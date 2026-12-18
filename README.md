@@ -58,7 +58,7 @@ On Apple, the configure also builds `m1_sphere_snell_parity_metal` when `xcrun m
 ## Documentation
 
 - [docs/ROADMAP.md](docs/ROADMAP.md): milestones and exit criteria.
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): invariants, what stands through L5, the L6 optimizer, and their risks.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): invariants, what stands through L6, the L7 timing program, and their risks.
 - [docs/NUMERICS.md](docs/NUMERICS.md): units, coordinates, sign conventions, and precision policy.
 - [docs/VALIDATION.md](docs/VALIDATION.md): test specifications.
 - [docs/BENCHMARKING.md](docs/BENCHMARKING.md): the rule for performance claims.

@@ -324,6 +324,15 @@ if(TARGET sagitta_metal)
   add_dependencies(l1_two_surface_fan_parity_metal sagitta_trace_sphere_metallib)
   add_test(NAME l1_two_surface_fan_parity_metal
            COMMAND l1_two_surface_fan_parity_metal)
+
+  add_executable(l7_trace_sphere_bench_metal l7_trace_sphere_bench_metal.cpp
+                                             "${metal_info}")
+  target_include_directories(l7_trace_sphere_bench_metal
+                             PRIVATE "${build_info_dir}"
+                                     "${CMAKE_CURRENT_SOURCE_DIR}")
+  target_link_libraries(l7_trace_sphere_bench_metal PRIVATE sagitta::metal)
+  add_dependencies(l7_trace_sphere_bench_metal sagitta_trace_sphere_metallib)
+  add_test(NAME l7_trace_sphere_bench_metal COMMAND l7_trace_sphere_bench_metal)
 endif()
 
 if(TARGET sagitta_cuda)
@@ -362,4 +371,12 @@ if(TARGET sagitta_cuda)
   target_link_libraries(l1_two_surface_fan_parity_cuda PRIVATE sagitta::cuda)
   add_test(NAME l1_two_surface_fan_parity_cuda
            COMMAND l1_two_surface_fan_parity_cuda)
+
+  add_executable(l7_trace_sphere_bench_cuda l7_trace_sphere_bench_cuda.cpp
+                                            "${cuda_info}")
+  target_include_directories(l7_trace_sphere_bench_cuda
+                             PRIVATE "${build_info_dir}"
+                                     "${CMAKE_CURRENT_SOURCE_DIR}")
+  target_link_libraries(l7_trace_sphere_bench_cuda PRIVATE sagitta::cuda)
+  add_test(NAME l7_trace_sphere_bench_cuda COMMAND l7_trace_sphere_bench_cuda)
 endif()
