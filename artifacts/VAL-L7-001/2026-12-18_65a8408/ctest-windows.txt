@@ -1,0 +1,33 @@
+Test project C:/Users/Ai/Work/Sagitta/build
+      Start  1: m0_sphere_snell_analytic
+ 1/14 Test  #1: m0_sphere_snell_analytic .............   Passed    0.02 sec
+      Start  2: l1_meridional_fan_analytic
+ 2/14 Test  #2: l1_meridional_fan_analytic ...........   Passed    0.03 sec
+      Start  3: l1_two_surface_ray_analytic
+ 3/14 Test  #3: l1_two_surface_ray_analytic ..........   Passed    0.03 sec
+      Start  4: l1_two_surface_fan_analytic
+ 4/14 Test  #4: l1_two_surface_fan_analytic ..........   Passed    0.03 sec
+      Start  5: l2_fused_silica_sellmeier_analytic
+ 5/14 Test  #5: l2_fused_silica_sellmeier_analytic ...   Passed    0.03 sec
+      Start  6: l3_sphere_dt_dc_experiment
+ 6/14 Test  #6: l3_sphere_dt_dc_experiment ...........   Passed    0.03 sec
+      Start  7: l3_sphere_dt_dc_analytic
+ 7/14 Test  #7: l3_sphere_dt_dc_analytic .............   Passed    0.02 sec
+      Start  8: l4_image_quality_analytic
+ 8/14 Test  #8: l4_image_quality_analytic ............   Passed    0.02 sec
+      Start  9: l5_reference_design_analytic
+ 9/14 Test  #9: l5_reference_design_analytic .........   Passed    0.03 sec
+      Start 10: l6_plano_curvature_analytic
+10/14 Test #10: l6_plano_curvature_analytic ..........   Passed    0.03 sec
+      Start 11: m1_sphere_snell_parity_cuda
+11/14 Test #11: m1_sphere_snell_parity_cuda ..........   Passed    0.12 sec
+      Start 12: l1_meridional_fan_parity_cuda
+12/14 Test #12: l1_meridional_fan_parity_cuda ........   Passed    0.13 sec
+      Start 13: l1_two_surface_fan_parity_cuda
+13/14 Test #13: l1_two_surface_fan_parity_cuda .......   Passed    0.12 sec
+      Start 14: l7_trace_sphere_bench_cuda
+14/14 Test #14: l7_trace_sphere_bench_cuda ...........   Passed    0.13 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =   0.77 sec

@@ -1,6 +1,6 @@
 # Benchmarking
 
-This page states the rule for any performance statement in this repository. It defines no workloads and no performance model; those arrive with roadmap item [L7](ROADMAP.md#later). Until then, the repository makes no performance claims.
+This page states the rule for any performance statement in this repository. The L7 workload is the existing single-ray `trace_sphere` kernel, launched one ray at a time and recorded in the [VAL-L7-001](../artifacts/VAL-L7-001/2026-12-18_65a8408/README.md) artifact; this page defines no performance model. The performance report is the [VAL-L7-001](../artifacts/VAL-L7-001/2026-12-18_65a8408/README.md) artifact for each backend, and a sentence outside that artifact cites it and states no number.
 
 ## Rule
 

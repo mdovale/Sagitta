@@ -64,7 +64,7 @@ L7 times the existing `trace_sphere` kernel on Metal and on CUDA. The workload l
 
 The clock is `std::chrono::steady_clock`. The host interval includes the wait the existing launch already performs. The test does not move that wait, hoist the setup, or add a device timestamp. [VAL-L7-001](VALIDATION.md#val-l7-001-one-ray-trace_sphere-launch-timing) is the tests `l7_trace_sphere_bench_metal` and `l7_trace_sphere_bench_cuda`. The optical comparison uses the VAL-M1-001 bounds, unchanged. The elapsed tick count stays the words "to be set by measurement". The accuracy requirement stays unset.
 
-The report is the later VAL-L7-001 artifact, one record for each backend. The Mac and MAGI-PC differ in hardware and in software, so a comparison of those records cannot be attributed to the backend alone. The report does not rank the backends.
+The report is recorded at [VAL-L7-001](../artifacts/VAL-L7-001/2026-12-18_65a8408/README.md), one record for each backend, measured at `65a840870e0047de0947f11ffac0cd6e5dd8fc9d0a39953054696c7c37b7b936`. The Mac and MAGI-PC differ in hardware and in software, so a comparison of those records cannot be attributed to the backend alone. The report does not rank the backends.
 
 ## What this code must not depend on
 

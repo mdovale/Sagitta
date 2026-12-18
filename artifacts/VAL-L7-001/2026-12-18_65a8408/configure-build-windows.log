@@ -1,0 +1,37 @@
+-- Sagitta Metal backend: OFF
+-- Sagitta CUDA backend: ON (NVIDIA nvcc 13.5.37)
+-- Configuring done (0.0s)
+-- Generating done (0.1s)
+-- Build files have been written to: C:/Users/Ai/Work/Sagitta/build
+[1/32] Recording compile commands for m0_sphere_snell_analytic
+[2/32] Recording compile commands for l1_meridional_fan_analytic
+[3/32] Recording compile commands for l1_two_surface_ray_analytic
+[4/32] Recording compile commands for l1_two_surface_fan_analytic
+[5/32] Recording compile commands for l2_fused_silica_sellmeier_analytic
+[6/32] Recording compile commands for l3_sphere_dt_dc_experiment
+[7/32] Recording compile commands for l3_sphere_dt_dc_analytic
+[8/32] Recording compile commands for l4_image_quality_analytic
+[9/32] Recording compile commands for l5_reference_design_analytic
+[10/32] Recording compile commands for l6_plano_curvature_analytic
+[11/32] Building CXX object tests\CMakeFiles\l3_sphere_dt_dc_experiment.dir\l3_sphere_dt_dc_experiment.cpp.obj
+[12/32] Building CXX object tests\CMakeFiles\l3_sphere_dt_dc_analytic.dir\l3_sphere_dt_dc_analytic.cpp.obj
+[13/32] Building CXX object tests\CMakeFiles\l2_fused_silica_sellmeier_analytic.dir\l2_fused_silica_sellmeier_analytic.cpp.obj
+[14/32] Building CXX object tests\CMakeFiles\m0_sphere_snell_analytic.dir\m0_sphere_snell_analytic.cpp.obj
+[15/32] Building CXX object tests\CMakeFiles\l1_two_surface_ray_analytic.dir\l1_two_surface_ray_analytic.cpp.obj
+[16/32] Building CXX object tests\CMakeFiles\l6_plano_curvature_analytic.dir\l6_plano_curvature_analytic.cpp.obj
+[17/32] Building CXX object tests\CMakeFiles\l1_two_surface_fan_analytic.dir\l1_two_surface_fan_analytic.cpp.obj
+[18/32] Building CXX object tests\CMakeFiles\l1_meridional_fan_analytic.dir\l1_meridional_fan_analytic.cpp.obj
+[19/32] Linking CXX executable tests\l3_sphere_dt_dc_experiment.exe
+[20/32] Linking CXX executable tests\l2_fused_silica_sellmeier_analytic.exe
+[21/32] Building CXX object tests\CMakeFiles\l5_reference_design_analytic.dir\l5_reference_design_analytic.cpp.obj
+[22/32] Linking CXX executable tests\m0_sphere_snell_analytic.exe
+[23/32] Linking CXX executable tests\l1_two_surface_ray_analytic.exe
+[24/32] Linking CXX executable tests\l3_sphere_dt_dc_analytic.exe
+[25/32] Linking CXX executable tests\l1_meridional_fan_analytic.exe
+[26/32] Linking CXX executable tests\l1_two_surface_fan_analytic.exe
+[27/32] Linking CXX executable tests\l6_plano_curvature_analytic.exe
+[28/32] Linking CXX executable tests\l5_reference_design_analytic.exe
+[29/32] Building CXX object tests\CMakeFiles\l4_image_quality_analytic.dir\l4_image_quality_analytic.cpp.obj
+[30/32] Linking CXX executable tests\l4_image_quality_analytic.exe
+[31/32] Building CXX object tests\CMakeFiles\l7_trace_sphere_bench_cuda.dir\l7_trace_sphere_bench_cuda.cpp.obj
+[32/32] Linking CXX executable tests\l7_trace_sphere_bench_cuda.exe

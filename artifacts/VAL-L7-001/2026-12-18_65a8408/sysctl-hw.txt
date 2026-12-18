@@ -1,0 +1,3 @@
+hw.model: Mac17,15
+hw.ncpu: 30
+hw.memsize: 103079215104

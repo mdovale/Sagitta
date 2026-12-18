@@ -1,0 +1,6 @@
+
+
+TotalPhysicalMemory : 68647079936
+
+
+

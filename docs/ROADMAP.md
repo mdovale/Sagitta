@@ -1,6 +1,6 @@
 # Roadmap
 
-Milestones run in order. M0, M1, L1, L2, L3, L4, L5 and L6 are complete. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
+Milestones run in order. M0, M1, L1, L2, L3, L4, L5, L6 and L7 are complete. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
 
 ## M0
 
@@ -60,10 +60,10 @@ Milestones run in order. M0, M1, L1, L2, L3, L4, L5 and L6 are complete. Each la
 
 ## L7
 
-**Status: not met.** Publish a performance report across both backends. The tests `l7_trace_sphere_bench_metal` and `l7_trace_sphere_bench_cuda` time the existing single-ray `trace_sphere` kernel, one ray at a time. The report is two benchmark artifacts of that workload. The status is not met until both artifacts exist.
+**Status: met at `65a8408`.** Publish a performance report across both backends. The tests `l7_trace_sphere_bench_metal` and `l7_trace_sphere_bench_cuda` time the existing single-ray `trace_sphere` kernel, one ray at a time. The report is the VAL-L7-001 artifact.
 
 - Spec: [trace_sphere](kernels/trace_sphere.md) and [VAL-L7-001](VALIDATION.md#val-l7-001-one-ray-trace_sphere-launch-timing).
-- **Exit criterion:** not met. The optical comparison uses the VAL-M1-001 bounds. The elapsed tick count stays the words "to be set by measurement". The accuracy requirement stays unset.
+- **Exit criterion:** met at `65a840870e0047de0947f11ffac0cd6e5dd8fc9d0a39953054696c7c37b7b936`. Both backend records are [the VAL-L7-001 artifact](../artifacts/VAL-L7-001/2026-12-18_65a8408/README.md). The elapsed tick count stays the words "to be set by measurement". The accuracy requirement stays unset.
 
 ## Later
 

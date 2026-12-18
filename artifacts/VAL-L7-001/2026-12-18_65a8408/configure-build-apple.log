@@ -1,0 +1,68 @@
+-- The CXX compiler identification is AppleClang 21.0.0.21000503
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The OBJCXX compiler identification is AppleClang 21.0.0.21000503
+-- Detecting OBJCXX compiler ABI info
+-- Detecting OBJCXX compiler ABI info - done
+-- Check for working OBJCXX compiler: /usr/bin/clang++ - skipped
+-- Sagitta Metal backend: ON (Apple metal version 32023.928 (metalfe-32023.928.1))
+-- Looking for a CUDA compiler
+-- Looking for a CUDA compiler - NOTFOUND
+-- Sagitta CUDA backend: OFF (no CUDA compiler)
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/sagitta-l7-apple
+[1/51] Compiling trace_sphere.metal
+[2/51] Building CXX object CMakeFiles/sagitta_core.dir/src/refract.cpp.o
+[3/51] Building CXX object CMakeFiles/sagitta_core.dir/src/dispersion.cpp.o
+[4/51] Building CXX object CMakeFiles/sagitta_core.dir/src/intersect_adjoint.cpp.o
+[5/51] Building CXX object CMakeFiles/sagitta_core.dir/src/intersect.cpp.o
+[6/51] Building OBJCXX object CMakeFiles/sagitta_metal.dir/src/metal/trace_sphere.mm.o
+[7/51] Building CXX object CMakeFiles/sagitta_core.dir/src/fan.cpp.o
+[8/51] Building CXX object CMakeFiles/sagitta_core.dir/src/transfer.cpp.o
+[9/51] Building CXX object CMakeFiles/sagitta_core.dir/src/optimize.cpp.o
+[10/51] Building CXX object CMakeFiles/sagitta_core.dir/src/image_quality.cpp.o
+[11/51] Linking CXX static library libsagitta_core.a
+[12/51] Recording compile commands for m0_sphere_snell_analytic
+[13/51] Recording compile commands for l1_meridional_fan_analytic
+[14/51] Recording compile commands for l1_two_surface_ray_analytic
+[15/51] Recording compile commands for l3_sphere_dt_dc_experiment
+[16/51] Recording compile commands for l1_two_surface_fan_analytic
+[17/51] Recording compile commands for l6_plano_curvature_analytic
+[18/51] Recording compile commands for l2_fused_silica_sellmeier_analytic
+[19/51] Recording compile commands for l3_sphere_dt_dc_analytic
+[20/51] Recording compile commands for l5_reference_design_analytic
+[21/51] Recording compile commands for l4_image_quality_analytic
+[22/51] Linking CXX static library libsagitta_metal.a
+[23/51] Recording Metal compiler and flags
+[24/51] Building CXX object tests/CMakeFiles/l3_sphere_dt_dc_analytic.dir/l3_sphere_dt_dc_analytic.cpp.o
+[25/51] Building CXX object tests/CMakeFiles/l3_sphere_dt_dc_experiment.dir/l3_sphere_dt_dc_experiment.cpp.o
+[26/51] Building CXX object tests/CMakeFiles/l2_fused_silica_sellmeier_analytic.dir/l2_fused_silica_sellmeier_analytic.cpp.o
+[27/51] Building CXX object tests/CMakeFiles/m0_sphere_snell_analytic.dir/m0_sphere_snell_analytic.cpp.o
+[28/51] Linking CXX executable tests/l3_sphere_dt_dc_analytic
+[29/51] Linking CXX executable tests/l2_fused_silica_sellmeier_analytic
+[30/51] Linking CXX executable tests/l3_sphere_dt_dc_experiment
+[31/51] Building CXX object tests/CMakeFiles/m1_sphere_snell_parity_metal.dir/m1_sphere_snell_parity_metal.cpp.o
+[32/51] Linking CXX executable tests/m0_sphere_snell_analytic
+[33/51] Building CXX object tests/CMakeFiles/l1_two_surface_ray_analytic.dir/l1_two_surface_ray_analytic.cpp.o
+[34/51] Building CXX object tests/CMakeFiles/l1_meridional_fan_analytic.dir/l1_meridional_fan_analytic.cpp.o
+[35/51] Building CXX object tests/CMakeFiles/l5_reference_design_analytic.dir/l5_reference_design_analytic.cpp.o
+[36/51] Building CXX object tests/CMakeFiles/l1_two_surface_fan_analytic.dir/l1_two_surface_fan_analytic.cpp.o
+[37/51] Building CXX object tests/CMakeFiles/l6_plano_curvature_analytic.dir/l6_plano_curvature_analytic.cpp.o
+[38/51] Building CXX object tests/CMakeFiles/l1_meridional_fan_parity_metal.dir/l1_meridional_fan_parity_metal.cpp.o
+[39/51] Building CXX object tests/CMakeFiles/l1_two_surface_fan_parity_metal.dir/l1_two_surface_fan_parity_metal.cpp.o
+[40/51] Linking CXX executable tests/m1_sphere_snell_parity_metal
+[41/51] Linking CXX executable tests/l1_two_surface_ray_analytic
+[42/51] Linking CXX executable tests/l1_meridional_fan_analytic
+[43/51] Linking CXX executable tests/l5_reference_design_analytic
+[44/51] Linking CXX executable tests/l1_two_surface_fan_analytic
+[45/51] Linking CXX executable tests/l6_plano_curvature_analytic
+[46/51] Linking CXX executable tests/l1_meridional_fan_parity_metal
+[47/51] Linking CXX executable tests/l1_two_surface_fan_parity_metal
+[48/51] Building CXX object tests/CMakeFiles/l4_image_quality_analytic.dir/l4_image_quality_analytic.cpp.o
+[49/51] Building CXX object tests/CMakeFiles/l7_trace_sphere_bench_metal.dir/l7_trace_sphere_bench_metal.cpp.o
+[50/51] Linking CXX executable tests/l4_image_quality_analytic
+[51/51] Linking CXX executable tests/l7_trace_sphere_bench_metal
