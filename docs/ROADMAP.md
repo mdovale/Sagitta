@@ -32,7 +32,7 @@ Milestones run in order. M0, M1, L1 and L2 are complete. Each later item is one 
 
 ## Later
 
-One sentence each. No exit criteria, no design.
+One sentence each. No exit criteria, no design. stale-as-of 2026-12-17 by l3_sphere_dt_dc_experiment
 
 - **L3.** Compute gradients of traced quantities with respect to system parameters.
 - **L4.** Produce spot diagrams, wavefront, geometric MTF, and FFT MTF.

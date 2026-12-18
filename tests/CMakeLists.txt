@@ -146,6 +146,33 @@ target_link_libraries(l2_fused_silica_sellmeier_analytic PRIVATE sagitta::core)
 add_test(NAME l2_fused_silica_sellmeier_analytic
          COMMAND l2_fused_silica_sellmeier_analytic)
 
+set(l3_build_info "${build_info_dir}/sagitta_l3_sphere_dt_dc_build_info.hpp")
+get_target_property(l3_sources sagitta_core SOURCES)
+list(TRANSFORM l3_sources PREPEND "${PROJECT_SOURCE_DIR}/")
+list(APPEND l3_sources
+     "${CMAKE_CURRENT_SOURCE_DIR}/l3_sphere_dt_dc_experiment.cpp")
+list(JOIN l3_sources "|" l3_sources_arg)
+
+add_custom_command(
+  OUTPUT "${l3_build_info}"
+  COMMAND
+    "${CMAKE_COMMAND}" "-DCOMMANDS_FILE=${compile_commands}"
+    "-DOUTPUT=${l3_build_info}" "-DSOURCES=${l3_sources_arg}"
+    "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+    "-DCOMPILER_ID=${CMAKE_CXX_COMPILER_ID}"
+    "-DCOMPILER_VERSION=${CMAKE_CXX_COMPILER_VERSION}"
+    "-DBUILD_TYPE=$<CONFIG>" -P "${build_info_script}"
+  DEPENDS ${build_info_depends}
+  COMMENT "Recording compile commands for l3_sphere_dt_dc_experiment"
+  VERBATIM)
+
+add_executable(l3_sphere_dt_dc_experiment l3_sphere_dt_dc_experiment.cpp
+                                          "${l3_build_info}")
+target_include_directories(l3_sphere_dt_dc_experiment
+                           PRIVATE "${build_info_dir}")
+target_link_libraries(l3_sphere_dt_dc_experiment PRIVATE sagitta::core)
+add_test(NAME l3_sphere_dt_dc_experiment COMMAND l3_sphere_dt_dc_experiment)
+
 if(TARGET sagitta_metal)
   set(metal_info "${build_info_dir}/sagitta_metal_build_info.hpp")
   add_custom_command(

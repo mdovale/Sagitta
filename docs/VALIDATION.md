@@ -475,3 +475,44 @@ While the regression bound remains the words "to be set by measurement", the siz
 A misreading of formula 1 copied into both the library and this test makes the difference zero and is not caught. This case adds no tabulated index.
 
 - Tolerance: `|n - n_formula|`, dimensionless, is "to be set by measurement". The comparison is the absolute difference between `fused_silica_malitson` and the test's own fp64 evaluation of formula 1 at that wavelength. The accuracy requirement stays unset. Status, the sign of n, and a NaN result are acceptance conditions, not tolerances. This case writes no numeric tolerance.
+
+## Probe: l3_sphere_dt_dc_experiment
+
+This section is not a validation case. It is not VAL-L3-001.
+
+- Status: Implemented
+- Test name: `l3_sphere_dt_dc_experiment`
+- Milestone: L3
+- Purpose: one hand-derived reverse-mode partial of intersection distance with respect to curvature is compared with three central quotients of `intersect_sphere` on VAL-M0-001 sub-case A.
+- Provenance: PROV-0018 in [CLEAN_ROOM.md](CLEAN_ROOM.md#provenance-log). The algebra is PROV-0002.
+
+### Sample
+
+VAL-M0-001 sub-case A and no other sample. Curvature is the fp64 quotient `1.0/50.0`. The origin is `(0, 10, -10)` mm, each decimal the nearest fp64 value. The direction is `(0, 0, 1)` and is not renormalized. Indices are not inputs.
+
+### Derivative
+
+The adjoint is a function in this test. It is not a public function. It is the reverse-mode adjoint of the root `intersect_sphere` selects. The incoming seed on `t` is 1. The incoming seeds on the intersection point and the normal are 0. The sweep uses the intermediates `intersect_sphere` computes: F(P₀), B, the discriminant, its square root, q, and the selected root. On this sample that root is F(P₀)/q. The comparisons that select it are locally constant, so the sweep differentiates the selected expression. On a miss the partial is a quiet NaN. This sample is a hit.
+
+For `k` in {8, 12, 16}, `h = c · 2^(−k)` with `2^(−k) = std::ldexp(1.0, -k)`, and `q_k = (t(c+h) − t(c−h)) / (2h)`. Both perturbed distances come from `intersect_sphere` with the same origin and direction. The quotient does not call the adjoint.
+
+### Reported output
+
+The test prints:
+
+- a header `l3_sphere_dt_dc_experiment`;
+- the compiler id and version, the build type, and the compile command, in the same role as the header of `l2_fused_silica_sellmeier_analytic`;
+- one line `dt_dc <dt_dc>` with `%.17g`;
+- for each k in 8, 12, and 16, one line `k <k> h <h> q_k <q_k> |dt_dc - q_k| <abs>`, with `h`, `q_k`, and the absolute difference printed with `%.17g`;
+- a final line `result: pass, 0 failure(s)` or `result: FAIL, <N> failure(s)`.
+
+### Acceptance
+
+The acceptance is the kill criterion. The test exits non-zero if any of the following is true:
+
+1. the adjoint call does not return hit, or `dt_dc` is not finite, or `dt_dc` is not greater than 0;
+2. for any of the three steps, either `intersect_sphere` call is not a hit, either perturbed `t` is not finite, `q_k` is not finite, `q_k` is not greater than 0, or `|dt_dc - q_k|` is not finite;
+3. `|dt_dc - q_12| < |dt_dc - q_8|` is false, or `|dt_dc - q_16| < |dt_dc - q_12|` is false;
+4. a required sample line is missing from the output. The required lines are the `dt_dc` line and the three `k` lines.
+
+The strict decrease across k = 8, 12, and 16 is an acceptance condition, not a tolerance. This section writes no numeric tolerance.

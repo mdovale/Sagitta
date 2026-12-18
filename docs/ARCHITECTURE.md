@@ -1,6 +1,6 @@
 # Architecture
 
-Scope: milestone L2, one license-cleared dispersion model. This document is rewritten when the milestone changes. Work beyond L2 is listed by name in [Later items](#later-items) and designed nowhere in this repository.
+Scope: milestone L2, one license-cleared dispersion model. This document is rewritten when the milestone changes. Work beyond L2 is listed by name in [Later items](#later-items) and designed nowhere in this repository. stale-as-of 2026-12-17 by l3_sphere_dt_dc_experiment
 
 ## Glossary
 
