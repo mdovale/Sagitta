@@ -24,9 +24,10 @@ Status labels: **Decided** means accepted by the maintainer. **Proposed** means 
 
 A meridional ray is a start point P₀ = (0, y₀, z₀) in mm and a direction d = (0, M, N) with M² + N² = 1. In terms of the angle-sign convention, M = sin θ and N = cos θ. Points on the ray are P(t) = P₀ + t·d. Because d is a unit vector, t is geometric path length in mm, and the optical path length of a segment in a medium of index n is n·t. Refractive indices are real, dimensionless and constant through M1. "Air" means n = 1 exactly through M1. Field and pupil are defined above but unused through M1, because M0 and M1 trace a single ray whose P₀ and d are given directly.
 
+The dispersion model is [VAL-L2-001](VALIDATION.md#val-l2-001-fused-silica-sellmeier-index).
+
 ### Deferred
 
-- Dispersion models are deferred to roadmap item [L2](ROADMAP.md#later).
 - MTF normalization is deferred to roadmap item [L4](ROADMAP.md#later).
 - The wavefront reference sphere (centre and radius) is deferred to roadmap item [L4](ROADMAP.md#later); until then, the OPD sign above is a definition with no computation behind it.
 - The index sign after a reflection is deferred until a reflecting surface is introduced, which happens after M1 (multi-surface systems, [L1](ROADMAP.md#later), at the earliest).

@@ -418,3 +418,60 @@ The test passes when it runs, prints every applicable quantity for all four samp
 - Acceptance: each test fails on a missing sample, a status mismatch, a non-finite printed value, or a printed error above its tolerance.
 - Tolerance: the [VAL-L1-002](#val-l1-002-fan-parity-for-val-l1-001) tolerances, for each launched surface. Set from the measurement artifact [`artifacts/VAL-L1-005/2026-12-12_213e1d0`](../artifacts/VAL-L1-005/2026-12-12_213e1d0/README.md), accepted by the maintainer on 2026-12-12. On the plane, max \|d′ − d′_ref\| is 1.522e-7 and \|F(P)\| is 6.577e-7 mm. Loosening a tolerance requires the maintainer. No batch of rays is launched.
 - Provenance: PROV-0010, PROV-0011, PROV-0013 and PROV-0014.
+
+## VAL-L2-001: Fused silica Sellmeier index
+
+- Status: Implemented
+- Test name: `l2_fused_silica_sellmeier_analytic`
+- Milestone: L2
+- Purpose: the CPU fp64 host function returns the real refractive index of fused silica at the Malitson condition, and the absolute difference from an independent evaluation of formula 1 is reported.
+- Provenance: PROV-0015, PROV-0016 and PROV-0017 in [CLEAN_ROOM.md](CLEAN_ROOM.md#provenance-log).
+
+### Formula
+
+Wavelength λ is in micrometres. Formula 1, "Sellmeier (preferred)", from PROV-0015, with the seven coefficients of PROV-0016 in file order:
+
+n² − 1 = C1 + C2 λ² / (λ² − C3²) + C4 λ² / (λ² − C5²) + C6 λ² / (λ² − C7²)
+
+n = +√(n²)
+
+C1 = 0, C2 = 0.6961663, C3 = 0.0684043, C4 = 0.4079426, C5 = 0.1162414, C6 = 0.8974794, C7 = 9.896161.
+
+Each decimal stored or passed as an input is the nearest fp64 value of that decimal text. There is no eighth coefficient. Temperature is not an argument. The condition is temperature 293, comment "Fused silica, 20 °C". The host function is not a GPU kernel. It does not call `intersect_sphere`, `refract`, the fan, or the transfer.
+
+The data file lists the range ends and does not say whether they are included. This case includes them. For a finite wavelength, `evaluated` means 0.21 ≤ λ ≤ 6.7. `out_of_range` means λ < 0.21 or λ > 6.7. A non-finite wavelength is `out_of_range`. On `out_of_range`, n is NaN. On `evaluated`, n is finite and greater than 0.
+
+### Inputs
+
+The in-range inputs are the decimals 0.21, 1, and 6.7. The out-of-range inputs are the decimals 0.2 and 6.8, and one quiet NaN.
+
+### Expected
+
+`n_formula` is the test executable's own fp64 evaluation of the formula above at that wavelength. The test does not obtain `n_formula` by calling `fused_silica_malitson`. The in-range status is `evaluated`. The out-of-range status is `out_of_range`, and n is NaN.
+
+### Reported error
+
+The test prints:
+
+- a header `VAL-L2-001 l2_fused_silica_sellmeier_analytic`;
+- the compiler id and version, the build type, and the compile command, in the same role as the header of `l1_two_surface_fan_analytic`;
+- for each in-range input: the wavelength decimal, status `evaluated`, n, n_formula, and `|n - n_formula|` followed by the text `(tolerance to be set by measurement)`. n and n_formula are printed with 17 significant digits;
+- for 0.2, 6.8, and the quiet NaN: the wavelength, status `out_of_range`, and `n nan`;
+- a final line `result: pass, 0 failure(s)` or `result: FAIL, <N> failure(s)`.
+
+### Acceptance
+
+The test exits non-zero, and fails, if any of the following is true:
+
+1. any listed input is missing from the output;
+2. a status differs from the status required above;
+3. an in-range n is not finite;
+4. an in-range n is not greater than 0;
+5. an in-range `|n - n_formula|` is not finite;
+6. an out-of-range n is not NaN.
+
+While the regression bound remains the words "to be set by measurement", the size of a finite `|n - n_formula|` does not exit non-zero. The test passes when it prints every listed input and exits 0.
+
+A misreading of formula 1 copied into both the library and this test makes the difference zero and is not caught. This case adds no tabulated index.
+
+- Tolerance: `|n - n_formula|`, dimensionless, is "to be set by measurement". The comparison is the absolute difference between `fused_silica_malitson` and the test's own fp64 evaluation of formula 1 at that wavelength. The accuracy requirement stays unset. Status, the sign of n, and a NaN result are acceptance conditions, not tolerances. This case writes no numeric tolerance.

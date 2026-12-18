@@ -1,6 +1,6 @@
 # Roadmap
 
-Milestones run in order. M0, M1 and L1 are complete. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
+Milestones run in order. M0, M1, L1 and L2 are complete. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
 
 ## M0
 
@@ -20,14 +20,20 @@ Milestones run in order. M0, M1 and L1 are complete. Each later item is one sent
 
 **Status: complete.** A meridional fan through one spherical surface, then one ray through two, then that fan through both, on the CPU reference and in fp32. The CPU fp64 fan is [VAL-L1-001](VALIDATION.md#val-l1-001-meridional-fan-through-one-surface). The same four samples are traced in fp32 by the existing kernel, one ray at a time ([VAL-L1-002](VALIDATION.md#val-l1-002-fan-parity-for-val-l1-001)). One CPU fp64 ray through two surfaces is [VAL-L1-003](VALIDATION.md#val-l1-003-one-ray-through-two-surfaces). Those four samples through both surfaces are [VAL-L1-004](VALIDATION.md#val-l1-004-meridional-fan-through-two-surfaces). The same fan in fp32, one launch per surface, is [VAL-L1-005](VALIDATION.md#val-l1-005-fan-parity-for-val-l1-004).
 
-- Spec: [ARCHITECTURE.md](ARCHITECTURE.md#what-l1-builds) and validation cases [VAL-L1-001](VALIDATION.md#val-l1-001-meridional-fan-through-one-surface) through [VAL-L1-005](VALIDATION.md#val-l1-005-fan-parity-for-val-l1-004).
+- Spec: [ARCHITECTURE.md](ARCHITECTURE.md#what-already-stands) and validation cases [VAL-L1-001](VALIDATION.md#val-l1-001-meridional-fan-through-one-surface) through [VAL-L1-005](VALIDATION.md#val-l1-005-fan-parity-for-val-l1-004).
 - **Exit criterion:** met at `4e5f772`. `l1_two_surface_fan_analytic`, `l1_two_surface_fan_parity_metal` and `l1_two_surface_fan_parity_cuda` pass from that commit. Each reports its error. The tolerance was `unset` at that commit. The measurement at `213e1d0` is the evidence. The maintainer then set the tolerances, with a rationale recorded in [VAL-L1-001](VALIDATION.md#val-l1-001-meridional-fan-through-one-surface) through [VAL-L1-005](VALIDATION.md#val-l1-005-fan-parity-for-val-l1-004). The tests now fail a quantity that exceeds that bound.
+
+## L2
+
+**Status: complete.** A dispersion model whose data and formulas are license-cleared in the provenance log. The host function is `fused_silica_malitson`. It is CPU fp64. It is not a GPU kernel. The trace still takes a constant index.
+
+- Spec: [fused_silica_malitson](kernels/fused_silica_malitson.md) and [VAL-L2-001](VALIDATION.md#val-l2-001-fused-silica-sellmeier-index).
+- **Exit criterion:** met. `l2_fused_silica_sellmeier_analytic` reports `|n − n_formula|` against the test's own evaluation of formula 1. The regression bound stays the words "to be set by measurement". The accuracy requirement stays unset.
 
 ## Later
 
 One sentence each. No exit criteria, no design.
 
-- **L2.** Add a dispersion model whose data and formulas are license-cleared in the provenance log.
 - **L3.** Compute gradients of traced quantities with respect to system parameters.
 - **L4.** Produce spot diagrams, wavefront, geometric MTF, and FFT MTF.
 - **L5.** Reproduce a published reference design.

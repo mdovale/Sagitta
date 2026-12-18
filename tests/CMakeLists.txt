@@ -118,6 +118,34 @@ target_include_directories(l1_two_surface_fan_analytic
 target_link_libraries(l1_two_surface_fan_analytic PRIVATE sagitta::core)
 add_test(NAME l1_two_surface_fan_analytic COMMAND l1_two_surface_fan_analytic)
 
+set(l2_build_info "${build_info_dir}/sagitta_l2_fused_silica_build_info.hpp")
+get_target_property(l2_sources sagitta_core SOURCES)
+list(TRANSFORM l2_sources PREPEND "${PROJECT_SOURCE_DIR}/")
+list(APPEND l2_sources
+     "${CMAKE_CURRENT_SOURCE_DIR}/l2_fused_silica_sellmeier_analytic.cpp")
+list(JOIN l2_sources "|" l2_sources_arg)
+
+add_custom_command(
+  OUTPUT "${l2_build_info}"
+  COMMAND
+    "${CMAKE_COMMAND}" "-DCOMMANDS_FILE=${compile_commands}"
+    "-DOUTPUT=${l2_build_info}" "-DSOURCES=${l2_sources_arg}"
+    "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+    "-DCOMPILER_ID=${CMAKE_CXX_COMPILER_ID}"
+    "-DCOMPILER_VERSION=${CMAKE_CXX_COMPILER_VERSION}"
+    "-DBUILD_TYPE=$<CONFIG>" -P "${build_info_script}"
+  DEPENDS ${build_info_depends}
+  COMMENT "Recording compile commands for l2_fused_silica_sellmeier_analytic"
+  VERBATIM)
+
+add_executable(l2_fused_silica_sellmeier_analytic
+               l2_fused_silica_sellmeier_analytic.cpp "${l2_build_info}")
+target_include_directories(l2_fused_silica_sellmeier_analytic
+                           PRIVATE "${build_info_dir}")
+target_link_libraries(l2_fused_silica_sellmeier_analytic PRIVATE sagitta::core)
+add_test(NAME l2_fused_silica_sellmeier_analytic
+         COMMAND l2_fused_silica_sellmeier_analytic)
+
 if(TARGET sagitta_metal)
   set(metal_info "${build_info_dir}/sagitta_metal_build_info.hpp")
   add_custom_command(
