@@ -1,6 +1,6 @@
 # Roadmap
 
-Milestones run in order. M0, M1, L1 and L2 are complete. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
+Milestones run in order. M0, M1, L1, L2 and L3 are complete. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
 
 ## M0
 
@@ -30,11 +30,17 @@ Milestones run in order. M0, M1, L1 and L2 are complete. Each later item is one 
 - Spec: [fused_silica_malitson](kernels/fused_silica_malitson.md) and [VAL-L2-001](VALIDATION.md#val-l2-001-fused-silica-sellmeier-index).
 - **Exit criterion:** met. `l2_fused_silica_sellmeier_analytic` reports `|n − n_formula|` against the test's own evaluation of formula 1. The regression bound stays the words "to be set by measurement". The accuracy requirement stays unset.
 
+## L3
+
+**Status: complete.** Compute gradients of traced quantities with respect to system parameters. The host function is `intersect_sphere_dt_dc`. It is the CPU fp64 partial of intersection distance with respect to curvature on one ray. It is not a GPU kernel.
+
+- Spec: [intersect_sphere_dt_dc](kernels/intersect_sphere_dt_dc.md) and [VAL-L3-001](VALIDATION.md#val-l3-001-partial-of-intersection-distance-with-respect-to-curvature).
+- **Exit criterion:** met. `l3_sphere_dt_dc_analytic` reports `|dt_dc − dt_formula|` and `|dt_dc − dt_diff|`. Both regression bounds stay the words "to be set by measurement". The accuracy requirement stays unset. The probe `l3_sphere_dt_dc_experiment` keeps its kill criterion.
+
 ## Later
 
-One sentence each. No exit criteria, no design. stale-as-of 2026-12-17 by l3_sphere_dt_dc_experiment
+One sentence each. No exit criteria, no design.
 
-- **L3.** Compute gradients of traced quantities with respect to system parameters.
 - **L4.** Produce spot diagrams, wavefront, geometric MTF, and FFT MTF.
 - **L5.** Reproduce a published reference design.
 - **L6.** Build the lens optimizer.

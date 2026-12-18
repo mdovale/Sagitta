@@ -19,7 +19,8 @@ else()
 endif()
 
 add_library(sagitta_core STATIC src/intersect.cpp src/refract.cpp src/fan.cpp
-                               src/transfer.cpp src/dispersion.cpp)
+                               src/transfer.cpp src/dispersion.cpp
+                               src/intersect_adjoint.cpp)
 add_library(sagitta::core ALIAS sagitta_core)
 target_include_directories(sagitta_core PUBLIC include)
 target_compile_features(sagitta_core PUBLIC cxx_std_20)

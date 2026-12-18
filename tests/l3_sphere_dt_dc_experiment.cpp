@@ -1,8 +1,9 @@
 // docs/VALIDATION.md, "Probe: l3_sphere_dt_dc_experiment", is the spec of
-// this test. The adjoint below is the reverse sweep of the root
-// intersect_sphere selects. The central quotients call intersect_sphere.
+// this test. The adjoint is intersect_sphere_dt_dc. The central
+// quotients call intersect_sphere.
 
 #include "sagitta/intersect.hpp"
+#include "sagitta/intersect_adjoint.hpp"
 #include "sagitta_l3_sphere_dt_dc_build_info.hpp"
 
 #include <cmath>
@@ -10,113 +11,6 @@
 #include <cstdlib>
 #include <limits>
 #include <string>
-
-namespace {
-
-struct SphereCurvatureAdjoint {
-  sagitta::IntersectionStatus status;
-  double dt_dc;
-};
-
-double dot(sagitta::Vec3 a, sagitta::Vec3 b) {
-  return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
-sagitta::Vec3 point_at(sagitta::Vec3 origin, sagitta::Vec3 direction,
-                       double t) {
-  return {origin.x + t * direction.x, origin.y + t * direction.y,
-          origin.z + t * direction.z};
-}
-
-// Reverse sweep of the selected root. The seed on t is 1. The seeds on
-// the intersection point and the normal are 0. The comparisons that
-// select the root are not differentiated.
-SphereCurvatureAdjoint
-intersect_sphere_dt_dc(double curvature, sagitta::Vec3 origin,
-                       sagitta::Vec3 direction) noexcept {
-  constexpr double nan = std::numeric_limits<double>::quiet_NaN();
-  const SphereCurvatureAdjoint miss{sagitta::IntersectionStatus::miss, nan};
-
-  const double c = curvature;
-  const double r2 = dot(origin, origin);
-  const double pd = dot(origin, direction);
-  const double f0 = c * r2 - 2.0 * origin.z;
-  const double b = direction.z - c * pd;
-  const double discriminant = b * b - c * f0;
-  if (discriminant < 0.0) {
-    return miss;
-  }
-
-  const double root = std::sqrt(discriminant);
-  const double q = b >= 0.0 ? b + root : b - root;
-  const double sign = b >= 0.0 ? 1.0 : -1.0;
-
-  enum class SelectedRoot { none, f0_over_q, q_over_c };
-  struct Candidate {
-    SelectedRoot which;
-    double t;
-  };
-  Candidate candidates[2];
-  int count = 0;
-  if (q != 0.0) {
-    candidates[count++] = {SelectedRoot::f0_over_q, f0 / q};
-  }
-  if (c != 0.0) {
-    candidates[count++] = {SelectedRoot::q_over_c, q / c};
-  }
-
-  SelectedRoot selected = SelectedRoot::none;
-  double t_hit = 0.0;
-  for (int i = 0; i < count; ++i) {
-    const double t = candidates[i].t;
-    if (!(t > 0.0) || (selected != SelectedRoot::none && t >= t_hit)) {
-      continue;
-    }
-    if (1.0 - c * point_at(origin, direction, t).z > 0.0) {
-      selected = candidates[i].which;
-      t_hit = t;
-    }
-  }
-  if (selected == SelectedRoot::none) {
-    return miss;
-  }
-
-  double c_bar = 0.0;
-  double f0_bar = 0.0;
-  double b_bar = 0.0;
-  double q_bar = 0.0;
-  if (selected == SelectedRoot::f0_over_q) {
-    // t = f0 / q
-    f0_bar = 1.0 / q;
-    q_bar = -f0 / (q * q);
-  } else {
-    // t = q / c
-    q_bar = 1.0 / c;
-    c_bar = -q / (c * c);
-  }
-
-  // q = b + sign * root, and sign is locally constant.
-  b_bar = q_bar;
-  const double root_bar = q_bar * sign;
-
-  // root = sqrt(discriminant)
-  const double discriminant_bar = root_bar / (2.0 * root);
-
-  // discriminant = b * b - c * f0
-  b_bar += 2.0 * b * discriminant_bar;
-  c_bar += -f0 * discriminant_bar;
-  f0_bar += -c * discriminant_bar;
-
-  // b = direction.z - c * pd
-  c_bar += -pd * b_bar;
-
-  // f0 = c * r2 - 2 * origin.z
-  c_bar += r2 * f0_bar;
-
-  return {sagitta::IntersectionStatus::hit, c_bar};
-}
-
-} // namespace
 
 int main() {
   int failures = 0;
@@ -139,8 +33,8 @@ int main() {
   const double curvature = 1.0 / 50.0;
   const sagitta::Vec3 origin{0.0, 10.0, -10.0};
   const sagitta::Vec3 direction{0.0, 0.0, 1.0};
-  const SphereCurvatureAdjoint adjoint =
-      intersect_sphere_dt_dc(curvature, origin, direction);
+  const sagitta::SphereCurvatureAdjoint adjoint =
+      sagitta::intersect_sphere_dt_dc(curvature, origin, direction);
 
   char line[768];
   std::snprintf(line, sizeof(line), "dt_dc %.17g\n", adjoint.dt_dc);

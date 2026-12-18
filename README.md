@@ -4,7 +4,7 @@ Goal: a differentiable, GPU-native optical simulation engine and lens optimizer,
 
 ## Status
 
-M0, M1, L1 and L2 exit criteria are met. L1 is a meridional fan through two spherical surfaces, on the CPU reference and in fp32. L2 is a CPU fp64 dispersion model for fused silica. Those tests print their error. The L1 measurements are recorded and the tolerances are set (see [Results](#results)). The L2 regression bound is to be set by measurement. No claim about speed is made.
+M0, M1, L1, L2 and L3 exit criteria are met. L1 is a meridional fan through two spherical surfaces, on the CPU reference and in fp32. L2 is a CPU fp64 dispersion model for fused silica. L3 is a CPU fp64 partial derivative of intersection distance with respect to curvature on one ray. Those tests print their error. The L1 measurements are recorded and the tolerances are set (see [Results](#results)). The L2 and L3 regression bounds are to be set by measurement. No claim about speed is made.
 
 ## Why
 
@@ -58,7 +58,7 @@ On Apple, the configure also builds `m1_sphere_snell_parity_metal` when `xcrun m
 ## Documentation
 
 - [docs/ROADMAP.md](docs/ROADMAP.md): milestones and exit criteria.
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): invariants, what stands through L1, the L2 dispersion host function, and its risks.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): invariants, what stands through L2, the L3 curvature adjoint, and its risks.
 - [docs/NUMERICS.md](docs/NUMERICS.md): units, coordinates, sign conventions, and precision policy.
 - [docs/VALIDATION.md](docs/VALIDATION.md): test specifications.
 - [docs/BENCHMARKING.md](docs/BENCHMARKING.md): the rule for performance claims.

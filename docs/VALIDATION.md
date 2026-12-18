@@ -492,7 +492,7 @@ VAL-M0-001 sub-case A and no other sample. Curvature is the fp64 quotient `1.0/5
 
 ### Derivative
 
-The adjoint is a function in this test. It is not a public function. It is the reverse-mode adjoint of the root `intersect_sphere` selects. The incoming seed on `t` is 1. The incoming seeds on the intersection point and the normal are 0. The sweep uses the intermediates `intersect_sphere` computes: F(P₀), B, the discriminant, its square root, q, and the selected root. On this sample that root is F(P₀)/q. The comparisons that select it are locally constant, so the sweep differentiates the selected expression. On a miss the partial is a quiet NaN. This sample is a hit.
+The adjoint is `intersect_sphere_dt_dc`. It is the reverse-mode adjoint of the root `intersect_sphere` selects. The incoming seed on `t` is 1. The incoming seeds on the intersection point and the normal are 0. The sweep uses the intermediates `intersect_sphere` computes: F(P₀), B, the discriminant, its square root, q, and the selected root. On this sample that root is F(P₀)/q. The comparisons that select it are locally constant, so the sweep differentiates the selected expression. On a miss the partial is a quiet NaN. This sample is a hit.
 
 For `k` in {8, 12, 16}, `h = c · 2^(−k)` with `2^(−k) = std::ldexp(1.0, -k)`, and `q_k = (t(c+h) − t(c−h)) / (2h)`. Both perturbed distances come from `intersect_sphere` with the same origin and direction. The quotient does not call the adjoint.
 
@@ -516,3 +516,59 @@ The acceptance is the kill criterion. The test exits non-zero if any of the foll
 4. a required sample line is missing from the output. The required lines are the `dt_dc` line and the three `k` lines.
 
 The strict decrease across k = 8, 12, and 16 is an acceptance condition, not a tolerance. This section writes no numeric tolerance.
+
+## VAL-L3-001: Partial of intersection distance with respect to curvature
+
+- Status: Implemented
+- Test name: `l3_sphere_dt_dc_analytic`
+- Milestone: L3
+- Purpose: the CPU fp64 host function returns the partial of intersection distance with respect to curvature on one ray, and the absolute differences from an independent derivative and from a central quotient are reported.
+- Provenance: PROV-0018 and PROV-0019 in [CLEAN_ROOM.md](CLEAN_ROOM.md#provenance-log). The intersection algebra is PROV-0002. [ADR-0003](adr/0003-hand-derived-adjoint.md) is the decision.
+
+### Sample
+
+VAL-M0-001 sub-case A and no other sample. Curvature is the fp64 quotient `1.0/50.0`. The origin is `(0, 10, -10)` mm, each decimal the nearest fp64 value. The direction is `(0, 0, 1)` and is not renormalized. `x₀` is 0. Indices are not inputs. Sub-case A is a hit. This case does not evaluate a miss, total internal reflection, aperture clipping, or vignetting.
+
+### Derivative
+
+`intersect_sphere_dt_dc` is the reverse-mode adjoint of the root `intersect_sphere` selects. The incoming seed on `t` is 1. The incoming seeds on the intersection point and the normal are 0. The sweep uses F(P₀), B, the discriminant, its square root, q, and the selected root. On this sample that root is F(P₀)/q. The comparisons that select it are locally constant, so the sweep differentiates the selected expression. The host function is CPU fp64. It is not a GPU kernel. It does not call `refract`, the fan, the transfer, or `fused_silica_malitson`.
+
+The closed form differentiated by this test, and not by the library, is the VAL-M0-001 axis-parallel form with this direction. `s = √(1 − c² y₀²)`, `z_s = c y₀² / (1 + s)`, and `t = z_s − z₀`, with `z₀` independent of `c`. The test's own derivative is `dt_formula = y₀² / (s (1 + s))`, evaluated in fp64 from those inputs. The test does not obtain `dt_formula` by calling `intersect_sphere_dt_dc`.
+
+`dt_diff` is the central quotient `(t(c+h) − t(c−h)) / (2h)` at `k = 16`, where `h = c · 2^(−16)` and `2^(−16)` is `std::ldexp(1.0, -16)`. Both perturbed distances come from `intersect_sphere` with the same origin and direction. The quotient does not call the adjoint.
+
+The printed `t` is the distance `intersect_sphere` returns for the unperturbed sample.
+
+### Reported error
+
+The test prints:
+
+- a header `VAL-L3-001 l3_sphere_dt_dc_analytic`;
+- the compiler id and version, the build type, and the compile command, in the same role as the header of `l2_fused_silica_sellmeier_analytic`;
+- one sample line `sample A status hit t <t> dt_dc <dt_dc> dt_formula <dt_formula> dt_diff <dt_diff>`, each value with `%.17g`;
+- `|dt_dc - dt_formula| <value> (tolerance to be set by measurement)`;
+- `|dt_dc - dt_diff| <value> (tolerance to be set by measurement)`;
+- a final line `result: pass, 0 failure(s)` or `result: FAIL, <N> failure(s)`.
+
+### Acceptance
+
+The test exits non-zero, and fails, if any of the following is true:
+
+1. the sample line is missing from the output;
+2. the status is not hit;
+3. `t` is not finite;
+4. `dt_dc` is not finite;
+5. `dt_formula` is not finite;
+6. `dt_diff` is not finite;
+7. either absolute difference is not finite;
+8. either perturbed call is not a hit;
+9. either perturbed `t` is not finite;
+10. any of `dt_dc`, `dt_formula`, and `dt_diff` is not greater than 0.
+
+While either regression bound remains the words "to be set by measurement", the size of a finite absolute difference does not exit non-zero. The test passes when it prints the sample line and exits 0.
+
+`|dt_dc - dt_formula|` compares the library adjoint with the test's own evaluation of `y₀² / (s (1 + s))` on sub-case A. `|dt_dc - dt_diff|` compares the library adjoint with the central quotient of `intersect_sphere` at `h = c · 2^(−16)`. Both are regression bounds. The accuracy requirement for the partial stays unset.
+
+A bug shared with `intersect_sphere` can make `|dt_dc - dt_diff|` small. A library body that is the axis-parallel expression makes `|dt_dc - dt_formula|` small. The library body is the reverse sweep in [intersect_sphere_dt_dc](kernels/intersect_sphere_dt_dc.md).
+
+- Tolerance: `|dt_dc - dt_formula|` and `|dt_dc - dt_diff|`, in mm², are "to be set by measurement". Status hit, a finite `t`, and a partial greater than 0 are acceptance conditions, not tolerances. This case writes no numeric tolerance.
