@@ -1,6 +1,6 @@
 # Architecture
 
-Scope: milestone L3, the partial of intersection distance with respect to curvature on one ray. This document is rewritten when the milestone changes. Work beyond L3 is listed by name in [Later items](#later-items) and designed nowhere in this repository.
+Scope: milestone L4, the spot diagram, wavefront, geometric MTF, and FFT MTF of one meridional fan through one spherical surface. This document is rewritten when the milestone changes. Work beyond L4 is listed by name in [Later items](#later-items) and designed nowhere in this repository.
 
 ## Glossary
 
@@ -34,21 +34,23 @@ L1 traces a meridional fan, then a second surface ([VAL-L1-001](VALIDATION.md#va
 
 L2 is `fused_silica_malitson`, the real refractive index of fused silica at the fixed condition in PROV-0016. Wavelength is in micrometres. The function is CPU fp64. It is a host function, not a GPU kernel ([fused_silica_malitson](kernels/fused_silica_malitson.md)). It has no Metal or CUDA implementation. It does not call `intersect_sphere`, `refract`, the fan, or the transfer. Those functions keep taking a constant index. The trace does not call it. [VAL-L2-001](VALIDATION.md#val-l2-001-fused-silica-sellmeier-index) is the test `l2_fused_silica_sellmeier_analytic`. `|n − n_formula|` stays the words "to be set by measurement". The accuracy requirement for that quantity stays unset.
 
-## What L3 adds
+L3 is `intersect_sphere_dt_dc`, the partial of the intersection distance `t` with respect to curvature `c` on one ray. `t` is in mm. `c` is in mm⁻¹. The partial is in mm². The function is CPU fp64. It is a host function, not a GPU kernel ([intersect_sphere_dt_dc](kernels/intersect_sphere_dt_dc.md)). It has no Metal or CUDA implementation. It does not call `refract`, the fan, the transfer, or `fused_silica_malitson`. `intersect_sphere`, `refract`, the fan, the transfer, and `trace_sphere` keep their signatures and their results. The derivative is the reverse-mode adjoint of the root `intersect_sphere` selects. [ADR-0003](adr/0003-hand-derived-adjoint.md) is Accepted. [VAL-L3-001](VALIDATION.md#val-l3-001-partial-of-intersection-distance-with-respect-to-curvature) is the test `l3_sphere_dt_dc_analytic`. `|dt_dc − dt_formula|` and `|dt_dc − dt_diff|` stay the words "to be set by measurement". The accuracy requirement stays unset. The probe `l3_sphere_dt_dc_experiment` keeps its kill criterion.
 
-`intersect_sphere_dt_dc` returns the partial of the intersection distance `t` with respect to curvature `c` for one ray. `t` is in mm. `c` is in mm⁻¹. The partial is in mm². The function is CPU fp64. It is a host function, not a GPU kernel. The page [intersect_sphere_dt_dc](kernels/intersect_sphere_dt_dc.md) records that. It has no Metal or CUDA implementation. It does not call `refract`, the fan, the transfer, or `fused_silica_malitson`. `intersect_sphere`, `refract`, the fan, the transfer, and `trace_sphere` keep their signatures and their results. [ADR-0003](adr/0003-hand-derived-adjoint.md) is Accepted.
+## What L4 adds
 
-The derivative is the reverse-mode adjoint of the root `intersect_sphere` selects. The incoming seed on `t` is 1. The incoming seeds on the intersection point and the normal are 0. The sweep uses F(P₀), B, the discriminant, its square root, q, and the selected root. On VAL-M0-001 sub-case A that root is F(P₀)/q, and the comparisons that select it are locally constant, so the sweep differentiates the selected expression. On a miss the partial is a quiet NaN. This milestone does not check a miss.
+`image_quality_meridional` produces the spot diagram, the wavefront, the geometric MTF, and the FFT MTF for one meridional fan through one spherical surface. The function is CPU fp64. It is a host function, not a GPU kernel. The page [image_quality](kernels/image_quality.md) records that. It has no Metal or CUDA implementation. It does not call `fused_silica_malitson` or `intersect_sphere_dt_dc`. Each pupil coordinate is one call to `trace_meridional_ray`. `intersect_sphere`, `refract`, `meridional_ray_at_infinity`, `trace_meridional_ray`, the fan, the transfer, `trace_sphere`, and the adjoint keep their signatures and their results. [ADR-0004](adr/0004-reference-sphere-and-mtf.md) is Accepted.
 
-[VAL-L3-001](VALIDATION.md#val-l3-001-partial-of-intersection-distance-with-respect-to-curvature) is the test `l3_sphere_dt_dc_analytic`. `|dt_dc − dt_formula|` and `|dt_dc − dt_diff|` stay the words "to be set by measurement". The accuracy requirement stays unset. The probe `l3_sphere_dt_dc_experiment` keeps its kill criterion.
+The checked fan is field 0. The reference sphere is centred at the paraxial image point (0, 0, n′/((n′−n)c)). Its radius is the distance from that point to the axial reference point, which is an input. The image plane is z = z_i and does not refract. The spot coordinate is the image-plane (x, y). Image-space propagation uses the refracted direction as `refract` returned it. OPD is OPL(ray) − OPL(chief ray). Geometric MTF and FFT MTF are the sums on the kernel page, divided by the zero-frequency value. No FFT library is called.
+
+[VAL-L4-001](VALIDATION.md#val-l4-001-meridional-image-quality) is the test `l4_image_quality_analytic`. The regression bounds stay the words "to be set by measurement". The accuracy requirement stays unset.
 
 ## What this code must not depend on
 
-The reference library must not depend on a GPU API, Python, a third-party library, an automatic-differentiation library, a glass catalog, file I/O, or global mutable state. Adding a dependency requires the maintainer. The seven dispersion coefficients are literals. That function does not read a data file at run time. The curvature adjoint calls no external library. A GPU backend follows the M1 rule: platform SDK only, and no change to the reference made so that the backend matches it.
+The reference library must not depend on a GPU API, Python, a third-party library, an automatic-differentiation library, an FFT library, a glass catalog, file I/O, or global mutable state. Adding a dependency requires the maintainer. The seven dispersion coefficients are literals. That function does not read a data file at run time. The curvature adjoint calls no external library. The image-quality sums are direct. A GPU backend follows the M1 rule: platform SDK only, and no change to the reference made so that the backend matches it.
 
 ## Precision
 
-The dispersion function and the curvature adjoint are fp64 on the host. The fan, the two-surface trace, and the GPU kernels are unchanged. The accuracy requirement and the other unset axes in [NUMERICS.md](NUMERICS.md#precision-policy) stay unset. VAL-L2-001 and VAL-L3-001 do not set a numeric tolerance.
+The dispersion function, the curvature adjoint, and the image-quality products are fp64 on the host. The fan, the two-surface trace, and the GPU kernels are unchanged. The accuracy requirement and the other unset axes in [NUMERICS.md](NUMERICS.md#precision-policy) stay unset. VAL-L2-001, VAL-L3-001, and VAL-L4-001 do not set a numeric tolerance.
 
 ## Invariants
 
@@ -60,7 +62,7 @@ Violating one of these is a bug.
 4. Every claim about correctness, gradients or speed maps to a named test or benchmark. Speed claims require the artifact defined in [BENCHMARKING.md](BENCHMARKING.md).
 5. Tolerances are `unset` until a measurement sets them. Nothing loosens a tolerance, skips a test, or edits reference data to make a test pass. Loosening a set tolerance requires the maintainer.
 6. The CPU fp64 reference exists for every traced quantity before any GPU implementation of it.
-7. When a kernel exists: one written kernel spec, two implementations (Metal and CUDA), and a parity test against the reference. Both implementations are hand-written. `fused_silica_malitson` and `intersect_sphere_dt_dc` are not kernels.
+7. When a kernel exists: one written kernel spec, two implementations (Metal and CUDA), and a parity test against the reference. Both implementations are hand-written. `fused_silica_malitson`, `intersect_sphere_dt_dc`, and `image_quality_meridional` are not kernels.
 8. GPU error is reported, not tuned away.
 9. Public documentation is updated in the same commit as the change that contradicts it.
 10. A TODO or TBD in public text carries an id that resolves to an ADR or a roadmap item.
@@ -69,7 +71,6 @@ Violating one of these is a bug.
 
 Named here without design. Each is one sentence in [ROADMAP.md](ROADMAP.md#later) and is designed only when its milestone starts.
 
-- Spot diagrams, wavefront, geometric MTF, and FFT MTF.
 - A published reference design.
 - The optimizer.
 - A performance report across both backends.
@@ -83,3 +84,4 @@ Named here without design. Each is one sentence in [ROADMAP.md](ROADMAP.md#later
 4. **Set tolerances are regression bounds.** M0, M1, and L1 bounds stay as the maintainer set them. They are not an accuracy requirement. [ADR-0002](adr/0002-gpu-backends.md) stays Accepted.
 5. **VAL-L2-001 shares its formula with the test.** `|n − n_formula|` compares the host function with the test's own evaluation of formula 1. That check does not catch a misreading copied into both. This case adds no second, tabulated index.
 6. **A shared derivative can hide.** `|dt_dc − dt_diff|` compares the adjoint with a central quotient of `intersect_sphere`. A bug shared with that function keeps the difference small. `|dt_dc − dt_formula|` compares the adjoint with the analytic test's own derivative of the axis-parallel closed form on sub-case A. The library body is the reverse sweep on the kernel page. VAL-L3-001 sets no numeric tolerance.
+7. **A shared sum can hide.** `|z_image − z_formula|`, the radius difference, the spot differences, and the OPD differences compare the library with the analytic test's own paraxial quotient, plane, and sphere. The MTF differences compare the library sums with the test's own sums. A misreading copied into both keeps a difference small. The library body is the trace plus those sums on the kernel page. VAL-L4-001 sets no numeric tolerance.

@@ -572,3 +572,92 @@ While either regression bound remains the words "to be set by measurement", the 
 A bug shared with `intersect_sphere` can make `|dt_dc - dt_diff|` small. A library body that is the axis-parallel expression makes `|dt_dc - dt_formula|` small. The library body is the reverse sweep in [intersect_sphere_dt_dc](kernels/intersect_sphere_dt_dc.md).
 
 - Tolerance: `|dt_dc - dt_formula|` and `|dt_dc - dt_diff|`, in mm², are "to be set by measurement". Status hit, a finite `t`, and a partial greater than 0 are acceptance conditions, not tolerances. This case writes no numeric tolerance.
+
+## VAL-L4-001: Meridional image quality
+
+- Status: Implemented
+- Test name: `l4_image_quality_analytic`
+- Milestone: L4
+- Purpose: one CPU fp64 host function returns the spot diagram, the wavefront, the geometric MTF, and the FFT MTF of one meridional fan through one spherical surface, and the absolute differences from independent formulas are reported.
+- Provenance: PROV-0020 and PROV-0021 in [CLEAN_ROOM.md](CLEAN_ROOM.md#provenance-log). The trace is PROV-0002. [ADR-0004](adr/0004-reference-sphere-and-mtf.md) is the decision.
+
+### Fan
+
+Field 0 only. `field_deg` is 0. The pupil radius is the decimal 10 mm. The pupil plane is the decimal −10 mm. The pupil coordinates are the decimals −1, 0, and 1, in that order. Curvature is the fp64 quotient `1.0/50.0`. `n` is 1 and `n_prime` is 1.5. The axial reference point is the decimal 10 mm. The wavelength is the decimal 0.5 µm. Each decimal is the nearest fp64 value.
+
+The ray is the existing ray: origin `(0, Py·ρ, z_p)`, direction `(0, sin θ, cos θ)` with θ = 0, so the direction is `(0, 0, 1)`. The direction is not renormalized. There is no tilt, no decenter, and no finite object. The entrance pupil stays the input disk. The image plane does not refract.
+
+### Paraxial image and reference sphere
+
+The paraxial image point is `(0, 0, z_i)` with
+
+z_i = n′ / ((n′ − n) c).
+
+The test evaluates that expression itself. It does not obtain `z_i` by calling `image_quality_meridional`. The reference sphere is centred at that point. Its radius is `|z_i − z_e|`, with `z_e` the input reference point. `z_e` lies on the chief ray, in image space, after this surface. It is not an exit pupil solved from the entrance-pupil disk. The image plane is z = z_i. The spot coordinate is the (x, y) of the image-space intersection with that plane. The chief ray meets the plane at the paraxial image point, so the spot origin is that point.
+
+### Path and OPD
+
+Image-space propagation does not renormalize the refracted direction. The intersection parameter s on P + s d′ solves `|P + s d′ − C|² = R²`, using d′ as `refract` returned it. The path uses the smallest s ≥ 0. The optical path is n·t + n′·s, with t the object-space intersection distance from the pupil plane. The pupil plane is perpendicular to this fan's rays, so it is the common incident wavefront. OPD = OPL(ray) − OPL(chief ray). Positive OPD means the ray lags the chief ray. The chief sample's OPD is that difference of a value with itself.
+
+The test's spot, path, and OPD for each pupil coordinate come from the VAL-M0-001 axis-parallel closed form at y₀ = Py·ρ, then from the plane and the sphere as written here. Py = −1 uses y₀ = −10 mm in that closed form. The test does not obtain those expected values by calling `image_quality_meridional`, `trace_meridional_ray`, `intersect_sphere`, or `refract`.
+
+### MTF
+
+Geometric MTF, at a spatial frequency ξ in radians per mm, is
+
+|Σ_j exp(i ξ y_j)| / N
+
+with y_j the spot y in mm, N the number of pupil samples, and i the imaginary unit. The checked frequencies are ξ = 0 and ξ = 1. The divisor is the value of the sum at ξ = 0.
+
+FFT MTF uses the same three samples. λ_mm = wavelength_um × 10^−3. The pupil amplitude is
+
+p_j = exp(−i 2π OPD_j / λ_mm).
+
+Positive OPD, a lag, is a negative phase. With N = 3 and sample index n = 0, 1, 2 in pupil order,
+
+X_k = Σ_n p_n exp(+i 2π k n / N),
+
+PSF_k = |X_k|²,
+
+MTF_q = |Σ_k PSF_k exp(+i 2π q k / N)| / Σ_k PSF_k.
+
+The checked bins are q = 0 and q = 1. The sums are a direct discrete Fourier transform. No FFT library is called. The zero-frequency divisor is the sum of the PSF samples. Both MTF values at zero frequency are formed as a positive finite quantity divided by itself.
+
+The geometric-MTF formula uses the test's own spot y values. The FFT-MTF formula uses the test's own OPD values. Neither formula calls the library function.
+
+### Reported error
+
+The test prints:
+
+- a header `VAL-L4-001 l4_image_quality_analytic`;
+- the compiler id and version, the build type, and the compile command, in the same role as the header of `l3_sphere_dt_dc_analytic`;
+- one input line `inputs field_deg 0 pupil_radius_mm 10 pupil_z_mm -10 Py -1 0 1 curvature <c> n 1 n_prime 1.5 reference_z_mm 10 wavelength_um 0.5`, each value with `%.17g`;
+- `z_image <z> z_formula <zf> |z_image - z_formula| <d> (tolerance to be set by measurement)`;
+- `radius <r> radius_formula <rf> |radius - radius_formula| <d> (tolerance to be set by measurement)`;
+- for each pupil coordinate, `sample Py <py> status refracted spot_x <x> spot_y <y> spot_x_formula <xf> spot_y_formula <yf> opd <opd> opd_formula <of>`, each value with `%.17g`;
+- for each of those samples, `|spot_x - spot_x_formula|`, `|spot_y - spot_y_formula|`, and `|opd - opd_formula|`, each followed by `(tolerance to be set by measurement)`;
+- for ξ = 0 and ξ = 1, `geo xi <xi> mtf <m> mtf_formula <mf> |mtf - mtf_formula| <d> (tolerance to be set by measurement)`;
+- for q = 0 and q = 1, `fft q <q> mtf <m> mtf_formula <mf> |mtf - mtf_formula| <d> (tolerance to be set by measurement)`;
+- a final line `result: pass, 0 failure(s)` or `result: FAIL, <N> failure(s)`.
+
+The four products are those printed coordinates, those OPD values, the geometric MTF values, and the FFT MTF values.
+
+### Acceptance
+
+The test exits non-zero, and fails, if any of the following is true:
+
+1. any required line is missing;
+2. a sample status is not refracted;
+3. the sphere has no s ≥ 0 for a sample;
+4. a printed value or a printed absolute difference is not finite;
+5. the chief sample's OPD is not 0;
+6. either zero-frequency MTF is not 1;
+7. either normalization divisor is not finite and greater than 0.
+
+While a regression bound remains the words "to be set by measurement", the size of a finite absolute difference does not exit non-zero. The test passes when it prints the required lines and exits 0.
+
+`|z_image - z_formula|` compares the library's paraxial z with the test's own evaluation of n′ / ((n′ − n) c). `|radius - radius_formula|` compares the library's radius with the test's own `|z_formula − z_e|`. `|spot_x - spot_x_formula|` and `|spot_y - spot_y_formula|` compare the library spot with the test's own image-plane intersection, in mm. `|opd - opd_formula|` compares the library OPD with the test's own OPL difference, in mm. `|mtf - mtf_formula|` compares each library MTF with the test's own sum at that ξ or q. All of those are regression bounds. The accuracy requirement stays unset.
+
+A misreading of z_i, of the sphere quadratic, or of either sum, copied into both the library and this test, makes the corresponding difference small and is not caught. The library body is the trace plus the sums in [image_quality](kernels/image_quality.md). A body that is only the closed form is not this function.
+
+- Tolerance: `|z_image - z_formula|` and `|radius - radius_formula|`, in mm; `|spot_x - spot_x_formula|` and `|spot_y - spot_y_formula|`, in mm, for each pupil coordinate; `|opd - opd_formula|`, in mm, for each pupil coordinate; and `|mtf - mtf_formula|`, dimensionless, for geometric MTF at ξ = 0 and ξ = 1 and for FFT MTF at q = 0 and q = 1, are "to be set by measurement". A refracted status, a finite smallest s ≥ 0, a chief OPD equal to 0, and a zero-frequency MTF equal to 1 are acceptance conditions, not tolerances. This case writes no numeric tolerance.

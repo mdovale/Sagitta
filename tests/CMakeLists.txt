@@ -200,6 +200,32 @@ target_include_directories(l3_sphere_dt_dc_analytic PRIVATE "${build_info_dir}")
 target_link_libraries(l3_sphere_dt_dc_analytic PRIVATE sagitta::core)
 add_test(NAME l3_sphere_dt_dc_analytic COMMAND l3_sphere_dt_dc_analytic)
 
+set(l4_build_info "${build_info_dir}/sagitta_l4_image_quality_analytic_build_info.hpp")
+get_target_property(l4_sources sagitta_core SOURCES)
+list(TRANSFORM l4_sources PREPEND "${PROJECT_SOURCE_DIR}/")
+list(APPEND l4_sources
+     "${CMAKE_CURRENT_SOURCE_DIR}/l4_image_quality_analytic.cpp")
+list(JOIN l4_sources "|" l4_sources_arg)
+
+add_custom_command(
+  OUTPUT "${l4_build_info}"
+  COMMAND
+    "${CMAKE_COMMAND}" "-DCOMMANDS_FILE=${compile_commands}"
+    "-DOUTPUT=${l4_build_info}" "-DSOURCES=${l4_sources_arg}"
+    "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+    "-DCOMPILER_ID=${CMAKE_CXX_COMPILER_ID}"
+    "-DCOMPILER_VERSION=${CMAKE_CXX_COMPILER_VERSION}"
+    "-DBUILD_TYPE=$<CONFIG>" -P "${build_info_script}"
+  DEPENDS ${build_info_depends}
+  COMMENT "Recording compile commands for l4_image_quality_analytic"
+  VERBATIM)
+
+add_executable(l4_image_quality_analytic l4_image_quality_analytic.cpp
+                                         "${l4_build_info}")
+target_include_directories(l4_image_quality_analytic PRIVATE "${build_info_dir}")
+target_link_libraries(l4_image_quality_analytic PRIVATE sagitta::core)
+add_test(NAME l4_image_quality_analytic COMMAND l4_image_quality_analytic)
+
 if(TARGET sagitta_metal)
   set(metal_info "${build_info_dir}/sagitta_metal_build_info.hpp")
   add_custom_command(

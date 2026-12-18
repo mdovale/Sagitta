@@ -1,6 +1,6 @@
 # Roadmap
 
-Milestones run in order. M0, M1, L1, L2 and L3 are complete. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
+Milestones run in order. M0, M1, L1, L2, L3 and L4 are complete. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
 
 ## M0
 
@@ -37,11 +37,17 @@ Milestones run in order. M0, M1, L1, L2 and L3 are complete. Each later item is 
 - Spec: [intersect_sphere_dt_dc](kernels/intersect_sphere_dt_dc.md) and [VAL-L3-001](VALIDATION.md#val-l3-001-partial-of-intersection-distance-with-respect-to-curvature).
 - **Exit criterion:** met. `l3_sphere_dt_dc_analytic` reports `|dt_dc − dt_formula|` and `|dt_dc − dt_diff|`. Both regression bounds stay the words "to be set by measurement". The accuracy requirement stays unset. The probe `l3_sphere_dt_dc_experiment` keeps its kill criterion.
 
+## L4
+
+**Status: complete.** Produce spot diagrams, wavefront, geometric MTF, and FFT MTF. The host function is `image_quality_meridional`. It is the CPU fp64 spot diagram, wavefront, geometric MTF, and FFT MTF for one meridional fan through one spherical surface. It is not a GPU kernel.
+
+- Spec: [image_quality](kernels/image_quality.md) and [VAL-L4-001](VALIDATION.md#val-l4-001-meridional-image-quality).
+- **Exit criterion:** met. `l4_image_quality_analytic` reports the absolute differences. The regression bounds stay the words "to be set by measurement". The accuracy requirement stays unset.
+
 ## Later
 
 One sentence each. No exit criteria, no design.
 
-- **L4.** Produce spot diagrams, wavefront, geometric MTF, and FFT MTF.
 - **L5.** Reproduce a published reference design.
 - **L6.** Build the lens optimizer.
 - **L7.** Publish a performance report across both backends.

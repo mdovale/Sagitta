@@ -19,6 +19,8 @@ Status labels: **Decided** means accepted by the maintainer. **Proposed** means 
 | Field | For an object at infinity, field is an angle in degrees, with sign following the angle-sign convention. For a finite object, field is an object height in mm. | Decided |
 | Pupil | Pupil coordinates are normalized entrance-pupil coordinates (Px, Py) on the unit disk, with Py along +y. | Decided |
 | OPD sign | OPD = OPL(ray) − OPL(chief ray), both measured to the reference sphere. Positive OPD means the ray lags the chief ray. | Decided |
+| MTF | MTF values are divided by the value at zero spatial frequency, so that value is 1. | Decided |
+| Reference sphere | The reference sphere is centred at the paraxial image point (0, 0, n′/((n′−n)c)) of an object at infinity through one spherical surface, and its radius is the distance from that point to an axial reference point in image space. | Decided |
 
 ### One meridional ray (M0 parameterization)
 
@@ -28,8 +30,6 @@ The dispersion model is [VAL-L2-001](VALIDATION.md#val-l2-001-fused-silica-sellm
 
 ### Deferred
 
-- MTF normalization is deferred to roadmap item [L4](ROADMAP.md#later).
-- The wavefront reference sphere (centre and radius) is deferred to roadmap item [L4](ROADMAP.md#later); until then, the OPD sign above is a definition with no computation behind it.
 - The index sign after a reflection is deferred until a reflecting surface is introduced, which happens after M1 (multi-surface systems, [L1](ROADMAP.md#later), at the earliest).
 
 ## Precision policy
