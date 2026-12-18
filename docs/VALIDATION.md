@@ -730,3 +730,86 @@ While a regression bound remains the words "to be set by measurement", the size 
 A bug shared with `intersect_sphere` and `refract` keeps the point and direction differences small. That limit is the one already recorded for the VAL-M0-001 algebra. The final quotient for `z_cross` is written in the test for both the library outputs and the closed form, so a mistake in that quotient alone stays small. The point and direction comparisons do not use that quotient. The book's paraxial row is a different quantity from this finite-height ray, so agreement with that row is not evidence about `z_cross`.
 
 - Tolerance: `|t - t_formula|` at surface 1 and at surface 2, in mm; `max|P - P_formula|` at surface 1 and at surface 2, in mm; `max|d_prime - d_prime_formula|` at surface 1 and at surface 2, dimensionless; `|y - y_formula|` and `|z - z_formula|`, in mm; `max|d - d_formula|`, dimensionless; and `|z_cross - z_cross_formula|`, in mm, are "to be set by measurement". A refracted status on both surfaces, finite printed values, and a zero x component are acceptance conditions, not tolerances. This case writes no numeric tolerance.
+
+## VAL-L6-001: Plano-convex curvature search
+
+- Status: Implemented
+- Test name: `l6_plano_curvature_analytic`
+- Milestone: L6
+- Purpose: one CPU fp64 host function, `optimize_plano_curvature`, searches the first-surface curvature of one plano-convex lens the existing trace can already evaluate, and the test reports the absolute differences from the test's own closed form.
+- Provenance: PROV-0024 in [CLEAN_ROOM.md](CLEAN_ROOM.md#provenance-log). The prescription is PROV-0022. The trace is PROV-0013 and PROV-0002. The page is [optimize_plano_curvature](kernels/optimize_plano_curvature.md).
+
+### Lens
+
+The lens is the VAL-L5-001 prescription with the curvature left free. The design is problem 1(k) in James P. C. Southall, *Mirrors, Prisms and Lenses* (1923), PROV-0022: glass in air, `n = 1`, `n′ = 1.5`, `n″ = 1`, curved surface first and convex toward the incident light, thickness `d = +5` cm. In millimetres that is `τ = 50`, `n_after = 1`, and the published curvature `c* = 1.0/50.0`. The second surface is the plane, `c₂ = 0`, fixed inside the function. Each of 50, 1, 1.5, 10, 0.01, and 0.03 is the nearest fp64 value of that decimal. `iterations` is the integer 8. These are test inputs. They are not tolerances.
+
+The book's paraxial answer row is not an expected value of this case. The test does not read it.
+
+### Ray
+
+The pupil is an input disk: field 0 degrees, pupil radius 10 mm, pupil plane −10 mm, `Py = 1`, so `y₀ = 10` mm and `z₀ = −10` mm. The ray direction is `(0, sin θ, cos θ)` with `θ = 0`, so the direction is `(0, 0, 1)`. It is not renormalized. There is no tilt, no decenter, and no finite object.
+
+The test calls `optimize_plano_curvature` with `curvature_lo = 0.01`, `curvature_hi = 0.03`, `iterations = 8`, `target_direction_y = T`, `field_deg = 0`, `pupil_y = 1`, `pupil_radius_mm = 10`, `pupil_z_mm = -10`, `n = 1`, `n_prime = 1.5`, `thickness_mm = 50`, `n_after = 1`, and a span of length 10. The function passes `curvature_2 = 0`. It does not receive `c*`.
+
+### Merit
+
+The merit at a trial curvature is the square of the error in the outgoing meridional direction cosine. Let `T` be the target. On a sample where both surfaces hit and refract, the merit is `(second_refraction.direction.y − T) * (second_refraction.direction.y − T)`. The direction is used as `refract` returned it. On a miss or on total internal reflection the merit is a quiet NaN.
+
+`T` is the closed-form `M₂` at `c*`, written below. The test computes `T` from that expression. It does not obtain `T`, or the expected curvature, by calling `trace_meridional_two_surfaces`, `intersect_sphere`, `refract`, or `optimize_plano_curvature`.
+
+With `μ₁ = n/n′` and `μ₂ = n′/n″`:
+
+- `s = √(1 − c² y₀²)`, `k₁ = 1 − μ₁² c² y₀²`, `g = √k₁ − μ₁ s`;
+- `M₁ = −c y₀ g`, `N₁ = μ₁ + s g`, `z_s = c y₀² / (1 + s)`, `t₁ = z_s − z₀`;
+- `t₂ = (τ − z_s) / N₁`, `k₂ = 1 − μ₂² M₁²`, `M₂ = μ₂ M₁`.
+
+This is the direction half of the VAL-L5-001 closed form. `M₂` is the closed-form value of `second_refraction.direction.y` for this ray. The closed-form merit is `φ(c) = (M₂(c) − T)²` with `T = M₂(c*)`. `curvature_formula` is `1.0/50.0`. `merit_formula` is the test's own `φ(c*)`.
+
+### Search
+
+The search bracket is `[0.01, 0.03]`, which contains `c*` in fp64. The search is a derivative-free bracket search. One interior sample is reused. The ratio `ρ` is the positive root of `ρ² + ρ − 1 = 0`, so `ρ = (√5 − 1)/2` and `1 − ρ = ρ²`. It is computed in fp64 as `(std::sqrt(5.0) - 1.0) / 2.0`. On a bracket `[a, a + h]` the interior samples sit at `a + (1 − ρ) h` and `a + ρ h`. Discarding the upper end leaves `[a, a + ρ h]`, of length `ρ h`, and the old lower sample is the new upper sample. Discarding the lower end leaves `[a + (1 − ρ) h, a + h]`, also of length `ρ h`, and the old upper sample is the new lower sample. An equal merit discards the upper end. This case states no convergence rate. The iteration count is an input, not a bound on `|c − c*|`.
+
+Set `a = curvature_lo`, `b = curvature_hi`, and `h = b − a`. Evaluate `c = a + (1.0 - ρ) * h` and `d = a + ρ * h`, and write those curvatures to the sample span in that order. Then, `iterations` times: if `fc <= fd`, including equality, keep the lower side and evaluate the new lower sample; otherwise keep the upper side and evaluate the new upper sample. Append only the newly evaluated curvature. Recompute `h` as `b - a`. A NaN comparison is false, so a non-finite merit takes the upper-side branch. After the loop the final bracket is `[a, b]`. The returned curvature is the evaluated sample that lies in the final bracket and has the smallest merit. An equal merit returns the smaller curvature. The returned merit is that sample's merit. `evaluations` is `2 + iterations`.
+
+The function returns false, and writes nothing, if `iterations < 1`, if `curvature_hi <= curvature_lo`, or if `sample_curvatures.size()` is not `iterations + 2`.
+
+### Reported error
+
+The test prints:
+
+- a header `VAL-L6-001 l6_plano_curvature_analytic`;
+- the compiler id and version, the build type, and the compile command, in the same role as the header of `l5_reference_design_analytic`;
+- one input line `inputs curvature_lo <lo> curvature_hi <hi> iterations 8 curvature_formula <c*> target_direction_y <T> radius_cm 5 thickness_cm 5 n 1 n_prime 1.5 n_after 1 thickness_mm 50 curvature_2 0 field_deg 0 pupil_radius_mm 10 pupil_z_mm -10 Py 1`, each value with `%.17g`;
+- `search evaluations <n> bracket_lo <a> bracket_hi <b> curvature <c> curvature_formula <cf> |curvature - curvature_formula| <d> (tolerance to be set by measurement) merit <m> merit_formula <mf> |merit - merit_formula| <dm> (tolerance to be set by measurement)`;
+- `endpoints merit_lo <ml> merit_hi <mh>`;
+- `returned status refracted direction_y <dy>`;
+- a final line `result: pass, 0 failure(s)` or `result: FAIL, <N> failure(s)`.
+
+Every printed value uses `%.17g`.
+
+### Acceptance
+
+The test exits non-zero, and fails, if any of the following is true:
+
+1. any required line is missing;
+2. `optimize_plano_curvature` returns false;
+3. `evaluations` is not 10;
+4. the first sample is not `curvature_lo + (1.0 - ρ) * h0`, or the second sample is not `curvature_lo + ρ * h0`, with `h0 = curvature_hi - curvature_lo` and the same expression for `ρ`;
+5. a sample lies outside `[curvature_lo, curvature_hi]`;
+6. the reported bracket fails `curvature_lo <= bracket_lo < bracket_hi <= curvature_hi`, or fails `bracket_hi - bracket_lo < curvature_hi - curvature_lo`;
+7. the returned curvature is not a sample inside the reported bracket;
+8. the test's recomputed merit at the returned curvature is greater than its recomputed merit at any sample inside that bracket, or an equal recomputed merit has a smaller curvature than the one returned;
+9. the reported merit differs from that recomputation;
+10. the recomputed merit at the returned curvature is greater than the recomputed merit at either initial endpoint;
+11. any evaluated sample or either endpoint is not a hit and a refraction on both surfaces;
+12. a printed value or a printed absolute difference is not finite;
+13. an x component of either intersection point or either direction on any evaluated sample is not 0;
+14. the test's own closed form at `0.01`, at `0.03`, or at `c*` has `k₁ < 0`, `k₂ < 0`, `t₁ ≤ 0`, `t₂ ≤ 0`, or `N₁ = 0`.
+
+The merit recomputation is `(direction.y - T) * (direction.y - T)` from a fresh call to `trace_meridional_two_surfaces`. While a regression bound remains the words "to be set by measurement", the size of a finite absolute difference does not exit non-zero.
+
+`|curvature - curvature_formula|` compares the returned curvature with `1.0/50.0`, in mm⁻¹. `|merit - merit_formula|` compares the returned merit with the test's own `φ(c*)`, dimensionless. Both are regression bounds. The bracket comparisons, the sample identities, the argmin, the endpoint comparison, a hit, a refracted status, a finite value, and a zero x component are acceptance conditions, not tolerances.
+
+A bug shared with `intersect_sphere` and `refract` can move the traced direction and, if the same algebra is copied into the test, the target. That limit is the one already recorded for the VAL-M0-001 algebra. The merit uses the outgoing direction cosine. For this plane second surface, `M₂` does not use the hit point, so a transfer error that changes only the point can leave the merit unchanged. VAL-L5-001 compares that point. The test checks the first two sample locations and the argmin inside the reported bracket. It does not replay the later bracket nodes. A body that skips the stated update can still satisfy those checks. The kernel page requires the update. This case sets no numeric tolerance. This case states no convergence rate.
+
+- Tolerance: `|curvature - curvature_formula|`, in mm⁻¹, and `|merit - merit_formula|`, dimensionless, are "to be set by measurement". A hit and a refraction on both surfaces, finite printed values, a zero x component, the bracket nesting and shrinkage, the first two sample locations, the argmin inside the bracket, and a returned merit no larger than either endpoint merit are acceptance conditions, not tolerances. This case writes no numeric tolerance. The accuracy requirement stays unset.

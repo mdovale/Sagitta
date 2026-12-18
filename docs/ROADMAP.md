@@ -1,6 +1,6 @@
 # Roadmap
 
-Milestones run in order. M0, M1, L1, L2, L3, L4 and L5 are complete. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
+Milestones run in order. M0, M1, L1, L2, L3, L4, L5 and L6 are complete. Each later item is one sentence here and is designed only when its milestone starts. A TODO or TBD in public text points to an id on this page or to an ADR.
 
 ## M0
 
@@ -51,10 +51,16 @@ Milestones run in order. M0, M1, L1, L2, L3, L4 and L5 are complete. Each later 
 - Spec: [reference_design](kernels/reference_design.md) and [VAL-L5-001](VALIDATION.md#val-l5-001-published-plano-convex-lens).
 - **Exit criterion:** met. `l5_reference_design_analytic` reports the absolute differences, including `|z_cross - z_cross_formula|`. The regression bounds stay the words "to be set by measurement". The accuracy requirement stays unset.
 
+## L6
+
+**Status: complete.** Build the lens optimizer. The host function is `optimize_plano_curvature`. It searches one curvature of one plano-convex lens, object at infinity, on axis, with a CPU fp64 bracket search. The second surface is the plane. It is not a GPU kernel.
+
+- Spec: [optimize_plano_curvature](kernels/optimize_plano_curvature.md) and [VAL-L6-001](VALIDATION.md#val-l6-001-plano-convex-curvature-search).
+- **Exit criterion:** met. `l6_plano_curvature_analytic` reports `|curvature - curvature_formula|` and `|merit - merit_formula|`. The regression bounds stay the words "to be set by measurement". The accuracy requirement stays unset.
+
 ## Later
 
 One sentence each. No exit criteria, no design.
 
-- **L6.** Build the lens optimizer.
 - **L7.** Publish a performance report across both backends.
 - **L8.** Build a real-time viewer.

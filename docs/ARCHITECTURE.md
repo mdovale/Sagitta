@@ -1,6 +1,6 @@
 # Architecture
 
-Scope: milestone L5, one published plano-convex lens traced on axis from infinity by the existing two-surface function. This document is rewritten when the milestone changes. Work beyond L5 is listed by name in [Later items](#later-items) and designed nowhere in this repository.
+Scope: milestone L6, one curvature of one plano-convex lens searched by a CPU fp64 bracket search. This document is rewritten when the milestone changes. Work beyond L6 is listed by name in [Later items](#later-items) and designed nowhere in this repository.
 
 ## Glossary
 
@@ -50,13 +50,21 @@ The design is problem 1(k) in Southall, *Mirrors, Prisms and Lenses* (1923), rec
 
 [VAL-L5-001](VALIDATION.md#val-l5-001-published-plano-convex-lens) is the test `l5_reference_design_analytic`. The regression bounds stay the words "to be set by measurement". The accuracy requirement stays unset.
 
+## What L6 adds
+
+L6 is `optimize_plano_curvature`, a CPU fp64 host function that searches the first-surface curvature of one plano-convex lens. The second surface is the plane, `c₂ = 0`, fixed inside the function. The object is at infinity and the ray is on axis. Each evaluation calls `trace_meridional_two_surfaces` and no other trace. The function is not a GPU kernel. The page [optimize_plano_curvature](kernels/optimize_plano_curvature.md) records that. It has no Metal implementation and no CUDA implementation. It does not call `fused_silica_malitson`, `image_quality_meridional`, or `intersect_sphere_dt_dc`. It does not change `intersect_sphere`, `refract`, `meridional_ray_at_infinity`, `trace_meridional_ray`, the fan, the transfer, `trace_sphere`, or the adjoint.
+
+The lens is the VAL-L5-001 prescription with the curvature left free. The search bracket is `[0.01, 0.03]` mm⁻¹. The merit is the square of the error in the outgoing meridional direction cosine, or a quiet NaN on a miss or on total internal reflection. The target is the test's own closed-form `M₂` at `c* = 1.0/50.0`. The function does not contain that closed form and does not receive `c*`. The book's paraxial answer row is not an expected value. This exit states no convergence rate.
+
+[VAL-L6-001](VALIDATION.md#val-l6-001-plano-convex-curvature-search) is the test `l6_plano_curvature_analytic`. `|curvature - curvature_formula|` and `|merit - merit_formula|` stay the words "to be set by measurement". The accuracy requirement stays unset.
+
 ## What this code must not depend on
 
-The reference library must not depend on a GPU API, Python, a third-party library, an automatic-differentiation library, an FFT library, a glass catalog, file I/O, or global mutable state. Adding a dependency requires the maintainer. The seven dispersion coefficients are literals. That function does not read a data file at run time. The curvature adjoint calls no external library. The image-quality sums are direct. A GPU backend follows the M1 rule: platform SDK only, and no change to the reference made so that the backend matches it. The L5 case adds no dependency and no library function.
+The reference library must not depend on a GPU API, Python, a third-party library, an automatic-differentiation library, an FFT library, a glass catalog, file I/O, or global mutable state. Adding a dependency requires the maintainer. The seven dispersion coefficients are literals. That function does not read a data file at run time. The curvature adjoint calls no external library. The image-quality sums are direct. A GPU backend follows the M1 rule: platform SDK only, and no change to the reference made so that the backend matches it. The L5 case adds no dependency and no library function. The L6 search adds no dependency.
 
 ## Precision
 
-The dispersion function, the curvature adjoint, and the image-quality products are fp64 on the host. The fan, the two-surface trace, and the GPU kernels are unchanged. L5 is that existing two-surface trace, CPU fp64, with no new function. The accuracy requirement and the other unset axes in [NUMERICS.md](NUMERICS.md#precision-policy) stay unset. VAL-L2-001, VAL-L3-001, VAL-L4-001, and VAL-L5-001 do not set a numeric tolerance.
+The dispersion function, the curvature adjoint, the image-quality products, and the curvature search are fp64 on the host. The fan, the two-surface trace, and the GPU kernels are unchanged. L5 is that existing two-surface trace, CPU fp64, with no new function. L6 is the bracket search, CPU fp64, with no GPU implementation. The accuracy requirement and the other unset axes in [NUMERICS.md](NUMERICS.md#precision-policy) stay unset. VAL-L2-001, VAL-L3-001, VAL-L4-001, VAL-L5-001, and VAL-L6-001 do not set a numeric tolerance.
 
 ## Invariants
 
@@ -68,7 +76,7 @@ Violating one of these is a bug.
 4. Every claim about correctness, gradients or speed maps to a named test or benchmark. Speed claims require the artifact defined in [BENCHMARKING.md](BENCHMARKING.md).
 5. Tolerances are `unset` until a measurement sets them. Nothing loosens a tolerance, skips a test, or edits reference data to make a test pass. Loosening a set tolerance requires the maintainer.
 6. The CPU fp64 reference exists for every traced quantity before any GPU implementation of it.
-7. When a kernel exists: one written kernel spec, two implementations (Metal and CUDA), and a parity test against the reference. Both implementations are hand-written. `fused_silica_malitson`, `intersect_sphere_dt_dc`, and `image_quality_meridional` are not kernels.
+7. When a kernel exists: one written kernel spec, two implementations (Metal and CUDA), and a parity test against the reference. Both implementations are hand-written. `fused_silica_malitson`, `intersect_sphere_dt_dc`, `image_quality_meridional`, and `optimize_plano_curvature` are not kernels.
 8. GPU error is reported, not tuned away.
 9. Public documentation is updated in the same commit as the change that contradicts it.
 10. A TODO or TBD in public text carries an id that resolves to an ADR or a roadmap item.
@@ -77,7 +85,6 @@ Violating one of these is a bug.
 
 Named here without design. Each is one sentence in [ROADMAP.md](ROADMAP.md#later) and is designed only when its milestone starts.
 
-- The optimizer.
 - A performance report across both backends.
 - A real-time viewer.
 
@@ -91,3 +98,4 @@ Named here without design. Each is one sentence in [ROADMAP.md](ROADMAP.md#later
 6. **A shared derivative can hide.** `|dt_dc − dt_diff|` compares the adjoint with a central quotient of `intersect_sphere`. A bug shared with that function keeps the difference small. `|dt_dc − dt_formula|` compares the adjoint with the analytic test's own derivative of the axis-parallel closed form on sub-case A. The library body is the reverse sweep on the kernel page. VAL-L3-001 sets no numeric tolerance.
 7. **A shared sum can hide.** `|z_image − z_formula|`, the radius difference, the spot differences, and the OPD differences compare the library with the analytic test's own paraxial quotient, plane, and sphere. The MTF differences compare the library sums with the test's own sums. A misreading copied into both keeps a difference small. The library body is the trace plus those sums on the kernel page. VAL-L4-001 sets no numeric tolerance.
 8. **A shared trace can hide.** The point and direction differences compare the library with the test's own axis-parallel form, transfer, and plane form. A bug shared with `intersect_sphere` and `refract` keeps those differences small. That limit is the one already recorded for the VAL-M0-001 algebra. The quotient for `z_cross` is written in the test for both the library point and direction and the closed form, so a mistake in that quotient alone stays small. The point and direction comparisons do not use that quotient. The book's paraxial cardinal-point row is a different quantity from this finite-height ray, so agreement with that row is not evidence about `z_cross`. VAL-L5-001 sets no numeric tolerance.
+9. **A shared direction can hide, and the plane merit ignores the point.** A bug shared with `intersect_sphere` and `refract` can move the traced direction and, if the same algebra is copied into the test, the target. That limit is the one already recorded for the VAL-M0-001 algebra. The merit uses the outgoing direction cosine. For this plane second surface, `M₂` does not use the hit point, so a transfer error that changes only the point can leave the merit unchanged. VAL-L5-001 compares that point. The test checks the first two sample locations and the argmin inside the reported bracket. It does not replay the later bracket nodes. A body that skips the stated update can still satisfy those checks. The kernel page requires the update. VAL-L6-001 sets no numeric tolerance. This exit states no convergence rate.
